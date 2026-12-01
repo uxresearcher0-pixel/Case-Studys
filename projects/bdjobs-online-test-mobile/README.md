@@ -1,6 +1,6 @@
 # Bdjobs Online Test Platform — Mobile UX and Accessibility Case Study
 
-**Status:** Planning, **not approved for production**. **Track:** HYBRID (UX + accessibility). **Optional redesign:** Proposed only. **Publishable:** No.
+**Status:** Redesign v1 concept in progress in Figma (owner approval 2026-12-01). **Not shipped, not tested.** **Track:** HYBRID (UX + accessibility). **Optional redesign:** Proposed only. **Publishable:** No.
 
 ## Story thesis
 The issue is not simply visual inconsistency: candidates may need to distinguish **whether an answer is recorded**, **whether it can be revisited**, and **whether the entire test has been received** under time pressure. Controls such as Save, Skip, Submit & Next, and Submit & Finish communicate overlapping consequences. This is the central hypothesis to test.
@@ -27,5 +27,5 @@ Source design: https://www.figma.com/design/ctFMCjqfsj4zjhlQ65i3ZI/Untitled?node
 - [Acceptance criteria](research/ACCEPTANCE_CRITERIA.md)
 - [Proposed redesign brief](redesign/REDESIGN_PLAN.md)
 
-## Next action
-Review original Figma and app build if available. Resolve exam-policy questions with product owners; approve the case-study scope, then prototype and test high-stakes last-minute scenarios. No production redesign work is authorized by this intake.
+## Next action (updated 2026-12-01)
+Review redesign v1 ([log](redesign/FIGMA_REDESIGN_V1.md), [source inventory](evidence/SOURCE_INVENTORY.md)) on the Figma New UI page. Confirm policy assumptions A1–A7 and Source 2's relationship. Resolve exam-policy questions with product owners; approve the case-study scope, then prototype and test high-stakes last-minute scenarios. No production redesign work is authorized by this intake.
