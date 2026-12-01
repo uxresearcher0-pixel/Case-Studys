@@ -1,0 +1,10 @@
+{
+  "slug": "_template",
+  "title": "Replace with verified project title",
+  "description": "Project description; do not publish unverified claims.",
+  "track": "UX",
+  "status": "discovery",
+  "redesign": "none",
+  "publishable": false,
+  "portfolioPath": "/case-studies/example-project"
+}
