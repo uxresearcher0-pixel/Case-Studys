@@ -1,6 +1,14 @@
 # AI Handoff — Bdjobs Online Test Redesign (as of 2026-12-03)
 
-Read this first. Then read `../../AGENTS.md`, `../../CLAUDE.md`, and the files linked below.
+Read this first.
+
+> **Update 2026-12-05 — read first.** The Figma file was renamed "Online-Test-Platform" and reorganised.
+> - Pages are now: V1 (a separate green **"Sage"** concept, not made in this session), **V2 · Exam Sheet (P1-led)** (`102:2`, the latest direction; see `redesign/V2_EXAM_SHEET_P1.md`), Source, Source 2, **Source 3** (references, including the P1–P3 Dribbble shots in frame `98:191`), and **Archive** (`51:2294`, all earlier explorations).
+> - The node IDs in section 2 below **changed when the work moved to Archive**. Find sections there by name.
+> - Kit components still resolve: iOS Status Bar `34:2113`, Home Indicator `34:2181`, iPhone 16 Pro bezel `34:2190`.
+> - Quiz-app reference patterns: `research/REFERENCE_PATTERNS_QUIZ_APPS.md`.
+
+ Then read `../../AGENTS.md`, `../../CLAUDE.md`, and the files linked below.
 
 ## 1. Links
 - **Figma file:** https://www.figma.com/design/ctFMCjqfsj4zjhlQ65i3ZI/Untitled (file key `ctFMCjqfsj4zjhlQ65i3ZI`)
