@@ -60,3 +60,9 @@ Input, Select, Textarea, Tabs, Table, Dialog, Sheet, Toast, Alert, Progress, Too
   - W0 gained QuestionCell `141:350` (Compact/Labelled × Answered/Current/Flagged/Open), Input `141:371` (Default/Focus/Error/Disabled), Alert `141:403` (Info/Warning/Destructive/Success) and Toast `141:404`. W0 now sits at y = 1100 on Final Design.
   - Debt fixed: CM4's cells (on Final Design and Concept) now use the W0 QuestionCell. Nothing links to the superseded M0 any more.
   - **W3 · Candidate web — remaining question types** (y = 5860): WC8 True/False `142:331` · WC9 Type answer `142:425` · WC10 Slider/numeric `142:512` · WC11 Audio response `142:619` · WC12 Say the word `142:757` · WC13 Poll `142:853`.
+- **2026-12-05, session 3:**
+  - **W4 · Candidate journey** (label y = 6920; rows y = 6980 / 8040): WC14 Candidate home `144:391` · WC15 Lobby & system check `144:474` · WC16 Waiting room `144:596` · WC21 Submission received `144:642` · WC22 Couldn't confirm submission `144:695` · WC25 Results (released) `144:744`. Checked by screenshot; pill radii changed from 999 to half the height.
+  - **W5 · Candidate exam states** (label y = 9100; rows y = 9160 / 10220), each cloned from WC1: WC17 Offline / save failed `146:415` · WC18 5-minute warning `146:507` · WC19 Time's up `146:581` · WC20 Submitting `146:685` · WC23 Proctoring prompt `146:758` · WC24 Exit confirm `146:833` · WC26 Accessibility settings sheet `146:914`. Checked by screenshot.
+  - Spec audit (script) on all 13 new screens: no text under 12 px, no odd font sizes, line height auto everywhere, no odd padding, gaps or radii. Badge widths follow their text (a glyph-driven exception).
+  - Dialog and Sheet are built inline for now; turning them into W0 components is still to do.
+  - Still to do on the candidate side: invite/sign-in, the 1-minute warning and reconnecting variants, and the mobile versions (missing question types, lobby, states).
