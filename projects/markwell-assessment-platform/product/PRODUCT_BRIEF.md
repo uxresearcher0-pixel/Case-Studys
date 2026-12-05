@@ -68,7 +68,9 @@ The owner rejected the Paper & Ink web UI and asked for [shadcn/ui](https://ui.s
 
 **Fixed during build:** collapsed review column and table badges (WC7), dimmed background content under the sheet (WC6), search placeholder wrapping (E1), type picker covering the outline (E2), proctoring subtitle overflow (E4).
 
-**Superseded:** Paper & Ink sections M0, M1 and M3 (moved to x = −8000). Mobile M2 `109:77` is still in Paper & Ink and needs a recolour.
+| M2 · Candidate mobile (iOS 402) | `109:77` | Moved to the W0 theme and components on 2026-12-05: every colour is bound to the shadcn collection, fonts are Geist, the save chips are W0 Badges, the main actions are W0 Buttons (48 px tall), radii are 8/12, and the question-map states match web WC6. Top spacing was increased after owner feedback: 18 px above the header, more room around the progress row and before the question. CM1 True/False `109:79` · CM2 Identification `109:147` · CM3 Markup on touch `109:212` · CM4 Question map `109:311` |
+
+**Superseded:** Paper & Ink sections M0, M1 and M3 (moved to x = −8000), plus a Paper & Ink copy of M2 (`128:125`).
 
 ## Earlier build log (2026-12-05, superseded) — page "Markwell · Concept (new portfolio project)" (`106:2`)
 | Section | Node | Contents |
