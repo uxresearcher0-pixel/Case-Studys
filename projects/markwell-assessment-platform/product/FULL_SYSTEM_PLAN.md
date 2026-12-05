@@ -129,3 +129,36 @@ The owner's reference is a third-party exam product (Figma `98:217`, `98:220`). 
   - The lobby rules (WC15 and CM13) state the calculator rule for each section.
 - **Mobile:** each screen's section label now states its policy ("B · Calculator" / "A · No calculator"), worked out from its question number. A Calculator button was added to the action bar of CM3 (Q16); CM18 and CM19 already had one.
   - CM2 (Q17, Section B) has the decimal keypad open and no action bar. The calculator is reachable once the keypad closes. A keypad-accessory button is a possible follow-up.
+
+## Session 4 — W7 examiner question editors (2026-12-05)
+Section W7 (label y = 14700). Each frame is a copy of E2's question-builder layout: outline | editor card | properties, plus a short note under it.
+- **Row 1 (y = 14760):**
+  - E5 Section settings · calculator dialog `166:1311`
+  - E6 Numeric with working `166:1835`: require working, method marks, unit, tolerance
+  - E7 True / False `166:2387`
+  - E8 Multiple select · images `166:2909`
+  - E9 Type answer `166:3451`
+  - E10 Broad · rubric `166:3988`
+- **Row 2 (y = 15880):**
+  - E11 Ordering `169:1443`
+  - E12 Markup · answer zones `169:2006`
+  - E13 Slider · numeric `169:2540`
+  - E14 Audio response `169:3078`
+  - E15 Say the word `169:3601`
+  - E16 Poll · not graded `169:4122`
+- **Supporting changes:**
+  - W0 Input Default value is now foreground, so filled values no longer read as placeholders.
+  - Empty label and helper text in the inputs is hidden.
+- **Honesty notes in the screens:** no automatic speech scoring is claimed (E14, E15), and polls are 0 marks and anonymous (E16).
+- **Checks:** every frame checked by screenshot. In the spec audit, 3-way segmented controls in E5, E6 and E11 had fractional widths; these were fixed to whole even widths. Nothing else was flagged.
+- **Next:**
+  - Question bank
+  - Import review and Google Forms connect
+  - Candidates & groups
+  - Schedule & publish
+  - Live monitoring
+  - Marking (rubric, audio, working with method marks)
+  - Results & export
+  - Org settings
+  - Onboarding
+  - Empty, loading and error states
