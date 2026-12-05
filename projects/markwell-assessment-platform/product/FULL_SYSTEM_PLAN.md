@@ -194,3 +194,48 @@ Label at y = 17100; frames at y = 17160.
   - The footer shows the selected count and marks.
 - **Checks:** both screens checked by screenshot; the spec audit found nothing.
 - **Next:** import review and import complete, then connecting Google Forms.
+
+### Mobile numbering aligned to web (2026-12-05, owner request)
+The web numbering is now the reference for every question number:
+- **Section A:** Q3 True/False, Q7 multi-select, Q8 type answer, Q9 ordering.
+- **Section B:** Q14 multiple choice, Q15 short numeric, Q16 markup, Q17 slider, Q18 numeric with working.
+- **Section C:** Q22 audio, Q24 say the word, Q25 broad, Q30 poll.
+
+| Screens | Change |
+|---|---|
+| CM1 | Q6 → Q3 |
+| CM2 | Q17 → Q15 |
+| CM6 | Q21 → Q25 |
+| CM7 | Q6 → Q7 |
+| CM8 | Q7 → Q9 |
+| CM10 | Q21 → Q22 |
+| CM18 / CM19 / WC27 | Q14 → Q18. In the WC27 navigator, the "current" cell moved from 14 to 18. |
+| CM5 / CM14 / CM15 / CM17 | Became Q14 in Section B (calculator), so each got the Calculator button in its action bar. CM15's "edits not included" now refers to Q14. |
+| CM9 | Became the Q17 g-estimate slider: 0–20 m/s², step 0.1, value 9.8, Section B, plus a Calculator button. |
+| CM12 | Poll wording now matches WC13. |
+| CM4 | Map shows Section B as Q11–20 (cells 9 and 10 removed). Counts: A 10/10, B 6/10, and 6 answered, 1 flagged, 3 not answered. |
+
+Fixes also made in this pass:
+- WC3 ordering: the leftover "design process" content is replaced with the speeds question; four items.
+- WC7 review: section names are now Mechanics, Forces and Written.
+
+### W8 continued — Import (2026-12-05)
+- **E19 Import · choose source** `183:1632`: a dialog over the bank.
+  - Sources: Google Forms (selected and connected, read-only), Spreadsheet, Another exam, Word/PDF.
+  - A form picker shows the question count and whether the form has an answer key.
+  - "Import into" picks the destination.
+  - Notes that respondents' answers are never read.
+- **E20 Import review** `184:1677`:
+  - Each source question is shown with its Google Forms type, what it becomes here, marks and status.
+  - Statuses are Ready, Needs a fix (with a Fix button) or Skipped (with the reason).
+  - An alert flags images that were copied without alt text.
+  - "Import 17 questions" excludes the skipped question.
+- **E21 Import complete** `185:1726`:
+  - Counts: 14 ready, 3 drafts to fix, 1 skipped.
+  - A "needs attention" list with Fix buttons, and a downloadable CSV report.
+  - Next steps: View in bank, or Add to an exam.
+  - Confirms the source form was not changed.
+- **Checks:**
+  - Every screen checked by screenshot.
+  - The spec audit found fractional widths on the E21 stat cards and CM4 tabs; both were fixed. The only other flags were status-bar padding inside the iOS kit, which is an allowed exception.
+- **Next:** Candidates & groups (invite, CSV, accommodations).
