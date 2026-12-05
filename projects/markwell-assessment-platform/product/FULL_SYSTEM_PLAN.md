@@ -78,3 +78,45 @@ Input, Select, Textarea, Tabs, Table, Dialog, Sheet, Toast, Alert, Progress, Too
   - Each header's "Section X" now matches its question. WC13 (Q30) footer now reads "Review & submit". WC6's question-map sheet data now matches the navigator.
   - WC7 Review & submit was left without the navigator: it is the overview itself.
   - Radius clean-up across Final Design: the W0 Badge master went from 999 to 12, and every remaining 999 or odd radius outside the iOS system kit is now an even value.
+
+## Plan — built-in calculator and Working out (owner request, 2026-12-05)
+The owner's reference is a third-party exam product (Figma `98:217`, `98:220`). We borrow **patterns only**:
+- a calculator rule per section
+- a scientific calculator with a history log
+- a Working out field kept separate from the Answer field, which shows the unit
+
+### Rules
+1. **Policy per section, set by the examiner:** None · Basic · Scientific. Graphing is a later option. Whether this depends on the plan is an open decision.
+2. **Candidates are told up front.**
+   - The lobby rules and the navigator's section rule say "Scientific calculator allowed" or "No calculator in this section".
+   - In a no-calculator section, the header Calculator button is **removed, not shown disabled**.
+3. **Web calculator**
+   - Opens **docked on the right** and pushes the content over, so it never covers the question. A pop-out button makes it float and draggable.
+   - Fully keyboard operable, with results announced in a live region.
+   - Deg/Rad toggle.
+   - Each history line has an **Insert** button that adds it to Working out.
+4. **Mobile calculator**
+   - Opens as a bottom sheet with 44 px keys and an "Insert … into working" button.
+   - The content scrolls so the working field stays visible above the sheet.
+5. **Working out (marked)**
+   - Turned on per question by the examiner ("Require working · method marks").
+   - Rich text with a maths toolbar: x², x₂, √, π, fractions, ±, ×, ÷, °, symbols, table, undo. Clearing asks for confirmation.
+6. **Rough work (not marked)** is a different thing: private, never sent for marking, and always available.
+7. **Final Answer field:** separate from Working out, numbers only, with the unit fixed by the examiner (e.g. "N").
+8. **Examiner side, still to design:**
+   - Section setting: calculator type.
+   - Question setting: require working, method marks, answer unit and tolerance.
+   - Marking view: the working shown next to the answer, with method marks.
+
+### Proposal screens (W6, label y = 13500; frames y = 13560)
+- W0 gained **Calculator · Scientific** (web, 344 wide) and **Calculator · Mobile sheet** (402 wide, 70 × 44 keys), placed to the right of the existing W0 components.
+- **WC27** Calculator section · working out `159:1235`: navigator rule, calculator docked, Working out + Answer with unit.
+- **WC28** Non-calculator section `159:1561`: header Calculator button removed, navigator rule.
+- **CM18** Working out (calculator section) `161:1193`.
+- **CM19** Calculator sheet `161:1305`.
+- Checked by screenshot. Spec audit: no fractional sizes, no odd padding or gaps.
+
+### Open decisions for the owner
+- Roll this out to the other exam screens? Section B is a calculator section; Sections A and C are not.
+- Should calculator history be stored and shown to the examiner, or stay private like rough work? (Suggested: private.)
+- Is the calculator type tied to the plan?
