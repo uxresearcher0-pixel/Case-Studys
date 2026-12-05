@@ -128,4 +128,4 @@ The owner's reference is a third-party exam product (Figma `98:217`, `98:220`). 
   - The B screens keep it: WC1, WC5, WC6, WC10, WC17–WC20, WC23, WC24, WC26 and WC27.
   - The lobby rules (WC15 and CM13) state the calculator rule for each section.
 - **Mobile:** each screen's section label now states its policy ("B · Calculator" / "A · No calculator"), worked out from its question number. A Calculator button was added to the action bar of CM3 (Q16); CM18 and CM19 already had one.
-  - CM2 (Q16, Section B) has the decimal keypad open and no action bar. The calculator is reachable once the keypad closes. A keypad-accessory button is a possible follow-up.
+  - CM2 (Q17, Section B) has the decimal keypad open and no action bar. The calculator is reachable once the keypad closes. A keypad-accessory button is a possible follow-up.
