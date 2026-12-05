@@ -54,3 +54,9 @@ Input, Select, Textarea, Tabs, Table, Dialog, Sheet, Toast, Alert, Progress, Too
 - Product name ("Markwell" is a placeholder).
 - Dark mode: in scope or not?
 - Should the examiner side also get a mobile or tablet view (for example, live monitoring)?
+
+## Progress log
+- **2026-12-05, session 2:**
+  - W0 gained QuestionCell `141:350` (Compact/Labelled × Answered/Current/Flagged/Open), Input `141:371` (Default/Focus/Error/Disabled), Alert `141:403` (Info/Warning/Destructive/Success) and Toast `141:404`. W0 now sits at y = 1100 on Final Design.
+  - Debt fixed: CM4's cells (on Final Design and Concept) now use the W0 QuestionCell. Nothing links to the superseded M0 any more.
+  - **W3 · Candidate web — remaining question types** (y = 5860): WC8 True/False `142:331` · WC9 Type answer `142:425` · WC10 Slider/numeric `142:512` · WC11 Audio response `142:619` · WC12 Say the word `142:757` · WC13 Poll `142:853`.
