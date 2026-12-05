@@ -68,9 +68,18 @@ The owner rejected the Paper & Ink web UI and asked for [shadcn/ui](https://ui.s
 
 **Fixed during build:** collapsed review column and table badges (WC7), dimmed background content under the sheet (WC6), search placeholder wrapping (E1), type picker covering the outline (E2), proctoring subtitle overflow (E4).
 
-| M2 · Candidate mobile (iOS 402) | `109:77` | Moved to the W0 theme and components on 2026-12-05: every colour is bound to the shadcn collection, fonts are Geist, the save chips are W0 Badges, the main actions are W0 Buttons (48 px tall), radii are 8/12, and the question-map states match web WC6. Top spacing was increased after owner feedback: 18 px above the header, more room around the progress row and before the question. CM1 True/False `109:79` · CM2 Identification `109:147` · CM3 Markup on touch `109:212` · CM4 Question map `109:311` |
+| M2 · Candidate mobile (iOS 402) | `109:77` | Moved to the W0 theme and components on 2026-12-05: every colour is bound to the shadcn collection, fonts are Geist, the save chips are W0 Badges, the main actions are W0 Buttons (48 px tall), radii are 8/12, and the question-map states match web WC6. Top spacing was increased after owner feedback: 18 px above the header, more room around the progress row and before the question. CM1 True/False `109:79` · CM2 Identification with an iOS decimal keypad `109:147` · CM3 Markup on touch `109:212` · CM4 Question map `109:311` · CM5 Multiple choice `133:124` (W0 AnswerRow) · CM6 Broad rich text `133:208` (formatting bar above the iOS keyboard, word limit, editor scrolls while typing) |
 
 **Superseded:** Paper & Ink sections M0, M1 and M3 (moved to x = −8000), plus a Paper & Ink copy of M2 (`128:125`).
+
+## Design rules (owner, 2026-12-05) — apply to every Markwell screen
+- **Touch targets:** at least 24 × 24 px. Checkboxes have a 24 px target around a 16 px box. Table and editor icon actions sit in 32 px ghost buttons. Mobile actions and keys are 36–56 px.
+- **Text size:** at least 12 px. Scale: 12 / 14 / 16 / 20 / 24 / 30 (web display 30, mobile question 22–24, broad question with the keyboard open 20).
+- **Even whole numbers only:** font sizes, padding, gaps, corner radii, fixed widths and heights, and absolute positions. Two exceptions: (1) 1 px hairline borders and dividers; (2) text boxes, and frames that hug text, take their height from the font's glyph metrics, because line height is auto.
+- **Line height:** always auto.
+- **Visual hierarchy:** question text is the largest text on a screen. Labels and meta text are 12 px in a muted colour. One filled primary action per screen.
+
+Normalisation pass, run 2026-12-05 on W0, W1, W2 and M2: every text layer set to auto line height; text under 12 px or at odd sizes raised (8/10/11 → 12, 13 → 14, 15 → 16); 23 paddings or gaps, 30 corner radii, 12 fixed sizes and 6 positions rounded to even values; 11 targets enlarged. A second audit found no remaining violations outside the two exceptions above.
 
 ## Earlier build log (2026-12-05, superseded) — page "Markwell · Concept (new portfolio project)" (`106:2`)
 | Section | Node | Contents |
