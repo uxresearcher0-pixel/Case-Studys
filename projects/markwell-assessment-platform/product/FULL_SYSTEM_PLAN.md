@@ -162,3 +162,35 @@ Section W7 (label y = 14700). Each frame is a copy of E2's question-builder layo
   - Org settings
   - Onboarding
   - Empty, loading and error states
+
+### Sample content swap (2026-12-05, owner request)
+The off-subject sample questions were replaced with maths and mechanics questions, so every screen fits "Applied Maths · Mock exam 3".
+
+| Question | Before | After |
+|---|---|---|
+| Q3 | bike-share | Constant velocity → no resultant force (True / False) |
+| Q7 | Renewables | Vector quantities: Velocity, Mass, Force, Temperature/Acceleration, with new icons |
+| Q8 | Organelle | SI unit of force: Newton |
+| Q9 / CM8 | Mitosis | Order these speeds, slowest first |
+| Q16 | Fire exit | Beam pivot. The floor plan was replaced by a beam diagram with 40 N and 60 N loads and a 0–10 m scale. The zone at 6 m scores; the midpoint (5 m) is a common wrong answer. |
+| Q22 / CM10 | Sky | Estimate a cliff's height by dropping a stone |
+| Q24 | Photosynthesis | Say "perpendicular" |
+| Q21 / Q25 | Bike-share report | Criticise the linear stopping-distance model. Uses the Highway Code stopping distances (12 / 36 / 96 m). |
+
+Applied on the web screens (WC2, WC4, WC5, WC8, WC9, WC11, WC12, WC25, WC28), mobile (CM1, CM3, CM6, CM7, CM8, CM10, CM11) and the editors (E7–E16).
+
+## W8 — Question bank (2026-12-05)
+Label at y = 17100; frames at y = 17160.
+- **E17 Question bank** `178:1558`:
+  - Tabs by section, search, and Type and Tag filters.
+  - The table shows question, author, type, marks, tags, "Used in" and "Updated".
+  - Problems that block publishing are flagged in the row (e.g. "Alt text missing").
+  - Selected rows get a bulk bar: Add to exam / Move / Tag / Delete.
+  - Pagination.
+- **E18 Add from question bank** `179:1599`: a dialog over the builder.
+  - Results are scoped to the section being edited.
+  - Questions already in the exam are shown but disabled.
+  - Questions are copied into the exam, and the section's calculator rule is stated.
+  - The footer shows the selected count and marks.
+- **Checks:** both screens checked by screenshot; the spec audit found nothing.
+- **Next:** import review and import complete, then connecting Google Forms.
