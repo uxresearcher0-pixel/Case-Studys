@@ -117,6 +117,15 @@ The owner's reference is a third-party exam product (Figma `98:217`, `98:220`). 
 - Checked by screenshot. Spec audit: no fractional sizes, no odd padding or gaps.
 
 ### Open decisions for the owner
-- Roll this out to the other exam screens? Section B is a calculator section; Sections A and C are not.
-- Should calculator history be stored and shown to the examiner, or stay private like rough work? (Suggested: private.)
-- Is the calculator type tied to the plan?
+- ~~Roll this out?~~ **Yes** (owner, 2026-12-05). Done; see the rollout entry below.
+- ~~Is calculator history stored or private?~~ **Private** (owner, 2026-12-05). History stays on the candidate's device and is never sent. It reaches the examiner only if the candidate inserts a line into Working out. The component header now reads "History · private to you".
+- Is the calculator type tied to the plan? (Still open.)
+
+### Rollout (2026-12-05)
+- **Policy:** Section B (Forces, Q11–20) is the scientific-calculator section. Sections A (Q1–10) and C (Q21–30) don't allow a calculator.
+- **Web:** every exam screen's navigator now shows the section rule.
+  - The header Calculator button was removed on the A and C screens: WC2, WC3, WC8, WC9, WC11, WC12 and WC13 (WC28 already had none).
+  - The B screens keep it: WC1, WC5, WC6, WC10, WC17–WC20, WC23, WC24, WC26 and WC27.
+  - The lobby rules (WC15 and CM13) state the calculator rule for each section.
+- **Mobile:** each screen's section label now states its policy ("B · Calculator" / "A · No calculator"), worked out from its question number. A Calculator button was added to the action bar of CM3 (Q16); CM18 and CM19 already had one.
+  - CM2 (Q16, Section B) has the decimal keypad open and no action bar. The calculator is reachable once the keypad closes. A keypad-accessory button is a possible follow-up.
