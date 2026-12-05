@@ -67,8 +67,14 @@ Input, Select, Textarea, Tabs, Table, Dialog, Sheet, Toast, Alert, Progress, Too
   - Dialog and Sheet are built inline for now; turning them into W0 components is still to do.
   - Still to do on the candidate side: invite/sign-in, the 1-minute warning and reconnecting variants, and the mobile versions (missing question types, lobby, states).
 - **2026-12-05, session 3 (continued):**
-  - **Owner feedback: the web exam pages feel too empty.** Proposal **WC1b** `151:575`, placed beside WC7 in the W1 row: a collapsible left question navigator (sections, this section's questions, a legend); two panes for questions with a figure (stimulus left, answers right); a private, unmarked rough-work pad; content top-aligned at 32 px. **Waiting for the owner's approval** before applying it to WC1–WC26.
+  - **Owner feedback: the web exam pages feel too empty.** Proposal **WC1b** `151:575`, placed beside WC7 in the W1 row: a collapsible left question navigator (sections, this section's questions, a legend); two panes for questions with a figure (stimulus left, answers right); a private, unmarked rough-work pad; content top-aligned at 32 px. **Approved by the owner and applied** (see the next entry); the proposal frame was removed because WC1 now matches it.
   - **M3 · Candidate mobile** (label y = 11400):
     - Row 1 (y = 11460): CM7 Multiple select (images) `152:607` · CM8 Ordering (handles + up/down buttons + live region) `152:717` · CM9 Slider / numeric `152:859` · CM10 Audio response `152:949` · CM11 Say the word `152:1079` · CM12 Poll `152:1165`.
     - Row 2 (y = 12460): CM13 Lobby & system check `153:718` · CM14 Offline `153:827` · CM15 Time's up (bottom sheet) `153:905` · CM16 Submission received `153:983` · CM17 Leave exam (bottom sheet) `153:1068`.
     - All checked by screenshot. A spec audit found nothing to fix; the only values it flagged are inside the iOS status-bar kit instance (a system component, left as Apple ships it).
+- **2026-12-05, WC1b layout applied (owner approved):**
+  - The eight Q14 screens (WC1, WC17, WC18, WC19, WC20, WC23, WC24 and WC26) and the dimmed exam behind WC6 now use WC1b's main area: navigator, figure + answers, rough-work pad. WC17 drops the pad so the offline banner fits.
+  - WC2–WC5 and WC8–WC13 got the navigator and top-aligned full-width content. The navigator's section highlight, counts and cell states are worked out from each screen's question number (10 questions per section). The rough-work pad was added only to WC8 True/False, WC9 Type answer and WC10 Slider.
+  - Each header's "Section X" now matches its question. WC13 (Q30) footer now reads "Review & submit". WC6's question-map sheet data now matches the navigator.
+  - WC7 Review & submit was left without the navigator: it is the overview itself.
+  - Radius clean-up across Final Design: the W0 Badge master went from 999 to 12, and every remaining 999 or odd radius outside the iOS system kit is now an even value.
