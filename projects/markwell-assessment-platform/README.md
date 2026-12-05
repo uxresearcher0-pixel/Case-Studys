@@ -15,3 +15,5 @@ File `ctFMCjqfsj4zjhlQ65i3ZI`, page **"Markwell · Concept"** (created for this 
 
 ## Provenance
 Concept defined by the owner on 2026-12-05. Feature inspiration: Runway Training — Eng & Maths Exam Platform (Dribbble, by Andrey / krowst; screenshots on Figma page "Source 3", frame `98:222`). The owner asked to keep its concept/features and replace the UI. Visual identity is new and original. EduVerse (Dribbble 27675811) was referenced but could not be opened from this session.
+
+**Next session:** start from `product/FULL_SYSTEM_PLAN.md` — the confirmed UI is on the Figma page "Final Design" (`136:2054`).

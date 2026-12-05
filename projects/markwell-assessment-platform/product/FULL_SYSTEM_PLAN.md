@@ -1,0 +1,56 @@
+# Markwell — full system UI plan (for the next session)
+
+**Status (2026-12-05):** the confirmed UI is on the Figma page **Final Design** (`136:2054`). The next session completes the rest of the system on that page, in the same style.
+
+## What's on Final Design now (confirmed)
+| Row | Where | Contents |
+|---|---|---|
+| W0 · Theme & components | section `118:188` (moved here; master components) | Collection "Markwell · shadcn theme". Button `118:200`, Badge `118:215`, Switch `118:222`, Checkbox `118:227` (24 px target), AnswerRow `118:237` |
+| M2 · Candidate mobile | frames `136:2575`–`136:2904` (placed by the owner) | CM1 True/False · CM2 Identification + decimal keypad · CM3 Markup · CM4 Question map · CM5 MCQ · CM6 Broad rich text + keyboard |
+| W1 · Candidate web | frames `136:3122`–`136:3780` (placed by the owner) | WC1 MCQ · WC2 Multiple select (images) · WC3 Ordering · WC4 Broad rich text · WC5 Markup · WC6 Question map · WC7 Review & submit |
+| W2 · Examiner web | section `137:254` (copy) | E1 Dashboard · E2 Question builder · E3 Import (mapping) · E4 Settings & proctoring |
+
+The Concept page (`106:2`) keeps the working copies and the superseded explorations.
+
+## Rules every new screen must follow
+- shadcn/ui conventions, white and minimal, Ofspace green accent. Green text and buttons use #15803D; #5AB46C is decorative only.
+- Geist and Geist Mono. Type scale 12 / 14 / 16 / 20 / 24 / 30. Text at least 12 px. **Line height auto.**
+- **Even whole numbers** for all specs. The only exceptions are 1 px hairlines and the heights of text boxes driven by glyph metrics.
+- Targets at least 24 px (mobile 44 px or more). Web frames 1440×900. Mobile frames iPhone 16 Pro 402×874, with 18 px top breathing space below the status bar.
+- Clear hierarchy: the question or page title is the largest text, and there is one filled primary action per screen.
+- Interaction truths: "Saved" appears only after the server confirms; "Submit exam" is used only for the whole exam; honest "couldn't confirm" states; drag and markup always have a keyboard/button alternative; every broad answer uses the rich-text editor.
+- Never claim testing, metrics or WCAG conformance that hasn't been done.
+
+## Remaining screens to design
+### Candidate (web + mobile unless noted)
+1. Invite link / sign-in, and a candidate home (upcoming and past exams)
+2. Lobby: rules, a device and camera check showing only the proctoring this exam enables, consent; waiting room with countdown
+3. Question types still missing — web: True/False, Type answer/identification, Slider/numeric, Audio response, Say the word, Poll. Mobile: Multiple select (images), Ordering, Slider, Audio, Say the word, Poll
+4. States: saving failed/offline, reconnecting, 5-minute and 1-minute warnings, time's up (what was submitted), submitting, receipt (submission received), couldn't confirm receipt
+5. Proctoring prompts (left the tab, exited full screen), exit-exam confirmation, accessibility settings (text size, contrast, extra time shown)
+6. Results view (only if the examiner releases results)
+
+### Examiner (web)
+7. Question editor for each type: True/False, multiple select with images, type answer (accepted variants and tolerance), broad (rubric and allowed formatting), ordering, markup (answer zones), slider, audio, say the word, poll
+8. Question bank (search, tags, reuse)
+9. Import: review step (the 2 flagged rows) and an import-complete screen; Google Forms connect
+10. Candidates and groups: invite, CSV upload, accommodations (extra time)
+11. Schedule (calendar view) and publish confirmation
+12. Live monitoring: candidates in progress, proctoring flags, time adjustments
+13. Marking: broad answers with rubric, audio playback, moderation
+14. Results and analytics, and exports (Excel / PDF dialog)
+15. Organisation settings: members and roles, white-label branding, billing and plans (Personal/Tutor · Educational · Enterprise), integrations
+16. Onboarding: sign up, choose a plan, create the organisation
+17. Empty, loading (skeleton) and error states for the main tables
+
+### Design system (W0) to add as each is first needed
+Input, Select, Textarea, Tabs, Table, Dialog, Sheet, Toast, Alert, Progress, Tooltip, Dropdown menu, Command, Avatar, Calendar, Stepper, rich-text toolbar, a **QuestionCell** component, iOS keyboard and keypad.
+
+## Known debt to fix first
+- Mobile CM4's 12 question cells are still instances of the **superseded** M0 QuestionCell (styled through overrides). Build a W0 QuestionCell and swap them.
+- The mobile and W1 annotations (rationale notes) stayed on the Concept page. Decide whether Final Design shows them.
+
+## Open decisions for the owner
+- Product name ("Markwell" is a placeholder).
+- Dark mode: in scope or not?
+- Should the examiner side also get a mobile or tablet view (for example, live monitoring)?
