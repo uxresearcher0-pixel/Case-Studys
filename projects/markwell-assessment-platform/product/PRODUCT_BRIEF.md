@@ -19,8 +19,16 @@ Owner/Admin (billing, members) · Examiner (build, schedule, grade) · Reviewer 
 | MCQ | Single or multiple answer; letter options | Auto (partial credit option) |
 | True / False | Two large choices (+ optional "justify") | Auto |
 | Identification | Short typed answer (term, value, unit) | Auto with accepted variants / tolerance; manual override |
-| Broad | Rich-text answer, word count, optional source passage | Manual / rubric |
+| Broad | **Always a rich-text editor** (owner decision 2026-12-05): headings, bold/italic/underline/strike, lists, quote, link, table, code, sub/superscript and equations, undo/redo, word count. The examiner can limit which formatting is allowed | Manual / rubric |
 | Markup | Place pins / draw shapes / label regions on an image | Auto by answer zones (hotspots) or manual |
+| Multiple select (with images) | Checkbox options, text or image tiles, "choose N" stated | Auto (partial credit option) |
+| Ordering / sort | Drag to reorder, with Move up/down buttons as the keyboard and screen-reader alternative | Auto (exact or partial) |
+| Slider / numeric | Slider plus a typed number field, tolerance stated | Auto with tolerance |
+| Audio response | Record an answer (time limit, re-record count shown) | Manual |
+| Say the word | Speak a given word or phrase | Manual (auto later, if speech scoring is added) |
+| Poll | Opinion question, never graded | None |
+
+Extra types come from the owner's reference frames on the Figma Source pages (`113:824`, `113:1106`). They were used for patterns only.
 
 ## Proctoring (examiner toggles per exam, limited by plan)
 Full-screen lock · tab/app-switch log · copy-paste block · camera snapshots · continuous camera · microphone · screen recording · ID verification · IP/location restriction.
@@ -46,7 +54,23 @@ One question in focus · always-visible time and progress · "Saved" only after 
 - Locked (plan) features explain which plan unlocks them, without blocking the rest of the form.
 - No real people's data; all concept screens labelled "Concept".
 
-## Figma build log (2026-12-05) — page "Markwell · Concept (new portfolio project)" (`106:2`)
+## Current direction — shadcn/ui web app, white + Ofspace green (2026-12-05)
+
+The owner rejected the Paper & Ink web UI and asked for [shadcn/ui](https://ui.shadcn.com/docs/components) conventions, a white minimal theme, the Ofspace green (`25:1049`), and the Aced/minimal MCQ layout (`98:174`, `98:189`).
+
+| Section | Node | Contents |
+|---|---|---|
+| W0 · shadcn theme & components | `118:188` | Collection "Markwell · shadcn theme" (zinc neutrals, green primary). Components: Button `118:200`, Badge `118:215`, Switch `118:222`, Checkbox `118:227`, AnswerRow `118:237` |
+| W1 · Candidate web (1440×900) | `119:158` | WC1 MCQ `119:160` · WC2 Multiple select with images `119:242` · WC3 Ordering `119:349` · WC4 Broad rich text `119:500` · WC5 Markup / drop pin `120:199` · WC6 Question map sheet `120:317` · WC7 Review & submit `120:458` |
+| W2 · Examiner web (1440×900) | `122:2` | E1 Exams dashboard `122:4` (sidebar, org switcher, plan usage, stats, tabs, table) · E2 Question builder `125:25` (outline, MCQ editor, type picker listing all 11 types, properties) · E3 Import `126:37` (stepper, sources, column mapping, row validation) · E4 Settings & proctoring `126:337` (schedule, delivery, proctoring switches with Enterprise-locked tools, live candidate preview) |
+
+**Contrast (calculated with the WCAG formula, not tool-audited):** Ofspace green #5AB46C with white text is 2.57:1, so it is decorative only. Buttons and green text use #15803D (5.02:1 with white). Selected outlines use #16A34A (3.3:1, non-text). Secondary text is zinc-600 #52525B.
+
+**Fixed during build:** collapsed review column and table badges (WC7), dimmed background content under the sheet (WC6), search placeholder wrapping (E1), type picker covering the outline (E2), proctoring subtitle overflow (E4).
+
+**Superseded:** Paper & Ink sections M0, M1 and M3 (moved to x = −8000). Mobile M2 `109:77` is still in Paper & Ink and needs a recolour.
+
+## Earlier build log (2026-12-05, superseded) — page "Markwell · Concept (new portfolio project)" (`106:2`)
 | Section | Node | Contents |
 |---|---|---|
 | M0 · Identity | `106:25` | Tokens collection "Markwell · Tokens" (Paper & Ink palette, radii). Components: Button (Primary/Secondary/Ghost/Danger), QuestionCell (Answered/Current/Flagged/Not answered), Option (Default/Selected), Chip (Saved/Saving/Not saved/Info/Warning) |
