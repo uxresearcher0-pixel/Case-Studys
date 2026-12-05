@@ -239,3 +239,35 @@ Fixes also made in this pass:
   - Every screen checked by screenshot.
   - The spec audit found fractional widths on the E21 stat cards and CM4 tabs; both were fixed. The only other flags were status-bar padding inside the iOS kit, which is an allowed exception.
 - **Next:** Candidates & groups (invite, CSV, accommodations).
+
+## W9 — Candidates & groups (2026-12-05)
+Label at y = 18300; frames at y = 18360. The sidebar's active item is Candidates. All names and emails are invented samples on `.example` domains.
+- **E22 Candidates** `188:1735`:
+  - Tabs: People, Groups, Invited, Archived. Search, plus Group and Accommodations filters.
+  - Rows show name and email, group badges, and accommodation labels (the label only, never a reason).
+  - Each row has the last exam score and a status: Active, Invite sent, or Email bounced.
+  - Selecting rows opens a bulk bar: Add to group, Assign exam, Resend invite, Archive.
+- **E23 Invite candidates** `189:1777`:
+  - A method switch: Email addresses, Join link or Upload CSV.
+  - The email chip input marks an invalid address in place, with the reason.
+  - Group select, plus an optional exam to assign.
+  - A preview of the exact email; sign-in is by a one-time link that expires after 7 days.
+  - Footer: "3 ready · 1 to fix".
+- **E24 Upload candidates (CSV)** `190:1822`:
+  - Shows the file, then column mapping with an example value per column. Notes are set to "Don't import", with a warning about sensitive details.
+  - Row checks: 31 new, 2 already candidates (added to the group, details unchanged), 1 invalid with its row number.
+  - Includes a template download.
+- **E25 Candidate · accommodations** `191:1871`: a side panel opened from a candidate row.
+  - Extra time options (None, +25%, +50%, +100%), with the effect stated: "1 h 30 min becomes 2 h 15 min".
+  - Switches: rest breaks, screen reader mode, read aloud, larger text, no webcam required.
+  - A note: record the adjustment only, never the reason.
+  - Shows which exam the settings apply to. Changes are logged.
+- **E26 Groups** `192:1922`:
+  - Cards show size, how many people have accommodations (a count only) and the next exam, or "None scheduled".
+  - One example group is marked private to its owner.
+  - There is a dashed "New group" card.
+- **Checks:**
+  - Every screen checked by screenshot.
+  - Spec audit: E25's extra-time options had fractional widths; fixed to 102 each. Nothing else was flagged.
+  - The "Edit message" and "Download template" links were given 32 px targets.
+- **Next:** Schedule & publish confirmation.
