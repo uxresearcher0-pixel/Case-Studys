@@ -66,3 +66,9 @@ Input, Select, Textarea, Tabs, Table, Dialog, Sheet, Toast, Alert, Progress, Too
   - Spec audit (script) on all 13 new screens: no text under 12 px, no odd font sizes, line height auto everywhere, no odd padding, gaps or radii. Badge widths follow their text (a glyph-driven exception).
   - Dialog and Sheet are built inline for now; turning them into W0 components is still to do.
   - Still to do on the candidate side: invite/sign-in, the 1-minute warning and reconnecting variants, and the mobile versions (missing question types, lobby, states).
+- **2026-12-05, session 3 (continued):**
+  - **Owner feedback: the web exam pages feel too empty.** Proposal **WC1b** `151:575`, placed beside WC7 in the W1 row: a collapsible left question navigator (sections, this section's questions, a legend); two panes for questions with a figure (stimulus left, answers right); a private, unmarked rough-work pad; content top-aligned at 32 px. **Waiting for the owner's approval** before applying it to WC1–WC26.
+  - **M3 · Candidate mobile** (label y = 11400):
+    - Row 1 (y = 11460): CM7 Multiple select (images) `152:607` · CM8 Ordering (handles + up/down buttons + live region) `152:717` · CM9 Slider / numeric `152:859` · CM10 Audio response `152:949` · CM11 Say the word `152:1079` · CM12 Poll `152:1165`.
+    - Row 2 (y = 12460): CM13 Lobby & system check `153:718` · CM14 Offline `153:827` · CM15 Time's up (bottom sheet) `153:905` · CM16 Submission received `153:983` · CM17 Leave exam (bottom sheet) `153:1068`.
+    - All checked by screenshot. A spec audit found nothing to fix; the only values it flagged are inside the iOS status-bar kit instance (a system component, left as Apple ships it).
