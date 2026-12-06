@@ -513,4 +513,5 @@ Two new candidate mobile screens (402×874), built from CM16's device frame and 
 - At the owner's request, E44's sample brand colour changed from navy #0F4C81 to teal **#0F766E** (Tailwind teal-700), so it sits closer to the rest of the design while still reading as the organisation's colour, not Markwell's green.
 - Changed: the colour field value, swatch, logo tile, preview header and the preview's "Enter lobby" button (5 fills, all on E44; no other screen used the old colour).
 - White text on #0F766E: **5.47:1** (calculated with the WCAG formula, not tool-audited), shown on screen as "5.4:1" (rounded down so it never overstates). Still passes 4.5:1 for normal text.
-- Not changed: the logo still reads "BC" while the sidebar shows "B"; the light-blue Enterprise banner is the standard info alert.
+- Logo initials changed from "BC" to "B" (logo tile and preview bar) to match the sidebar. The light-blue Enterprise banner is the standard info alert and was not changed.
+- Fix: the four brand-colour fills (logo tile, swatch, preview bar, preview button) had become bound to the theme `primary` (Markwell green) variable, so they showed green while the field read #0F766E. Cause unknown (a later edit or the old binding). They are now plain, unbound #0F766E fills so they can't follow the theme, and the "B" in the preview bar tile is teal too.
