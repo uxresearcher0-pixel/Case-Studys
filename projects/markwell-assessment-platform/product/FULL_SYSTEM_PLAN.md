@@ -398,3 +398,33 @@ Label at y = 24300; frames at y = 24360 (x = 0, 1540, 3080, 4620, 6160). Shared 
   - Spec audit: the integration cards were 435 px wide and are now 434 px with a 26 px gap. Nothing else was flagged.
   - E45's plan cards were clipped at first and were re-measured.
 - **Next:** Onboarding (sign up, choose a plan, create the organisation), then empty, loading and error states.
+
+## W15 — Onboarding (2026-12-06)
+
+- **Placement:** label `221:2229` at y = 25500; frames at y = 25560, x = 0 / 1540 / 3080 / 4620 / 6160.
+- **Shell:** setup happens before the app, so E47–E50 are full-width 1440×900 screens without the sidebar. E48–E50 share a top bar (product logo, four-step stepper Account → Plan → Organisation → Team, signed-in email, Sign out) and a footer bar with Back and one filled Continue button. The person setting up is N. Hale, who becomes the Owner.
+- **E47 Sign up** `221:2230`:
+  - Continue with Google, or full name, work email (nadia.hale@brightpath.example) and password, with the rule ("At least 12 characters") shown up front.
+  - Terms and Privacy checkbox, Create account, Sign in link.
+  - Right panel lists the four setup steps and says candidates never need an account.
+- **E48 Choose a plan** `222:2246`:
+  - Personal, Educational and Enterprise cards with features from the brief, equal height (526).
+  - Every card says "Price to be confirmed". Seat and candidate limits are not given; a line says they're still to be confirmed.
+  - Educational is selected (radio + 2 px green border), matching Brightpath Coaching.
+- **E49 Create organisation** `224:2252`:
+  - Organisation name (required), type as three icon cards (tutoring/coaching, school/university, company/recruiter; said not to limit the plan), country, time zone (Europe/London), optional logo upload.
+  - Live "What candidates see" preview on a sample exam, labelled as a preview.
+- **E50 Invite your team** `225:2261`:
+  - Email + role rows for R. Ahmed (Admin), M. Osei (Examiner), J. Patel (Reviewer) and one empty row; Add another; paste-a-list tip.
+  - "What each role can do" panel; 3 seats used, including the Owner (reviewers don't use a seat, as in E42), with no limit stated.
+  - Skip for now (ghost) next to "Send 3 invites and finish".
+- **E51 Getting started** `226:2265`:
+  - Cloned app shell, Overview active, profile N. Hale · Owner.
+  - Checklist: 2 of 6 done (organisation, team), then Build your first exam (the one filled button), Add candidates, Check proctoring settings, Schedule and send the link (unlocks after the first exam).
+  - Side column: Educational plan with "Price to be confirmed", seats and candidates this month; pending invites with Manage members.
+- **Checks:**
+  - Every screen checked by screenshot. Fixes: E47 form column didn't fill the height; E49 selects were too narrow; E48 Enterprise audience line wrapped and was shortened; E51 progress bar width.
+  - Spec audit: one flag (a 1 px spacer height in E50), fixed. Nothing else flagged.
+  - Not tested with users or assistive technology. Contrast not tool-audited.
+- **Open:** whether sign up needs email verification before the plan step; whether Enterprise should be "contact sales" instead of self-serve; real plan limits and prices.
+- **Next:** Empty, loading and error states.
