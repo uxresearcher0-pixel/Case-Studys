@@ -290,3 +290,22 @@ Label at y = 19500; frames at y = 19560. "Publish exam" in the builder now opens
   - A join link with Copy, invite status with Resend, and an explanation of what unpublishing does.
 - **Checks:** every screen checked by screenshot; the spec audit found nothing.
 - **Next:** Live monitoring.
+
+## W11 — Live monitoring (2026-12-06)
+Label at y = 20700; frames at y = 20760. Same exam (Applied Maths · Mock exam 3, Fri 13 Dec), shown at 09:42.
+- **E30 Live monitor** `200:1986`:
+  - Replaces the overview while the exam runs: "Live" badge, start/end times with extra-time finish and time zone, "Message candidates" and "End exam early".
+  - Stats: in progress 59, needs attention 3, submitted 1, absent 2 (62 total), time left.
+  - Candidate table sorted with needs-attention first: help requested, offline (timer paused), flagged. Each row shows accommodations as labels only, progress, time left and flags.
+  - Activity feed with exact times, and Reply/Review actions on events that need one.
+  - States that flags record events and decide nothing.
+- **E31 Live · candidate detail** `201:1998`:
+  - Side sheet for one candidate: status, progress, time left with real end time, connection.
+  - Flags with times and durations; the candidate isn't told unless messaged.
+  - Add time with presets, the new end time shown before applying, and a staff-only reason.
+  - Message one candidate; pause timer; end attempt.
+- **E32 Live · message candidates** `202:2023`:
+  - Send to everyone sitting, a group or chosen people.
+  - Optional link to one question (Q15), a character count and a preview of the candidate's banner. Timers keep running.
+- **Checks:** every screen checked by screenshot. Spec audit: E31's sheet border took 1 px from the layout (479 px children); fixed by excluding the stroke from layout. Nothing else was flagged.
+- **Next:** Marking.
