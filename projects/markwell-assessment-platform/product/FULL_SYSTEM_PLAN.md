@@ -361,3 +361,40 @@ Label at y = 23100; frames at y = 23160 (x = 0, 1540, 3080, 4620). Results relea
   - Spec audit found nothing.
   - Fixed during review: the histogram's pale bars were too faint (below 3:1) and are now grey; E41's format cards were made equal height.
 - **Next:** Organisation settings: members and roles, branding, billing and plans, integrations.
+
+## W14 — Organisation settings (2026-12-06)
+Label at y = 24300; frames at y = 24360 (x = 0, 1540, 3080, 4620, 6160). Shared settings layout: a page title plus a left settings menu (Organisation, Members, Branding · Enterprise, Billing & plan, Integrations, Security & data · Enterprise). Plan features come from PRODUCT_BRIEF.md. Pricing is still TBD there, so prices show as "Price to be confirmed".
+- **E42 Members & roles** `214:2191`:
+  - Seat meter: 4 of 10 used, including 1 pending invite; reviewers don't use a seat.
+  - Members table:
+    - N. Hale, Owner.
+    - R. Ahmed (you), Admin. This matches the sidebar's "Examiner · Admin"; you can't change your own role.
+    - M. Osei, Examiner, Year 12 A/B.
+    - J. Patel, Reviewer, second marking only.
+    - A pending invite with Resend.
+  - "What each role can do" panel. Owner and Admin both manage billing and members, per the brief; only the Owner can transfer or delete the organisation.
+- **E43 Invite members** `215:2192`:
+  - Email chips (paste a list).
+  - Role cards for Admin, Examiner and Reviewer, each saying whether it uses a seat. Owner isn't offered.
+  - Which exams they can work on.
+  - The footer states the seat count after sending.
+- **E44 Branding** `216:2196`:
+  - Enterprise feature shown on Educational as "try it, save a draft, upgrade to apply".
+  - Logo, name candidates see, brand colour with a live white-text contrast check (#0F4C81 = 8.9:1, calculated), exam link domain, email sender name, hide "Powered by Markwell".
+  - Live candidate preview.
+  - Accessibility settings, timers and warnings keep Markwell's colours.
+- **E45 Billing & plan** `217:2212`:
+  - Current plan (Educational, yearly).
+  - Usage meters: candidates this month 412 of 500 (shown in the warning colour above 80%), and seats.
+  - Three equal-height plan cards with features from the brief.
+  - Payment method and invoice email.
+- **E46 Integrations** `218:2219`:
+  - Google Forms is connected: read-only, with the account and last use shown.
+  - Single sign-on, API and webhooks, and audit log export are shown with an "Enterprise" badge, not hidden.
+  - "Request an integration" link.
+  - The sidebar's own "Integrations" item is the active one on this screen.
+- **Checks:**
+  - Every screen checked by screenshot.
+  - Spec audit: the integration cards were 435 px wide and are now 434 px with a 26 px gap. Nothing else was flagged.
+  - E45's plan cards were clipped at first and were re-measured.
+- **Next:** Onboarding (sign up, choose a plan, create the organisation), then empty, loading and error states.
