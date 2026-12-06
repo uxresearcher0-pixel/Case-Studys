@@ -443,3 +443,17 @@ Label at y = 24300; frames at y = 24360 (x = 0, 1540, 3080, 4620, 6160). Shared 
   - Not tested with users or assistive technology. Destructive-on-soft contrast is calculated, not tool-audited.
 - **Open:** whether search should offer spelling suggestions (needs engineering input); the real error-reference format; offline and session-expired states are not designed yet (candidate offline handling exists in W11).
 - **Next:** decide the open questions (product name, dark mode, examiner tablet view, calculator per plan, onboarding questions), then prototype links.
+
+## Page sorted by device and user flow (2026-12-06)
+
+At the owner's request, every frame on **Final Design** was re-laid out by device type, then in user-flow order. Frame names, node IDs and contents are unchanged; only positions moved. W0 (components) stays at y = 1100. The old row labels (W1–W16, M2–M3) were removed and replaced with device headings (30 px) and numbered flow rows (20 px), each with an "Originally W…" note so the progress log above still traces.
+
+| Device (heading y) | Flow rows, in order |
+|---|---|
+| **Candidate · Web** (2100) | 1 Before the exam: WC14 home → WC15 lobby → WC16 waiting room → WC26 accessibility · 2 Answering: WC1, WC2, WC8, WC9, WC10, WC3, WC5, WC4, WC11, WC12, WC13, WC27, WC28 (wraps after 7) · 3 During: WC6 question map, WC17 offline, WC23 proctoring prompt, WC18 5-min warning, WC24 exit confirm · 4 Finishing: WC7 review → WC19 time's up → WC20 submitting → WC21 received / WC22 couldn't confirm → WC25 results |
+| **Candidate · Mobile** (≈ 8430) | 1 Before: CM13 lobby · 2 Answering: CM5, CM7, CM1, CM2, CM9, CM8, CM3, CM6, CM10, CM11, CM12, CM18, CM19 · 3 During: CM4 question map, CM14 offline, CM17 leave confirm · 4 Finishing: CM15 time's up, CM16 received |
+| **Examiner · Web** (≈ 13140) | 1 Onboarding E47–E51 · 2 Exams list & builder: E52, E53, W2 section (E1–E4), E2 with type picker open (`136:4219`, previously hidden behind WC9) · 3 Writing questions E5–E16 (wraps after 6) · 4 Question bank & import E17–E21 · 5 Candidates E22–E26, E54 · 6 Publish E27–E29 · 7 Live monitoring E30–E32 · 8 Marking E33–E37 · 9 Results E38–E41, E55 · 10 Settings E42–E46, E56 |
+
+- Columns step 1540 px on web, 480 px on mobile; all positions even. An overlap check found no overlapping frames or labels.
+- `136:4219` (a second "Web · E2 · Question builder" with the question-type popover open) was found overlapping WC9; it now sits after the W2 section as its own state.
+- **Next:** prototype links.
