@@ -336,3 +336,28 @@ Label at y = 21900; frames at y = 21960 (x = 0, 1540, 3080, 4620, 6160). The exa
   - Spec audit found nothing.
   - Fixed during review: E33's "Review" buttons overflowed their rows; the auto-marked count corrected from 24 to 23; Q28 added to the marking list.
 - **Next:** Results & analytics, and the export dialog.
+
+## W13 — Results & export (2026-12-06)
+Label at y = 23100; frames at y = 23160 (x = 0, 1540, 3080, 4620). Results released Mon 16 Dec, 16:00. Tabs: Overview, By question, By candidate. All figures are sample design data.
+- **E38 Results · overview** `210:2095`:
+  - Average 38.5/60 (64%), middle score 39, highest 58, lowest 17, 2 not sat.
+  - Score-spread histogram in 6-mark bands (60 candidates). The band holding the average is green; the rest are neutral grey at 4.8:1 contrast.
+  - Section averages: A 72%, B 61%, C 58%.
+  - "Questions worth a second look": Q16, most pins at the beam centre; Q9 doesn't separate stronger from weaker candidates.
+  - Q30 poll answers shown separately, not graded.
+- **E39 Results · by question** `211:2100`:
+  - Every graded question, sorted lowest score first: average score with bar, "Separates" (Good/Weak, explained in plain words instead of a statistics term), and the most common wrong answer with how many gave it.
+  - Section, type and sort filters.
+- **E40 Results · by candidate** `212:2113`:
+  - Names shown again after release: total with bar, section A/B/C percentages, and whether the candidate opened their result.
+  - Selecting rows switches the toolbar to "2 selected · Export selected".
+- **E41 Export results** `213:2142`:
+  - Who: selected 2, everyone, or a group.
+  - Format cards: Excel (a sheet per section plus analysis), PDF report (a page per candidate), CSV (scores only).
+  - Include checklist, "Replace names with codes" and file name.
+  - Accommodations are never exported. Exports are logged and the link expires after 24 hours.
+- **Checks:**
+  - Every screen checked by screenshot.
+  - Spec audit found nothing.
+  - Fixed during review: the histogram's pale bars were too faint (below 3:1) and are now grey; E41's format cards were made equal height.
+- **Next:** Organisation settings: members and roles, branding, billing and plans, integrations.
