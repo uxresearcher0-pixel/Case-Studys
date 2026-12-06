@@ -498,3 +498,12 @@ Two new candidate mobile screens (402×874), built from CM16's device frame and 
 - **Prototype:** flow 2 now starts at CM21. CM21 Go to lobby → CM13; Receipt → CM16. CM4 and CM12 "Review & submit" → CM20. CM20 Submit exam → CM16, Keep working → Back, each attention row → CM5 (the one designed mobile question, standing in for Q12/18/28/30). CM16 "Back to my exams" and CM17 "Leave exam" → CM21.
 - **Checks:** both screens screenshot-checked. Fixes: CM20 header still read "Question 16 of 30"; tiles were uneven and 77 px high (now 78); two CM21 lines wrapped and were shortened. Spec audit of both bodies and action bars: nothing flagged; all targets 44 px or more.
 - **Still open:** no mobile "submitting" screen (Submit exam goes straight to the receipt) and no mobile results screen (View results isn't linked). **Inconsistency found:** WC7 (web review) shows section counts 8/8, 11/12 and 9/10, while WC1 and CM4 use three sections of 10. CM20 follows the sections of 10 (A 10/10, B 9/10, C 9/10). WC7 wasn't changed.
+
+## Mobile submitting and results (2026-12-06)
+
+- **CM22 Submitting** `244:2337` (Candidate · Mobile row 4, after CM20; CM15, CM16 moved right): exam header without the exit button or question-map chevron, so nothing can be tapped. Spinner, "Submitting your exam…", "Please keep this app open…", "28 of 30 answered · 2 flagged". No buttons, as on WC20. Same rule: a receipt shows only after the server confirms; if no confirmation arrives in 20 s the candidate goes to "couldn't confirm" (web WC22; no mobile version yet).
+- **CM23 Results** `244:2430` (end of row 4): back to My exams (44 px), "Your results", Applied Maths · Mock exam 3, released Mon 16 Dec · marked by R. Ahmed. Score card 46 / 60 · 77% · Pass, with pass mark 60% and time used 1:21:40. By question: Q14 Correct 2/2, Q16 Incorrect 0/3, Q21 Partly 5/8, with each result in words as well as badge colour. "All 30 questions" and "Download PDF" (outline; no filled button needed).
+- **Prototype:** CM20 Submit exam → CM22 → (2 s) → CM16 receipt. CM21 View results → CM23; back → CM21.
+- **Checks:** both screenshot-checked; spec audit found nothing; all targets 44 px or more.
+- **Inconsistency found:** WC25 (web results) says "Released Fri 13 Dec", but the examiner side (W13) releases results Mon 16 Dec 16:00. CM23 uses Mon 16 Dec; WC25 wasn't changed. WC25's Q24 row has no marks, so CM23 shows only Q14, Q16 and Q21.
+- **Still missing on mobile:** a "couldn't confirm submission" screen.
