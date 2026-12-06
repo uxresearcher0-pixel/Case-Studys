@@ -481,3 +481,20 @@ Wired directly on the Final Design frames, so the prototype always shows the cur
 - Dialog cancel buttons use Back.
 - **Checks:** 652 click or timer sources; every destination exists. Every frame on the page can be reached from a flow start. Not click-tested in Figma's Present view from this session.
 - **Gaps:** there's no mobile review screen, so mobile "Review & submit" jumps to the receipt (CM16). No mobile candidate home, so "Back to my exams" returns to the lobby (CM13). The state tours are timed walkthroughs, not real triggers. One hotspot (a table cell in a results row) is 16 px tall.
+
+## Mobile review screen and candidate home (2026-12-06)
+
+Two new candidate mobile screens (402×874), built from CM16's device frame and CM4's exam header so they match the existing mobile set.
+
+- **CM21 Candidate home** `241:2420`, placed first in Candidate · Mobile row 1 (CM13 moved one column right):
+  - Brightpath Coaching · Candidate portal, account button (44 px).
+  - "My exams" with the next exam as one highlighted card: "Opens in 12 min", Applied Maths · Mock exam 3, Today 09:00–10:30 · 30 questions · 90 min, Webcam + tab focus, and Go to lobby (the only filled button).
+  - Upcoming (Physics Chapter 4 test, Chemistry quiz 8, both Scheduled) and Past (Essay set B being marked, with Receipt; Chemistry quiz 7 with results released, View results). Same content as WC14.
+- **CM20 Review & submit** `241:2303`, placed first in Candidate · Mobile row 4 (CM15 and CM16 moved right):
+  - Header "Review & submit" with 00:04:58 left (as WC7).
+  - Equal tiles: 28 answered, 2 flagged, 2 not answered; "All answers are saved".
+  - "Needs attention" rows (64 px): Q12 flagged, Q18 not answered, Q28 flagged, Q30 not answered (poll, not marked).
+  - Irreversibility note; Keep working (outline) and Submit exam (filled).
+- **Prototype:** flow 2 now starts at CM21. CM21 Go to lobby → CM13; Receipt → CM16. CM4 and CM12 "Review & submit" → CM20. CM20 Submit exam → CM16, Keep working → Back, each attention row → CM5 (the one designed mobile question, standing in for Q12/18/28/30). CM16 "Back to my exams" and CM17 "Leave exam" → CM21.
+- **Checks:** both screens screenshot-checked. Fixes: CM20 header still read "Question 16 of 30"; tiles were uneven and 77 px high (now 78); two CM21 lines wrapped and were shortened. Spec audit of both bodies and action bars: nothing flagged; all targets 44 px or more.
+- **Still open:** no mobile "submitting" screen (Submit exam goes straight to the receipt) and no mobile results screen (View results isn't linked). **Inconsistency found:** WC7 (web review) shows section counts 8/8, 11/12 and 9/10, while WC1 and CM4 use three sections of 10. CM20 follows the sections of 10 (A 10/10, B 9/10, C 9/10). WC7 wasn't changed.
