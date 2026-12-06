@@ -380,7 +380,7 @@ Label at y = 24300; frames at y = 24360 (x = 0, 1540, 3080, 4620, 6160). Shared 
   - The footer states the seat count after sending.
 - **E44 Branding** `216:2196`:
   - Enterprise feature shown on Educational as "try it, save a draft, upgrade to apply".
-  - Logo, name candidates see, brand colour with a live white-text contrast check (#0F4C81 = 8.9:1, calculated), exam link domain, email sender name, hide "Powered by Markwell".
+  - Logo, name candidates see, brand colour with a live white-text contrast check (#0F766E teal = 5.4:1, calculated; was #0F4C81 navy, changed 2026-12-06), exam link domain, email sender name, hide "Powered by Markwell".
   - Live candidate preview.
   - Accessibility settings, timers and warnings keep Markwell's colours.
 - **E45 Billing & plan** `217:2212`:
@@ -507,3 +507,10 @@ Two new candidate mobile screens (402×874), built from CM16's device frame and 
 - **Checks:** both screenshot-checked; spec audit found nothing; all targets 44 px or more.
 - **Inconsistency found:** WC25 (web results) says "Released Fri 13 Dec", but the examiner side (W13) releases results Mon 16 Dec 16:00. CM23 uses Mon 16 Dec; WC25 wasn't changed. WC25's Q24 row has no marks, so CM23 shows only Q14, Q16 and Q21.
 - **Still missing on mobile:** a "couldn't confirm submission" screen.
+
+## Branding sample colour (2026-12-06)
+
+- At the owner's request, E44's sample brand colour changed from navy #0F4C81 to teal **#0F766E** (Tailwind teal-700), so it sits closer to the rest of the design while still reading as the organisation's colour, not Markwell's green.
+- Changed: the colour field value, swatch, logo tile, preview header and the preview's "Enter lobby" button (5 fills, all on E44; no other screen used the old colour).
+- White text on #0F766E: **5.47:1** (calculated with the WCAG formula, not tool-audited), shown on screen as "5.4:1" (rounded down so it never overstates). Still passes 4.5:1 for normal text.
+- Not changed: the logo still reads "BC" while the sidebar shows "B"; the light-blue Enterprise banner is the standard info alert.
