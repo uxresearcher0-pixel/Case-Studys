@@ -271,3 +271,22 @@ Label at y = 18300; frames at y = 18360. The sidebar's active item is Candidates
   - Spec audit: E25's extra-time options had fractional widths; fixed to 102 each. Nothing else was flagged.
   - The "Edit message" and "Download template" links were given 32 px targets.
 - **Next:** Schedule & publish confirmation.
+
+## W10 — Schedule & publish (2026-12-06)
+Label at y = 19500; frames at y = 19560. "Publish exam" in the builder now opens a two-step publish page instead of publishing at once.
+- **E27 Publish · schedule & assign** `195:1928`:
+  - **When:** fixed start, open window or self-paced; date, start, duration (states the end time) and late entry. All times are shown with their time zone. An extra-time note gives the latest finish.
+  - **Who:** group chips, a count of candidates and accommodations, and pending invites by name.
+  - **Results:** a release setting plus a "show answers" switch.
+  - **"Before you publish" checks panel:** a missing alt text on Q7 blocks publishing, with a Fix button and the reason. A pending invite is information only.
+- **E28 Publish · confirm** `195:2417`:
+  - All checks now pass.
+  - A plain-words summary of When, Who, Questions (calculator in Section B only) and Results.
+  - Options to email invitations now and send a reminder 24 hours before.
+  - States what can still change before the start and that questions lock once it starts.
+- **E29 Published · scheduled** `196:1978`:
+  - A "Scheduled" badge and a published banner with a countdown.
+  - A "What happens next" timeline: published, invites, reminder, lobby 08:45, start 09:00 with lock, end 10:30 or 11:15 with extra time, then marking.
+  - A join link with Copy, invite status with Resend, and an explanation of what unpublishing does.
+- **Checks:** every screen checked by screenshot; the spec audit found nothing.
+- **Next:** Live monitoring.
