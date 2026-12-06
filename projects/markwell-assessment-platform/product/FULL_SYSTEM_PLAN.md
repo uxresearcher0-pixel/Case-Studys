@@ -308,4 +308,31 @@ Label at y = 20700; frames at y = 20760. Same exam (Applied Maths · Mock exam 3
   - Send to everyone sitting, a group or chosen people.
   - Optional link to one question (Q15), a character count and a preview of the candidate's banner. Timers keep running.
 - **Checks:** every screen checked by screenshot. Spec audit: E31's sheet border took 1 px from the layout (479 px children); fixed by excluding the stroke from layout. Nothing else was flagged.
-- **Next:** Marking.
+- **Next:** Marking (done, see W12).
+
+## W12 — Marking (2026-12-06)
+Label at y = 21900; frames at y = 21960 (x = 0, 1540, 3080, 4620, 6160). The exam has ended: 60 candidates sat and 2 were absent.
+- **E33 Marking overview** `204:2039`:
+  - Stats: 23 questions auto-marked (plus 1 poll, not graded); 169 of 360 answers left to mark by a person; 191 marked by 2 markers; 6 moderation samples ready (Q25); results not released.
+  - Table of the six questions a person marks (Q18, Q21, Q22, Q24, Q25, Q28): progress, assigned marker, and Continue/Start/Done.
+  - Setup: hide names while marking, one question at a time, second marker on a 10% sample, results released after moderation.
+  - "Auto-marked · worth a look": Q8 near-miss spellings; Q15 answers just off 10 cm.
+- **E34 Mark · broad with rubric** `205:2052`, Q25:
+  - Anonymised candidate (K-17) with Previous/Skip.
+  - Question and source link, answer with word count.
+  - Rubric scored per criterion with one tap (0–3), a running total of 6/8, optional feedback, "Flag for 2nd marker" and "Save & next", plus keyboard shortcuts.
+- **E35 Mark · working with method marks** `206:2057`, Q18:
+  - Working out shown next to the final answer. Lines can be tagged (M1, slip); tags are seen only by markers.
+  - M1 + M1 awarded. The answer mark (0/2, 154 N is outside 143–145) is set automatically from the answer box; overriding it asks for a logged reason.
+  - Rough work is never shown.
+- **E36 Mark · audio response** `207:2067`, Q22:
+  - Player with waveform, back 5 s and a speed control. Timestamped notes jump to a moment in the recording.
+  - Rubric 4/5. No automatic transcript or speech scoring is claimed.
+- **E37 Moderation** `208:2079`, Q25:
+  - Blind second-marking sample of 6 with a 1-mark tolerance: 2 agreed, 2 within tolerance, 2 need a decision.
+  - The decision panel compares criteria side by side and shows both markers' notes. The final mark is Keep / Use / Agree, with a logged reason.
+- **Checks:**
+  - Every screen checked by screenshot.
+  - Spec audit found nothing.
+  - Fixed during review: E33's "Review" buttons overflowed their rows; the auto-marked count corrected from 24 to 23; Q28 added to the marking list.
+- **Next:** Results & analytics, and the export dialog.
