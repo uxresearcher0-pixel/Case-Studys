@@ -456,4 +456,28 @@ At the owner's request, every frame on **Final Design** was re-laid out by devic
 
 - Columns step 1540 px on web, 480 px on mobile; all positions even. An overlap check found no overlapping frames or labels.
 - `136:4219` (a second "Web · E2 · Question builder" with the question-type popover open) was found overlapping WC9; it now sits after the W2 section as its own state.
-- **Next:** prototype links.
+- **Next:** prototype links (done, see below).
+
+## Prototype links (2026-12-06)
+
+Wired directly on the Final Design frames, so the prototype always shows the current design (no duplicate screens). Each click target is the button or row itself; the screen's title and annotation travel with it in Present mode, which suits a design review. Transitions are instant.
+
+**Flows** (Present → choose a flow):
+| Flow | Starts at | Path |
+|---|---|---|
+| 1 Candidate web — sit an exam | WC14 home | Go to lobby → WC15 → Start exam → WC16 (auto, 3 s) → WC1 → Next question through WC2, WC8, WC9, WC10, WC27, WC28, WC3, WC5, WC4, WC11, WC12, WC13 → Review & submit → WC7 → Submit exam → WC20 (auto, 2 s) → WC21 → Back to my exams. Previous = Back; Question map → WC6; home also opens WC21 receipt and WC25 results |
+| 1b Candidate web — interruptions & states | WC17 | Auto-advances every 4 s: offline → 5-minute warning → proctoring prompt → exit confirm → accessibility → time's up → couldn't confirm. Each screen's own buttons still work |
+| 2 Candidate mobile — sit an exam | CM13 lobby | Start exam → CM5 → Next question through CM7, CM1, CM2, CM9, CM18, CM8, CM3, CM6, CM10, CM11, CM12 → Review & submit → CM16. Tapping "Question 14 of 30" on CM5 opens the CM4 map. CM2 and CM6 show keyboards with no Next button, so they auto-advance after 3 s |
+| 2b Candidate mobile — calculator & states | CM19 | Auto-advances: calculator sheet → offline → leave confirm → time's up |
+| 3 Examiner — onboarding | E47 | E47 → E48 → E49 → E50 → E51; E51's checklist opens the builder, candidates, proctoring settings, billing and members |
+| 4 Examiner — build & publish | E1 | New exam → E2; + Add question → type picker (`136:4219`) → each editor E6–E16; outline items open their editors; Section B → E5 → E6; Publish exam → E27 → E28 → E29; Preview as candidate → WC1. Import: E19 (Google Forms) → E20 → E21, or Spreadsheet → E3 mapping → E20; question bank E17 ↔ E18 |
+| 5 Examiner — candidates | E22 | Invite → E23, Upload CSV → E24, Amara Okafor → E25, Groups → E26 |
+| 6 Examiner — exam day & marking | E30 | Review → E31, Message candidates → E32; marking E33 → E34 → E35 → E36 → E37 → Finish moderation → E38 |
+| 7 Examiner — results & export | E38 | Tabs E38 / E39 / E40, Export → E41 |
+| 8 Examiner — settings | E42 | Settings menu links E42–E46 and Organisation → E56; Invite members → E43 |
+| 9 Examiner — empty, loading & error states | E52 | Auto-advances: empty → loading → no matches → couldn't load |
+
+- The examiner sidebar works on every examiner screen: Overview and Exams → E1, Question bank → E17, Candidates → E22, Results & exports → E38, Proctoring → E30, Integrations → E46, Settings → E42.
+- Dialog cancel buttons use Back.
+- **Checks:** 652 click or timer sources; every destination exists. Every frame on the page can be reached from a flow start. Not click-tested in Figma's Present view from this session.
+- **Gaps:** there's no mobile review screen, so mobile "Review & submit" jumps to the receipt (CM16). No mobile candidate home, so "Back to my exams" returns to the lobby (CM13). The state tours are timed walkthroughs, not real triggers. One hotspot (a table cell in a results row) is 16 px tall.
