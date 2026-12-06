@@ -428,3 +428,18 @@ Label at y = 24300; frames at y = 24360 (x = 0, 1540, 3080, 4620, 6160). Shared 
   - Not tested with users or assistive technology. Contrast not tool-audited.
 - **Open:** whether sign up needs email verification before the plan step; whether Enterprise should be "contact sales" instead of self-serve; real plan limits and prices.
 - **Next:** Empty, loading and error states.
+
+## W16 — Empty, loading & error states (2026-12-06)
+
+- **Placement:** label `230:2276` at y = 26700; frames at y = 26760, x = 0 / 1540 / 3080 / 4620 / 6160. E52–E53 reuse the first-run shell (N. Hale, Owner); E54–E56 reuse the settings shell (R. Ahmed, Admin). The sidebar's active item matches each page.
+- **E52 Exams · empty** `230:2277`: "No exams yet" with one sentence on what to do. Create exam (the only filled button; the header copy is hidden while empty) and Import questions, with supported sources listed.
+- **E53 Exams · loading** `230:2466`: real title, Create exam and column headings; filters and six table rows as skeletons shaped like the real data. "Loading exams…" status. Rules: skeletons only after 300 ms, announced once, no animation with reduced motion.
+- **E54 Candidates · no matches** `231:2279`: search "Okafur" + filter "Class: Year 12 A", "0 results". The message repeats both, suggests "Okafor", and offers Search all classes and Clear filters. Add candidates stays the primary action.
+- **E55 Results · couldn't load** `231:2571`: breadcrumb and title stay; the content area shows what happened, that saved marks and answers aren't affected, Try again (primary) and Back, plus a copyable error reference (placeholder format `MW-RES-5023`).
+- **E56 Settings · form errors** `231:2840`: Organisation settings after Save with two errors. An error summary with links to each field, Input components in the Error state with fix-it messages, entered text kept.
+- **Checks:**
+  - Every screen checked by screenshot. One fix: the E54 suggestion's "?" was spaced away from the link.
+  - Spec audit: nothing flagged across E52–E56.
+  - Not tested with users or assistive technology. Destructive-on-soft contrast is calculated, not tool-audited.
+- **Open:** whether search should offer spelling suggestions (needs engineering input); the real error-reference format; offline and session-expired states are not designed yet (candidate offline handling exists in W11).
+- **Next:** decide the open questions (product name, dark mode, examiner tablet view, calculator per plan, onboarding questions), then prototype links.
