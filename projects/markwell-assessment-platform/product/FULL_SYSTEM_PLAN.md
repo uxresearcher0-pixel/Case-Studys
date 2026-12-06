@@ -515,3 +515,33 @@ Two new candidate mobile screens (402×874), built from CM16's device frame and 
 - White text on #0F766E: **5.47:1** (calculated with the WCAG formula, not tool-audited), shown on screen as "5.4:1" (rounded down so it never overstates). Still passes 4.5:1 for normal text.
 - Logo initials changed from "BC" to "B" (logo tile and preview bar) to match the sidebar. The light-blue Enterprise banner is the standard info alert and was not changed.
 - Fix: the four brand-colour fills (logo tile, swatch, preview bar, preview button) had become bound to the theme `primary` (Markwell green) variable, so they showed green while the field read #0F766E. Cause unknown (a later edit or the old binding). They are now plain, unbound #0F766E fills so they can't follow the theme, and the "B" in the preview bar tile is teal too.
+
+## Remaining mobile screens (2026-12-06)
+
+These six screens complete the candidate mobile set: every candidate web screen (WC1–WC28) now has a mobile version. Each is 402×874 and built from existing mobile screens (CM13, CM17, CM22), so the header, progress bar and action bar match.
+
+| Screen | Node | Place | Web match | Content |
+|---|---|---|---|---|
+| CM24 Waiting room | `251:2369` | Row 1, after CM13 | WC16 | "You're all set", "The exam opens in 02:14", "Keep this app open. The exam starts by itself at 09:00". System check passed / Consent given · 08:46 / Camera on. No buttons, like WC16. |
+| CM25 Accessibility settings | `251:2462` | Row 3 | WC26 | Bottom sheet over the question. Text size 100–200% (44 px segments). Switches: high contrast, reduce motion, dyslexia-friendly spacing, read aloud. "Extra time: +25% applied" is read-only. Done is the only filled button. |
+| CM26 Non-calculator section | `251:2579` | Row 2, after CM19 | WC28 | Question 8 of 30, "A · No calculator", type-answer question (Newton). The calculator button is removed from the action bar, not disabled, and the Next button widens to fill the space. |
+| CM27 5-minute warning | `251:2681` | Row 3 | WC18 | Amber timer chip 04:58 (same fills as WC18), toast "5 minutes left · Your answers save as you go." with Review flagged (outline). |
+| CM28 Switched apps | `251:2766` | Row 3 | WC23 | Neutral sheet: "You switched apps. We noted this at 10:12:04 and your examiner can see it. The timer kept running. Your answers are saved." "This is the 1st time…". One button: Back to the exam. |
+| CM29 Couldn't confirm submission | `251:2864` | Row 4, end | WC22 | "We couldn't confirm your submission". What we know: 28 answers saved, last at 10:29:41; no reply yet on the final submit. Auto-check every 15 s. Check again (filled) and Contact Brightpath (outline). |
+
+- **Where accessibility opens on mobile:** the exam header has no room for another button, so an "Accessibility" outline button was added to the question-map sheet (CM4), above Review & submit. This is the only change to an existing screen.
+- **Prototype:**
+  - CM13 Start exam → CM24 → (3 s) → CM5.
+  - CM4 Accessibility → CM25; Done and Close → CM5.
+  - New flow **2c**: CM26 Next question → CM27 → (4 s) → CM28 → Back to the exam → CM5. CM27 Review flagged → CM4.
+  - New flow **2d**: CM29 Check again → CM16. Contact Brightpath isn't linked (no screen for it).
+  - CM22 still auto-advances to the receipt (a frame can only have one timer), so CM29 is reached from its own flow start.
+- **Fixes during the build:**
+  - Clones of CM17 and CM22 carried those screens' timers (to CM15 and CM16); these were cleared or replaced.
+  - The toast's second line was cut off; it now wraps.
+  - A duplicate flow start on CM23 (named like flow 2, copied when CM23 was cloned from CM21) was removed.
+- **Checks:**
+  - All six screens and CM4 were screenshot-checked.
+  - Spec audit (fonts at least 12 and even, line height auto, even padding, gaps and positions, click targets of 44 px or more): nothing flagged.
+  - Not click-tested in Figma's Present view.
+- **Still missing on both web and mobile:** invite link / sign-in, a "reconnecting" state and a 1-minute warning.
