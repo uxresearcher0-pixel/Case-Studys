@@ -545,3 +545,47 @@ These six screens complete the candidate mobile set: every candidate web screen 
   - Spec audit (fonts at least 12 and even, line height auto, even padding, gaps and positions, click targets of 44 px or more): nothing flagged.
   - Not click-tested in Figma's Present view.
 - **Still missing on both web and mobile:** invite link / sign-in, a "reconnecting" state and a 1-minute warning.
+
+## Indigo palette (2026-12-20)
+
+At the owner's request, the Final Design page now uses indigo as the primary colour, with green, red and amber kept for status only.
+
+**How it was applied**
+- The colour variables are shared with the **Concept** page (1,224 uses) and the **Thumbnail** page (636). Changing their values directly would have recoloured both.
+- So the collection got a second mode, **Indigo**, and the Final Design page is set to it. Concept and Thumbnail stay on the original **Light** (green) mode. No other page uses these variables: checked V1, V2, Source, Source 2, Source 3 and Archive (0 uses each), and none of them was changed.
+
+| Token | Light (concept, unchanged) | Indigo (Final Design) | Contrast (calculated, not tool-audited) |
+|---|---|---|---|
+| primary | #15803D | **#4338CA** | white on it 7.9:1 |
+| primary-soft | #F0FDF4 | #EEF2FF | primary on it 7.07:1 |
+| primary-soft-2 | #DCFCE7 | #E0E7FF | |
+| primary-line | #16A34A | #6366F1 | 4.47:1 on white (non-text, needs 3:1) |
+| primary-ink | #166534 | #3730A3 | 8.88:1 on primary-soft |
+| ring | #16A34A | #6366F1 | 4.47:1 on white |
+| foreground | #09090B | #0F172A (dark slate) | 17.85:1 on white |
+
+- **New status tokens, the same in both modes:** success #15803D, success-soft #F0FDF4, success-ink #166534 (6.81:1 on success-soft), success-line #16A34A. destructive #B91C1C (6.47:1) and warning #B45309 (5.02:1) already matched the palette.
+
+**Where each colour is used now**
+- **Indigo:** buttons, active nav, selected answers, the question map's answered cells, progress bars and steppers, the timer's normal state, focus rings, and the editor's selected outline items. A selected answer during the exam is indigo, not green, so it can't read as "correct" before results.
+- **Green (success):**
+  - "Saved" / "✓ Saved" / "All changes saved" / "Recording saved".
+  - Correct-answer markers in the editors, method marks (M1 ✓) in marking, "Ready" in import validation.
+  - The receipt and time's-up icons, the waiting-room checks, and "28 answers were saved" on couldn't-confirm.
+  - Every Success badge and alert.
+- **Changes to existing items:**
+  - The Badge (`118:215`) and Alert (`141:403`) Success variants now use the success tokens.
+  - The mobile Badge component lives on the Concept page, so it wasn't edited; its 18 Success instances on Final Design were overridden instead.
+  - 179 hard-coded green icon strokes are now bound to primary or primary-ink (they had been typed in directly). 138 success uses moved to the success tokens. No hard-coded green is left on the page.
+- **Sample brand colour (E44):** teal is now part of the palette (practice and learning accents), so the sample organisation colour moved from teal #0F766E to plum **#86198F** (white text 8.24:1, shown as "8.2:1"). Changed: 5 fills, the colour field and the contrast note.
+- **Annotations updated:** W0 theme note and title, WC1 ("turns light indigo with a check"), E48 ("2 px indigo border").
+
+**Checks**
+- Screenshot-checked WC1, E1, E44, CM5 and CM16.
+- Script check: no "saved / correct / passed / received" text left in indigo, and no hard-coded greens left.
+- Two misclassifications were caught and fixed: WC12's record button had turned green, and so had the mobile progress bars. Both are indigo again.
+
+**Not done**
+- **Page background:** the palette's soft grey #F8FAFC wasn't applied. The `background` token (white) is also used by inputs, outline buttons and cards. Making page canvases grey needs a separate pass on the app frames.
+- **Teal:** there's no practice or learning mode in Markwell yet, so teal isn't used anywhere.
+- **Not checked:** the Concept and Thumbnail pages weren't screenshot-checked after the change (their mode is unchanged). Not checked with an accessibility tool.
