@@ -589,3 +589,12 @@ At the owner's request, the Final Design page now uses indigo as the primary col
 - **Page background:** the palette's soft grey #F8FAFC wasn't applied. The `background` token (white) is also used by inputs, outline buttons and cards. Making page canvases grey needs a separate pass on the app frames.
 - **Teal:** there's no practice or learning mode in Markwell yet, so teal isn't used anywhere.
 - **Not checked:** the Concept and Thumbnail pages weren't screenshot-checked after the change (their mode is unchanged). Not checked with an accessibility tool.
+
+### Palette follow-up: mixed colours (2026-12-20)
+
+- **E44 branding:** the logo tile, swatch, preview bar, its "B" and the preview's Enter lobby button were bound to `color/primary` from the old **Aurora / Theme** collection (#4A4AE8). Meanwhile the field read #86198F and Markwell uses #4338CA, so three colours were mixed. How the Aurora binding got there is unknown. At the owner's choice, all five now use Markwell `primary` (#4338CA). The field reads #4338CA and the note reads 7.9:1. These were the only nodes on Final Design bound to a variable outside the Markwell collection.
+- **Green/indigo mixing:**
+  - **Editor correct-answer rows (W2, E2, E5, E18):** these had a green fill inside an indigo focus outline, with an indigo tick box. The outline and tick box are now green, so the whole row reads "correct". A script check found no element left with both green and indigo colours.
+- **Badges that only looked green because Success used to be the primary colour** are now indigo, since they aren't success states: Live (4), Opens in 12 min (2), Method marks / Marked · method marks (3), "2 marks" mark-scheme criteria (2), 31 new (1), Viewed (8).
+- **Green is still used, on purpose, for:** saved, correct, complete, ready, uploaded, accepted, agreed, done, submitted, results released, active members, and passed system checks.
+- The W2 section label was renamed from "white/green" to "white/indigo".
