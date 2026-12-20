@@ -643,3 +643,19 @@ The owner flagged nine screens as too empty and asked for a slightly creative lo
 Checks run: one screenshot per screen after composition (and after each fix). Spec values follow the type scale 12/14/16/20/24/30; the existing 02:14 countdown size is kept as before. Contrast of white text on the gradient is not tool-audited. A login / sign-in screen is still missing and was not part of this change. Not done: click-testing in Present view, an accessibility-tool audit.
 
 **Follow-up: remaining white space filled.** WC7 gains a "Before you submit" checklist (28 saved; Q12/Q28 flagged; Q18/Q30 not answered) and the question map now runs the full height. WC21 gains an "Exam monitoring" card (webcam photos kept 30 days, as agreed in the lobby; tab focus logged) and a help card with the reference. WC22 gains a compact exam strip, and its steps card stretches to the bottom. WC25 gains an "Up next" strip (Physics · Chapter 4 test, Tue 17 Dec 10:00, taken from WC14). Gaps were tightened so each screen's content fits the 900 px frame. Screenshots were checked after each change.
+
+## Sign-in screens (2026-12-20)
+
+The owner asked for the missing login screens. Five frames were added to Final Design in the soft style:
+
+| Frame | Node | What it does |
+|---|---|---|
+| E57 · Sign in (examiner, web) | 288:2521 | Email + password or Google, "Forgot password?" next to the password, "Keep me signed in", link to create an account. Right panel tells candidates to use their invite link or code instead. |
+| WC29 · Join exam (invite link) | 289:2534 | Candidate opens the invite link: email is fixed by the invite, they confirm their name and ask for a one-time code. Option: "I have an exam code". Gradient card shows the exam and what to prepare. |
+| WC30 · Enter sign-in code | 289:2743 | Six code boxes (accept paste), expiry, resend timer, "Wrong email? Contact Brightpath". |
+| CM30 · Join exam (mobile) | 290:2545 | Mobile version of WC29 with 48 px fields and 52 px buttons. |
+| CM31 · Enter sign-in code (mobile) | 290:2641 | Mobile version of WC30. |
+
+Prototype: E47 "Sign in" → E57; E57 "Create an account" → E47; E57 "Sign in" → E1 dashboard; WC29 → WC30 → WC14; CM30 → CM31 → CM21.
+
+**Proposed, needs owner approval:** passwordless candidate sign-in by one-time email code, the 10-minute expiry and 30-second resend shown in the copy, and the sample candidate "Ayesha Khan" (ayesha.khan@student.example) behind the "AK" avatar. The exam-code entry screen ("I have an exam code") is not built yet. Checks run: one screenshot per frame. Not done: click-testing in Present view, an accessibility-tool audit.
