@@ -608,3 +608,16 @@ At the owner's request, the Final Design page now uses indigo as the primary col
   - Script check: no hard-coded green fills left on Final Design.
   - Screenshot-checked CM5, CM16 and WC25.
   - The W0 theme note was updated.
+
+### Soft grey page background (2026-12-20)
+
+- New token **page-background**: #F8FAFC in the Indigo mode, #FFFFFF in Light (so the Concept page is unchanged). Only used for page canvases. `background` (white) stays the token for inputs, outline buttons and cards, so those now read as white surfaces on grey.
+- **Applied to:**
+  - **Examiner web:** the Main area (top bar and body) of all 53 sidebar screens, including the E52–E56 states. The sidebar keeps its muted fill.
+  - **Candidate web, outside the exam:** the Main area of WC14 home, WC15 lobby, WC16 waiting room, WC21 receipt, WC22 couldn't confirm and WC25 results.
+  - **Candidate mobile, outside the exam:** CM21 home, CM23 results, CM13 lobby, CM24 waiting room, CM16 receipt, CM22 submitting and CM29 couldn't confirm.
+- **Kept white on purpose:**
+  - Exam screens (every question type, question map, calculator, warnings), so question areas stay white as the palette suggests.
+  - Onboarding (E47–E51), a focused single-column flow.
+- **Contrast on #F8FAFC** (calculated, not tool-audited): muted text #71717A 4.62:1, muted-strong 7.39:1, foreground 17.06:1, indigo 7.55:1, amber 4.8:1, red 6.18:1. All pass 4.5:1.
+- **Checks:** screenshot-checked E1, E2, E22, WC14 and CM21. Not click-tested. Grey and muted (#F4F4F5) are close, so muted chips on the grey canvas (for example the E1 filter tabs) have less separation than on white. They still have text labels.
