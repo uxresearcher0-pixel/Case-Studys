@@ -660,6 +660,21 @@ Prototype: E47 "Sign in" → E57; E57 "Create an account" → E47; E57 "Sign in"
 
 **Approved by the owner (2026-12-20):** passwordless candidate sign-in by one-time email code.
 
-**Still proposed:** the 10-minute expiry and 30-second resend shown in the copy, and the sample candidate "Ayesha Khan" (ayesha.khan@student.example) behind the "AK" avatar. The exam-code entry screen ("I have an exam code") is not built yet. Checks run: one screenshot per frame. Not done: click-testing in Present view, an accessibility-tool audit.
+**Approved by the owner (2026-12-20), later the same day:** the 10-minute code expiry, the 30-second resend wait, and the sample candidate "Ayesha Khan" (ayesha.khan@student.example) behind the "AK" avatar. The exam-code entry screen was built afterwards (see below). Checks run: one screenshot per frame. Not done: click-testing in Present view, an accessibility-tool audit.
 
-**Exam-code route (2026-12-20).** Added WC31 · Enter exam code (web, 292:2575) and CM32 · Enter exam code (mobile, 292:2724). The page carries Markwell branding until the code is recognised; then the matching exam and organiser appear under the field so the candidate can check it's the right one. Then they enter their email and get the same one-time code (WC30 / CM31). On web, the right panel explains where to find the code. Prototype: WC29 "I have an exam code" → WC31 → WC30; WC31 "Back to invite link" → WC29; CM30 → CM32 → CM31, with back to CM30. **Approved by the owner (2026-12-20):** the code format "7KQ2-9XPA" (8 characters, not case-sensitive). **Still proposed:** one shared code per exam. Checks run: one screenshot per frame.
+**Exam-code route (2026-12-20).** Added WC31 · Enter exam code (web, 292:2575) and CM32 · Enter exam code (mobile, 292:2724). The page carries Markwell branding until the code is recognised; then the matching exam and organiser appear under the field so the candidate can check it's the right one. Then they enter their email and get the same one-time code (WC30 / CM31). On web, the right panel explains where to find the code. Prototype: WC29 "I have an exam code" → WC31 → WC30; WC31 "Back to invite link" → WC29; CM30 → CM32 → CM31, with back to CM30. **Approved by the owner (2026-12-20):** the code format "7KQ2-9XPA" (8 characters, not case-sensitive). **Approved by the owner (2026-12-20):** one shared code per exam. Checks run: one screenshot per frame.
+
+## Coding question for hiring tests (2026-12-20)
+
+The owner asked for a software-development hiring test that needs code as the answer, to show the code-input view. Two frames were added on Final Design:
+
+| Frame | Node | What it shows |
+|---|---|---|
+| WC32 · Coding question (hiring test) | 301:2591 | Candidate view. Left: the question (Section B · Coding, 10 marks, Python 3), "Q5 · Merge overlapping intervals", an example block and constraints. Right: a code editor with a `solution.py` tab, language select, Reset, line numbers, syntax colours and an active-line highlight; "Run sample tests" (outline) with a results card (3 sample tests passed; hidden tests run on submit). The exam header and footer (Saved / Previous / Next question) are kept. No gradient, as in other exam-mode screens. |
+| E58 · Question editor · code (hiring test) | 302:2596 | Examiner view. Question type set to Code; prompt; starter code; "Let candidates switch language" with Python 3 / JavaScript / Java; reference solution card (examiners only); test cases (3 sample, 4 hidden, weights 1,1,1,2,2,2,1 = 10 marks); "Your reference solution passes 7 of 7 tests"; marking switches (auto-mark with tests, let examiners review code) and run limits. |
+
+Prototype: E58 "Preview as candidate" → WC32.
+
+**Proposed, not approved:** the sample hiring organisation "Kestrel Software" and the role "Backend developer"; the question itself; the run limits (2 s per test, 256 MB memory); the test weights; the three starter languages; hidden tests only running on submit. Code runs would need a sandboxed runner; that is not designed yet. A mobile coding view is not built (coding on a phone is likely a poor fit; open decision).
+
+Checks run: one screenshot per frame after building (all 16 code lines visible in WC32; no overflow seen in E58). Not done: click-testing in Present view, an accessibility-tool audit, a contrast tool check of the syntax colours.
