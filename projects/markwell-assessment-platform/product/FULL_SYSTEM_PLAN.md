@@ -621,3 +621,23 @@ At the owner's request, the Final Design page now uses indigo as the primary col
   - Onboarding (E47–E51), a focused single-column flow.
 - **Contrast on #F8FAFC** (calculated, not tool-audited): muted text #71717A 4.62:1, muted-strong 7.39:1, foreground 17.06:1, indigo 7.55:1, amber 4.8:1, red 6.18:1. All pass 4.5:1.
 - **Checks:** screenshot-checked E1, E2, E22, WC14 and CM21. Not click-tested. Grey and muted (#F4F4F5) are close, so muted chips on the grey canvas (for example the E1 filter tabs) have less separation than on white. They still have text labels.
+
+## Soft style on sparse screens (2026-12-20)
+
+The owner flagged nine screens as too empty and asked for a slightly creative look with less white space. They approved redesigning these nine; nothing else changed. A Figma version named "Before soft redesign of 9 sparse screens" was saved first, so this can be rolled back.
+
+**Style ingredients:** indigo-to-violet gradient hero or banner (#4338CA → #7C3AED) with soft white decor circles; cards with 16–24 px radius and a soft shadow instead of a border; tinted icon tiles (indigo, violet and blue tints); pill buttons on gradients. Teal accents were replaced with blue so the screens stay within the all-indigo rule. Exam mode (WC7) gets no gradient to stay calm. Each screen keeps one main action.
+
+| Screen | What was added (no new data invented; everything reuses values already on these screens) |
+|---|---|
+| WC14 Candidate home | Greeting header, gradient next-exam hero, date tiles on upcoming/past rows, side rail (get-ready tips, activity counts, help card) |
+| WC15 Lobby | Gradient banner with duration/questions/sections, soft rules and system-check cards, new Sections card (A 8, B 12 with calculator, C 10) |
+| WC16 Waiting room | Full-height gradient countdown card; rail with exam at a glance, while-you-wait tips, help card |
+| WC7 Review & submit | Tinted count cards, soft table and alert, question map rail (Q1–30 by section; Q12/Q28 flagged, Q18/Q30 not answered) |
+| WC21 Submission received | Gradient success banner with reference, soft receipt, answers-by-section bars, three-step "what happens next" timeline, receipt tip |
+| WC22 Couldn't confirm | Soft amber banner with "checking again every 15 s", saved-answers card with section bars, "what you can do" steps |
+| WC25 Results | Gradient score card with a bar against the 60% pass mark, soft table, "marked by" and receipt cards |
+| E47 Sign up | Gradient info panel with headline, a sample preview card, white setup steps |
+| E52 Exams empty | Tinted hero empty state, three "ways to start" cards, a three-step "how it works" strip |
+
+Checks run: one screenshot per screen after composition (and after each fix). Spec values follow the type scale 12/14/16/20/24/30; the existing 02:14 countdown size is kept as before. Contrast of white text on the gradient is not tool-audited. A login / sign-in screen is still missing and was not part of this change. Not done: click-testing in Present view, an accessibility-tool audit.
