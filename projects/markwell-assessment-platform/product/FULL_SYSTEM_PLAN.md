@@ -658,4 +658,6 @@ The owner asked for the missing login screens. Five frames were added to Final D
 
 Prototype: E47 "Sign in" → E57; E57 "Create an account" → E47; E57 "Sign in" → E1 dashboard; WC29 → WC30 → WC14; CM30 → CM31 → CM21.
 
-**Proposed, needs owner approval:** passwordless candidate sign-in by one-time email code, the 10-minute expiry and 30-second resend shown in the copy, and the sample candidate "Ayesha Khan" (ayesha.khan@student.example) behind the "AK" avatar. The exam-code entry screen ("I have an exam code") is not built yet. Checks run: one screenshot per frame. Not done: click-testing in Present view, an accessibility-tool audit.
+**Approved by the owner (2026-12-20):** passwordless candidate sign-in by one-time email code.
+
+**Still proposed:** the 10-minute expiry and 30-second resend shown in the copy, and the sample candidate "Ayesha Khan" (ayesha.khan@student.example) behind the "AK" avatar. The exam-code entry screen ("I have an exam code") is not built yet. Checks run: one screenshot per frame. Not done: click-testing in Present view, an accessibility-tool audit.
