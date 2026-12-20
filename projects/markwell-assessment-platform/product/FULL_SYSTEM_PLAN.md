@@ -598,3 +598,13 @@ At the owner's request, the Final Design page now uses indigo as the primary col
 - **Badges that only looked green because Success used to be the primary colour** are now indigo, since they aren't success states: Live (4), Opens in 12 min (2), Method marks / Marked · method marks (3), "2 marks" mark-scheme criteria (2), 31 new (1), Viewed (8).
 - **Green is still used, on purpose, for:** saved, correct, complete, ready, uploaded, accepted, agreed, done, submitted, results released, active members, and passed system checks.
 - The W2 section label was renamed from "white/green" to "white/indigo".
+
+### Status colours now indigo too (2026-12-20)
+
+- At the owner's request, nothing on Final Design is green any more. In the **Indigo** mode the success tokens now hold indigo: success #4338CA, success-soft #EEF2FF, success-ink #3730A3, success-line #6366F1. In **Light** mode (Concept page) they stay green.
+- The success tokens stay separate from primary. If green status ever comes back, it's a four-value change, with no rebinding needed.
+- **Saved, correct and complete states** now share the primary colour, so they rely on their words and ✓ icons ("✓ Saved", "Correct", "Submission received"), never colour alone. Incorrect stays red (#B91C1C) and flagged/partly stays amber (#B45309), so results still show three distinct states with text labels.
+- **Checks:**
+  - Script check: no hard-coded green fills left on Final Design.
+  - Screenshot-checked CM5, CM16 and WC25.
+  - The W0 theme note was updated.
