@@ -675,6 +675,12 @@ The owner asked for a software-development hiring test that needs code as the an
 
 Prototype: E58 "Preview as candidate" → WC32.
 
-**Proposed, not approved:** the sample hiring organisation "Kestrel Software" and the role "Backend developer"; the question itself; the run limits (2 s per test, 256 MB memory); the test weights; the three starter languages; hidden tests only running on submit. Code runs would need a sandboxed runner; that is not designed yet. A mobile coding view is not built (coding on a phone is likely a poor fit; open decision).
+**Proposed, not approved:** the sample hiring organisation "Kestrel Software" and the role "Backend developer"; the question itself; the run limits (2 s per test, 256 MB memory); the test weights; the three starter languages; hidden tests only running on submit. Code runs would need a sandboxed runner; that is not designed yet. A mobile coding editor is not built; instead a phone shows a notice (below).
 
 Checks run: one screenshot per frame after building (all 16 code lines visible in WC32; no overflow seen in E58). Not done: click-testing in Present view, an accessibility-tool audit, a contrast tool check of the syntax colours.
+
+**Mobile notice (2026-12-21).** Added CM33 · Coding needs a larger screen (402:874 mobile, node 304:2601), built from CM28's bottom-sheet pattern. Behind the dimmed sheet is Q5 of the same hiring test (Kestrel, Question 5 of 8, 00:42:15, B · Coding). The sheet says the question needs a laptop or desktop, that the candidate can answer the other questions on the phone, and to sign in on the computer with the same email (ayesha.khan@student.example). Actions: "Skip to question 6" (primary) and "Email me the exam link" (outline).
+
+**Proposed, not approved:** that saved answers carry over when the candidate signs in on another device; the "Email me the exam link" action; letting the rest of a coding test be answered on a phone. These depend on resume-on-another-device, which is not decided.
+
+Checks run: one screenshot after building and one after raising the question prompt from 12 to 14 px. Not done: Present-view click-test (no prototype links added), accessibility-tool audit.
