@@ -709,4 +709,4 @@ Prototype links:
 - Wrap on by default on mobile.
 - The Tab-key setting and the "Esc, then Tab" escape.
 
-Accessibility audit: see `ACCESSIBILITY_AUDIT_CODING.md`. The line-number colour was changed to #475569 after it failed contrast. The muted-on-grey token failure is waiting for owner approval.
+Accessibility audit: see `ACCESSIBILITY_AUDIT_CODING.md`. The line-number colour was changed to #475569 after it failed contrast. **Approved by the owner (2026-12-21):** the muted-foreground token on the Indigo mode is now #52525B (was #71717A, 4.39:1 on grey). It changes all 2,884 bound text fills on Final Design, plus icons bound to the same token. The Concept and Thumbnail pages (Light mode) are unchanged.

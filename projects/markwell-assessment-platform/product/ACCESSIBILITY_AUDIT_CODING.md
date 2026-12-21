@@ -35,13 +35,13 @@ All code colours pass AA. The docstring on the active line (4.64) and the E58 co
 | Finding | Where | Result | Status |
 |---|---|---|---|
 | Line numbers #94A3B8 | WC32, WC33, E58, CM34, CM35 | 2.34–2.56 : 1 (fail) | **Fixed**: now #475569 (6.91–7.57 : 1, re-checked with axe) |
-| Muted text #71717A on grey #F4F4F5 | segmented control options, extra-time note, sign-in note, E58 sidebar, CM34 tabs | 4.39 : 1 (fail) | **Not fixed.** These colours come from shared tokens used across Final Design. Proposed fix: muted-foreground #52525B (7.03 : 1 on #F4F4F5, checked). Needs owner approval. |
+| Muted text #71717A on grey #F4F4F5 | segmented options, extra-time note, sign-in note, E58 sidebar, CM34 tabs | 4.39 : 1 (fail) | **Fixed (owner approved 2026-12-21)**: muted-foreground token, Indigo mode, now #52525B. Re-checked with axe: 7.72 on #FFFFFF, 7.38 on #F8FAFC, 7.03 on #F4F4F5, 7.05 on #F1F5F9. |
 | Language select 32 px tall on mobile | CM34, CM35 | below the 44 px mobile rule | **Fixed**: 44 px |
 | Question counter 37 px tall | mobile exam header (all CM exam screens, pre-existing) | below the 44 px rule; meets WCAG 2.5.8 (24 px) | Not fixed (shared header) |
 | Switches 44×24 | CM35 (and CM25 pattern) | below 44 px unless the whole row is the tap target | Not fixed: spec the whole row as the target |
 | Two filled buttons (Review & submit, Next question) | WC32, WC33 header + footer | breaks the one-filled-action rule (not a WCAG rule) | Not fixed (pre-existing on WC32) |
 
-All other pairs passed (29 of 36 on the first run). The two muted-on-grey rows are the only remaining contrast failures.
+All other pairs passed (29 of 36 on the first run). After the two fixes, no contrast failures remain among the checked pairs.
 
 ## What the accessibility widget covers
 
