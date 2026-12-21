@@ -681,6 +681,8 @@ Checks run: one screenshot per frame after building (all 16 code lines visible i
 
 **Mobile notice (2026-12-21).** Added CM33 · Coding needs a larger screen (402:874 mobile, node 304:2601), built from CM28's bottom-sheet pattern. Behind the dimmed sheet is Q5 of the same hiring test (Kestrel, Question 5 of 8, 00:42:15, B · Coding). The sheet says the question needs a laptop or desktop, that the candidate can answer the other questions on the phone, and to sign in on the computer with the same email (ayesha.khan@student.example). Actions: "Skip to question 6" (primary) and "Email me the exam link" (outline).
 
-**Proposed, not approved:** that saved answers carry over when the candidate signs in on another device; the "Email me the exam link" action; letting the rest of a coding test be answered on a phone. These depend on resume-on-another-device, which is not decided.
+**Approved by the owner (2026-12-21):** saved answers carry over when the candidate signs in on another device with the same email.
+
+**Still proposed:** the "Email me the exam link" action; letting the rest of a coding test be answered on a phone. Not yet designed: what happens if the exam is open on two devices at once, and how the timer behaves during the switch.
 
 Checks run: one screenshot after building and one after raising the question prompt from 12 to 14 px. Not done: Present-view click-test (no prototype links added), accessibility-tool audit.
