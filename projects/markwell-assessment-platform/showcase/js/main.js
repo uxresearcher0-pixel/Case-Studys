@@ -140,6 +140,39 @@
   }
 
   /* ---------- Chapter timeline: mark the chapter in view ---------- */
+  var track = document.querySelector('.cycle-track');
+  if (track) {
+    var edge = function () {
+      var max = track.scrollWidth - track.clientWidth;
+      var l = track.scrollLeft > 2, r = track.scrollLeft < max - 2;
+      if (max <= 2) track.removeAttribute('data-more');
+      else track.setAttribute('data-more', l && r ? 'both' : (l ? 'start' : 'end'));
+    };
+    track.addEventListener('scroll', edge, { passive: true });
+    window.addEventListener('resize', edge);
+    if (window.ResizeObserver) new ResizeObserver(edge).observe(track.querySelector('ol') || track);
+    edge();
+    // Drag to scroll with a mouse; touch and trackpads scroll natively.
+    var down = false, moved = false, startX = 0, startLeft = 0;
+    track.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || track.scrollWidth <= track.clientWidth) return;
+      down = true; moved = false; startX = e.clientX; startLeft = track.scrollLeft;
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      var dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 5) { moved = true; track.classList.add('dragging'); }
+      if (moved) { track.scrollLeft = startLeft - dx; e.preventDefault(); }
+    });
+    window.addEventListener('pointerup', function () {
+      if (!down) return; down = false;
+      setTimeout(function () { track.classList.remove('dragging'); }, 0);
+    });
+    track.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    track.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    var drag = function () { track.classList.toggle('can-drag', track.scrollWidth > track.clientWidth + 2); };
+    window.addEventListener('resize', drag); drag();
+  }
   var links = Array.prototype.slice.call(document.querySelectorAll('.cycle-track a'));
   if ('IntersectionObserver' in window && links.length) {
     var byId = {};

@@ -94,3 +94,18 @@ On wide screens the hero text column was taller than the device mockup, and the 
 | Gap between buttons and nav | Playwright, widths 1905, 1440, 1280, 1024, 1000 px | > 0, visibly separated | 70–88 px | Pass |
 | Stacked layout below 1000 px | Playwright, 999, 768, 390, 320 px | Mockup keeps its own bottom space | As before | Pass |
 | Full `check2.js` suite | axe-core 4.10.2, Playwright Chromium | 0 violations, 0 px overflow | 0 and 0 in all states, including 200% text | Pass |
+
+### Chapter nav without a visible scrollbar (owner request, 2026-12-21)
+
+Owner asked for the chapter nav to keep scrolling/dragging sideways without showing the bar. The bar is hidden (`scrollbar-width: none` and `::-webkit-scrollbar`); an edge fade shows on whichever side has more links (set by `main.js`); mouse drag-to-scroll added (touch and trackpads scroll natively; a drag doesn't trigger a link click); columns are at least as wide as their label, so labels no longer overlap at large text sizes.
+
+While testing, the real 200% text setting was found to overflow on narrow screens (56–126 px at 768, 390 and 320 px; the earlier log tested 200% only at 1440 px). Fixed: the top bar wraps, long words in text elements wrap instead of widening the page, decision columns are constrained, and label pills wrap at full width.
+
+| Test | Tool / environment | Expected | Observed | Result |
+|---|---|---|---|---|
+| Nav scrollbar | Playwright, 1905, 1440, 1024, 768, 390 px | Hidden | Height 0 at every width | Pass |
+| Mouse drag | Playwright mouse down/move/up | Track scrolls; fade side updates | Scrolled 120–360 px; fade moved to start/both | Pass |
+| Link click after drag, keyboard focus on last link | Playwright | Click navigates; focused link visible | `#people` reached; last link scrolled into view | Pass |
+| Nav labels at 200% text | Playwright | No overlap | 0 overlaps at every width | Pass |
+| Page overflow at the real 125–200% settings | Playwright, 768, 390, 320 px | 0 px | 0 px at every size | Pass |
+| Full `check2.js` suite | axe-core 4.10.2, Playwright Chromium | 0 violations, 0 px overflow | 0 and 0 in all states | Pass |
