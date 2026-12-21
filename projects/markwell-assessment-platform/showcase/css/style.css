@@ -184,8 +184,7 @@ h3 { font-family: var(--display); font-weight: 700; font-size: 1.5rem; line-heig
 .laptop { position: relative; width: 88%; border-radius: 16px 16px 6px 6px; background: #0B0A1F; padding: 10px 10px 16px; box-shadow: 0 40px 80px -20px rgb(0 0 0 / .6); }
 .laptop img { border-radius: 6px; }
 .laptop::after { content: ""; position: absolute; left: -3%; right: -3%; bottom: -14px; height: 14px; background: #24215A; border-radius: 0 0 16px 16px; }
-.hero-phone { position: absolute; right: 0; bottom: 24px; width: min(26%, 220px); background: #0B0A1F; border-radius: 30px; padding: 7px; box-shadow: 0 40px 70px -20px rgb(0 0 0 / .7); }
-.hero-phone img { border-radius: 23px; }
+.hero-phone { position: absolute; right: 0; bottom: 24px; width: min(26%, 220px); filter: drop-shadow(0 24px 32px rgb(0 0 0 / .45)); }
 .float { position: absolute; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: var(--paper); color: var(--ink); font-size: .875rem; font-weight: 700; box-shadow: var(--shadow); white-space: nowrap; }
 .float .mono { color: var(--ink-2); font-size: .75rem; }
 .float i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; font-style: normal; font-family: var(--mono); font-size: .8125rem; background: var(--tint); color: var(--brand); }
@@ -197,7 +196,7 @@ h3 { font-family: var(--display); font-weight: 700; font-size: 1.5rem; line-heig
   .f2 { animation-delay: -2s; } .f3 { animation-delay: -4s; }
   @keyframes bob { 50% { transform: translateY(-6px); } }
 }
-@media (max-width: 720px) { .float { display: none; } .laptop { width: 100%; } .hero-phone { width: 30%; right: -4px; bottom: 8px; border-radius: 20px; padding: 5px; } .hero-phone img { border-radius: 15px; } }
+@media (max-width: 720px) { .float { display: none; } .laptop { width: 100%; } .hero-phone { width: 30%; right: -4px; bottom: 8px; } }
 
 /* Chapter timeline */
 .cycle { background: var(--brand-deep); color: var(--on-deep); border-top: 1px solid var(--deep-line); border-bottom: 1px solid var(--deep-line); }
@@ -312,8 +311,10 @@ figcaption b { color: var(--ink); }
   radial-gradient(circle at 16px 13px, #E2685C 4.5px, transparent 5px),
   radial-gradient(circle at 32px 13px, #E5B54A 4.5px, transparent 5px),
   radial-gradient(circle at 48px 13px, #5FB98A 4.5px, transparent 5px), var(--canvas); border-bottom: 1px solid var(--line); }
-.phone { width: 100%; max-width: 250px; background: #0B0A1F; border-radius: 30px; padding: 7px; box-shadow: var(--shadow); }
-.phone img { width: 100%; border-radius: 23px; }
+/* Figma exports already include the device bezel on a transparent surround, so no extra frame here. */
+.phone { width: 100%; max-width: 250px; filter: drop-shadow(0 12px 20px rgb(21 20 46 / .16)); }
+.phone img { width: 100%; }
+.phone .zoom-button { border-radius: 36px; }
 .phone-fig { justify-items: center; }
 .zoom-button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: inherit; }
 .zoom-hint { font-family: var(--mono); font-size: .75rem; font-weight: 700; color: var(--ink-2); justify-self: end; margin-top: -6px; }
@@ -398,7 +399,8 @@ footer .row { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: cente
 footer .fine { font-size: .875rem; color: var(--on-deep-2); }
 
 /* Lightbox + progress */
-.lightbox { border: 0; padding: 0; width: min(1240px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 32px 80px rgb(0 0 0 / .4); overflow: auto; }
+.lightbox { overscroll-behavior: contain; border: 0; padding: 0; width: min(1240px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 32px 80px rgb(0 0 0 / .4); overflow: auto; }
+html.modal-open, html:has(dialog[open]) { overflow: hidden; }
 .lightbox::backdrop { background: rgb(14 12 38 / .8); }
 .lightbox-bar { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 16px; background: var(--paper); border-bottom: 1px solid var(--line); }
 .lightbox-bar p { font-weight: 700; font-size: .9375rem; }

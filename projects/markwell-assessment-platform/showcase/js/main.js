@@ -129,13 +129,14 @@
         dlgImg.alt = img.alt;
         var cap = frame.parentNode.querySelector('figcaption');
         dlgCap.textContent = cap ? cap.textContent : '';
+        document.documentElement.classList.add('modal-open');
         dlg.showModal();
         document.getElementById('lightbox-close').focus();
       });
     });
     document.getElementById('lightbox-close').addEventListener('click', function () { dlg.close(); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
-    dlg.addEventListener('close', function () { dlgImg.src = 'data:,'; if (opener) opener.focus(); });
+    dlg.addEventListener('close', function () { document.documentElement.classList.remove('modal-open'); dlgImg.src = 'data:,'; if (opener) opener.focus(); });
   }
 
   /* ---------- Chapter timeline: mark the chapter in view ---------- */

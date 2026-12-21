@@ -64,3 +64,12 @@ The page was rebuilt in the a11ypilot case-study style; the log above covers the
 | Visual comparison with the portfolio style | Manual, desktop and phone screenshots, light and dark | Same structure and type; colour changed | Matches; indigo replaces the portfolio palette | Pass (owner to confirm) |
 | Screen reader (NVDA / VoiceOver) | — | — | — | Not tested |
 | Real-device mobile testing, browser matrix beyond Chromium | — | — | — | Not tested |
+
+### Owner review fixes (2026-12-21)
+
+| Issue reported by the owner | Fix | Check | Result |
+|---|---|---|---|
+| Phone screenshots had a doubled, heavy outline | Removed the extra CSS frame; the Figma exports already include the bezel | Visual review, light and dark, gallery and hero | Pass |
+| Square grey corners behind the phone in the expanded view | Made the grey surround of the 6 mobile exports transparent; clipped the rectangular scrim in the notice and drawer exports to the bezel's corner shape | Zoomed corner review on a dark background | Pass |
+| Page behind the expanded view scrolled | Page scrolling locked while the dialog is open (`overflow: hidden` on `html`, `overscroll-behavior: contain` on the dialog) | Playwright: mouse wheel over backdrop and image while open; page position unchanged (11066 → 11066) in light and dark; scrolling works again after Escape | Pass |
+| Regression | — | Full `check2.js` suite: axe 0 violations in all states, 0 px overflow, keyboard, no-JS, reduced motion, assets | Pass |
