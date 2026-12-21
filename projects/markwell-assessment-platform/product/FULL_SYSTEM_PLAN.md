@@ -735,13 +735,20 @@ Sections:
 
 Full-length spec frames show every row: "Spec · Accessibility drawer · web · all content" (315:3860) and "… mobile · all content" (315:4066). WC33 and CM35 (the coding open states) now use the same drawer.
 
-**Proposed, not approved:**
-- Every feature above, the quick profiles and what each profile switches on.
-- Atkinson Hyperlegible as the readable font.
-- The colour overlay tints.
-- Saving settings to the account.
-- "Report an accessibility problem", which has no destination yet.
-- Showing the "Your exam" section only to candidates with adjustments.
+**Owner review (2026-12-21): accepted my recommendations, and the drawers now match them.**
+
+- **Approved:** text size, text spacing, readable font (Atkinson Hyperlegible; confirm the licence before build), align text left, high contrast, colour overlay tints, highlight links, read aloud with speed, reading guide, reduce motion (also follows the device setting), sound alerts, vibrate (mobile), wrap long lines, the Tab-key setting, extra time as a label only (shown only to candidates with adjustments), and keyboard shortcuts (the list is not designed yet).
+- **Changed:**
+  - Profiles are named after what they do: Larger text, Easier reading, Less motion, Fewer flashes, Fewer distractions, Keyboard only. What each profile switches on still needs writing down.
+  - The focus outline is always on. The setting is now "Extra-thick focus outline".
+  - Transcripts are always available. The setting is now "Captions", on by default.
+- **On hold (removed from the drawers):**
+  - The dark theme: it means a dark version of every screen.
+  - "Report an accessibility problem": it needs a destination. On mobile the Help section is removed until then.
+- **Dropped:** low saturation, bigger cursor.
+- **Decisions:**
+  - Settings are saved to the candidate's account, not the device.
+  - Examiners can lock settings for an exam. WC33 and CM35 show Read aloud locked: the switch is disabled with "Turned off by your organiser for this exam", and the speed control is hidden. The examiner-side lock control is not designed yet.
 
 Built-in product settings like these are not a substitute for an accessible base design.
 
