@@ -46,3 +46,21 @@ All people, organisations and emails in screenshots are fictional samples (`.exa
 | Assets and links | Script | 21 local images present; 0 external URLs | 21 present, 0 missing, 0 external | Pass |
 | Screen reader (NVDA / VoiceOver) | — | — | — | Not tested |
 | Real-device mobile testing, browser matrix beyond Chromium | — | — | — | Not tested |
+
+## Showcase validation log — portfolio-style restyle (2026-12-21)
+
+The page was rebuilt in the a11ypilot case-study style; the log above covers the earlier design and is kept for history.
+
+| Test | Tool / environment | Expected | Observed | Result |
+|---|---|---|---|---|
+| Automated accessibility, full rule set (wcag2a, 2aa, 21a, 21aa, 22aa, best-practice) | axe-core 4.10.2, Playwright Chromium, `file://` | 0 violations | 0 violations in light and dark at 1440, 390 and 320 px; dark with settings panel open; dark at 200% text + wider spacing + reduce motion; light with lightbox open | Pass |
+| axe "incomplete" colour-contrast: hero text over the 48 px grid pattern | Manual WCAG formula on computed colours | ≥ 4.5:1 | Worst case over a grid line (#39368A) 5.09:1; on base background 8.02–14.12:1; dark theme ≥ 6.17:1 | Pass |
+| axe "incomplete" items: decorative outlined decision numbers, float icons | Manual review | Decorative, hidden from AT | `aria-hidden="true"` | Pass |
+| Reflow / horizontal scroll | Playwright, document scrollWidth | 0 px | 0 px at 1440, 390, 320 px and at 200% text (after hiding the brand name visually ≤ 400 px) | Pass |
+| Keyboard: skip link, theme toggle (persists after reload), settings (Esc closes, focus returns), tabs (Arrow/Home/End), lightbox (focus on Close, Esc closes, focus returns) | Scripted keyboard in Playwright | As described | As described | Pass |
+| Reduced motion | Playwright `reducedMotion: reduce` and the in-page setting | No float animation | animation none | Pass |
+| Without JavaScript | Playwright, JS disabled | All tab panels visible; theme and settings buttons hidden | As expected | Pass |
+| Assets, fonts and links | Script + `document.fonts` | All local files present; fonts load offline | 26 local references, 0 missing; 3 fonts loaded; external: 2 links to the portfolio Work page only | Pass |
+| Visual comparison with the portfolio style | Manual, desktop and phone screenshots, light and dark | Same structure and type; colour changed | Matches; indigo replaces the portfolio palette | Pass (owner to confirm) |
+| Screen reader (NVDA / VoiceOver) | — | — | — | Not tested |
+| Real-device mobile testing, browser matrix beyond Chromium | — | — | — | Not tested |

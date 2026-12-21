@@ -2,423 +2,552 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Markwell — assessment platform case study</title>
-<meta name="description" content="UX, product and accessibility case study for Markwell (working name), a concept subscription assessment platform for tutors, schools, universities and recruiters.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Markwell Case Study — Shahriar Shanto</title>
+<meta name="description" content="UX, product and accessibility case study: Markwell (working name), a concept subscription exam platform for tutors, schools, universities and recruiters.">
+<script>try{var t=localStorage.getItem("markwell-cs-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="mw">
-<a class="mw-skip" href="#main">Skip to main content</a>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
 
-<header class="mw-top">
-  <div class="mw-top__inner">
-    <a class="mw-brand" href="#top" aria-label="Markwell case study, back to top"><span class="mw-brand__mark" aria-hidden="true">M</span> Markwell <span class="mw-brand__sub">case study</span></a>
-    <div class="mw-prefs" id="prefs" hidden>
-      <button type="button" class="mw-btn mw-btn--ghost" id="prefs-toggle" aria-expanded="false" aria-controls="prefs-panel">
-        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2" fill="currentColor"/><path d="M4 8h16M12 8v6m0 0-4 7m4-7 4 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
-        <span><span class="mw-xs-sr">Reading </span>settings</span>
-      </button>
-      <div class="mw-prefs__panel" id="prefs-panel" hidden>
-        <h2 class="mw-prefs__title">Reading settings</h2>
-        <p class="mw-prefs__note">A small working version of the idea in this case study. Settings stay in this browser only.</p>
-        <div class="mw-prefs__row" role="group" aria-labelledby="size-label">
-          <span id="size-label">Text size</span>
-          <div class="mw-stepper">
-            <button type="button" class="mw-btn mw-btn--outline" data-size="-1" aria-label="Smaller text">A−</button>
-            <output id="size-out" aria-live="polite">100%</output>
-            <button type="button" class="mw-btn mw-btn--outline" data-size="1" aria-label="Larger text">A+</button>
+<header class="topbar deep">
+  <div class="col">
+    <a class="ss-brand" href="https://www.shahriarshanto.online/work"><svg class="ss-brand__mark" viewBox="0 0 1080 1080" width="28" height="28" aria-hidden="true" focusable="false"><path d="M835.992 874.487C788.376 904.085 731.327 903.441 683.572 875.803L539.885 792.581C570.565 774.296 587.697 743.718 588.369 710.34C589.041 676.961 572.777 644.927 543.413 626.194L252.821 458.714C208.285 433.065 178.22 389.886 175.337 337.83C172.538 287.623 194.176 240.72 234.99 211.178C280.226 178.415 340.858 172.199 389.985 200.453L540.277 286.895C508.282 306.048 491.094 338.026 491.71 373.281C492.326 408.143 511.333 440.009 543.217 457.146L826.418 620.23C871.318 646.075 901.83 689.114 904.77 741.674C907.709 794.233 882.404 845.617 836.02 874.459L835.992 874.487Z"/><path d="M540.445 792.525L353.175 900.22C302.62 929.286 239.132 913.493 202.938 870.23C165.96 826.071 165.652 760.21 202.238 715.659C238.825 671.108 302.368 655.595 353.175 684.829L540.445 792.553V792.525Z"/><path d="M836.524 396.551C799.741 414.473 759.18 413.045 723.881 393.499L539.718 287.064L725.729 179.565C762.287 160.047 804.444 160.215 840.611 179.649C883.411 202.582 908.073 247.049 904.658 295.857C901.635 339.456 876.161 376.922 836.496 396.551H836.524Z"/></svg><span class="ss-brand__name">shahriar<span class="ss-brand__dot">.</span>shanto</span><span class="vh"> — back to portfolio</span></a>
+    <div class="top-actions">
+      <div class="prefs" id="prefs" hidden>
+        <button class="ss-mode" type="button" id="prefs-toggle" aria-expanded="false" aria-controls="prefs-panel"><span class="hide-xs">Reading </span>settings</button>
+        <div class="prefs-panel" id="prefs-panel" hidden>
+          <h2 class="prefs-title">Reading settings</h2>
+          <p class="prefs-note">A small working version of the idea in this case study. Settings stay in this browser.</p>
+          <div class="prefs-row" role="group" aria-labelledby="size-label">
+            <span id="size-label">Text size</span>
+            <span class="stepper">
+              <button type="button" class="pbtn" data-size="-1" aria-label="Smaller text">A−</button>
+              <output id="size-out" aria-live="polite">100%</output>
+              <button type="button" class="pbtn" data-size="1" aria-label="Larger text">A+</button>
+            </span>
+          </div>
+          <label class="sw"><input type="checkbox" data-pref="spacing"><span class="sw-ui" aria-hidden="true"></span>Wider text spacing</label>
+          <label class="sw"><input type="checkbox" data-pref="motion"><span class="sw-ui" aria-hidden="true"></span>Reduce motion</label>
+          <div class="prefs-foot">
+            <button type="button" class="pbtn" id="prefs-reset">Reset</button>
+            <button type="button" class="pbtn pbtn-solid" id="prefs-done">Done</button>
           </div>
         </div>
-        <label class="mw-switch"><input type="checkbox" data-pref="contrast"><span class="mw-switch__ui" aria-hidden="true"></span> High contrast</label>
-        <label class="mw-switch"><input type="checkbox" data-pref="spacing"><span class="mw-switch__ui" aria-hidden="true"></span> Wider text spacing</label>
-        <label class="mw-switch"><input type="checkbox" data-pref="motion"><span class="mw-switch__ui" aria-hidden="true"></span> Reduce motion</label>
-        <div class="mw-prefs__foot">
-          <button type="button" class="mw-btn mw-btn--outline" id="prefs-reset">Reset</button>
-          <button type="button" class="mw-btn mw-btn--primary" id="prefs-done">Done</button>
-        </div>
       </div>
+      <button class="ss-mode" id="theme-toggle" type="button" hidden>Dark theme</button>
     </div>
   </div>
 </header>
 
-<div class="mw-layout" id="top">
-  <nav class="mw-toc" aria-label="Case study sections">
-    <p class="mw-toc__label">On this page</p>
-    <ol>
-      <li><a href="#overview">Overview</a></li>
-      <li><a href="#problem">Problem</a></li>
-      <li><a href="#users">Users and roles</a></li>
-      <li><a href="#scope">Product scope</a></li>
-      <li><a href="#flows">Flows and structure</a></li>
-      <li><a href="#decisions">Key decisions</a></li>
-      <li><a href="#a11y">Accessibility</a></li>
-      <li><a href="#audit">Contrast audit</a></li>
-      <li><a href="#system">Design system</a></li>
-      <li><a href="#screens">Screens</a></li>
-      <li><a href="#validation">What was checked</a></li>
-      <li><a href="#next">Limits and next steps</a></li>
-    </ol>
-  </nav>
-
-  <main id="main" tabindex="-1">
-    <section class="mw-hero" aria-labelledby="title">
-      <p class="mw-eyebrow"><span class="mw-tag mw-tag--warn">Concept product · not shipped · not user-tested</span></p>
-      <h1 id="title">Markwell: one exam platform for tutors, schools and recruiters</h1>
-      <p class="mw-lead">A subscription assessment platform where an organiser builds or imports questions, runs exams with only the proctoring their plan and context need, and gets results in the app or as Excel or PDF. Candidates sit exams on the web or a phone, with accessibility settings built in from the start.</p>
-      <dl class="mw-meta">
-        <div><dt>My role</dt><dd>Sole product and UX designer: product definition, flows, UI, design system, accessibility review</dd></div>
-        <div><dt>Type</dt><dd>Self-initiated concept (working name “Markwell”)</dd></div>
-        <div><dt>When</dt><dd>December 2026</dd></div>
-        <div><dt>Tools</dt><dd>Figma (variables, components, prototype), axe-core, Playwright</dd></div>
-      </dl>
-      <figure class="mw-hero__shot">
-        <img src="assets/img/web-home.webp" width="1440" height="900" alt="Candidate home on the web: a greeting, an indigo hero card for the next exam with its date and a Start button, upcoming and past exams with date tiles, and a side rail with get-ready tips." >
-        <figcaption>Candidate home (web). All people, organisations and exams shown are fictional samples.</figcaption>
-      </figure>
-    </section>
-
-    <section id="overview" aria-labelledby="overview-h">
-      <h2 id="overview-h">Overview</h2>
-      <p>I defined the product, designed the candidate and examiner experience on web and mobile, and built a small design system in Figma. Accessibility was treated as a product feature and as a quality bar, not a final check.</p>
-      <ul class="mw-stats" aria-label="Scope in numbers">
-        <li><strong>11</strong><span>question types, from multiple choice to coding</span></li>
-        <li><strong>3</strong><span>proposed plans: Tutor, Educational, Enterprise</span></li>
-        <li><strong>123</strong><span>screens carrying the accessibility widget (89 web, 34 mobile)</span></li>
-        <li><strong>36</strong><span>colour pairs checked with axe; 7 failed, all fixed</span></li>
-      </ul>
-      <p class="mw-note">These are counts of design work, not outcome metrics. Nothing has been built, launched or measured with users.</p>
-    </section>
-
-    <section id="problem" aria-labelledby="problem-h">
-      <h2 id="problem-h">Problem</h2>
-      <p>Exam tools tend to be academic-only, hiring-only, or spreadsheets joined to online forms. A private tutor and a university both need to:</p>
-      <ul>
-        <li>build an exam quickly, often from files they already have (Google Forms, DOCX, Excel, CSV);</li>
-        <li>deliver it fairly, with exactly the integrity controls the context needs and no more;</li>
-        <li>get results out, in the app or as files.</li>
-      </ul>
-      <p>Candidates, meanwhile, sit high-stakes tests under time pressure. Unclear save states, surprise monitoring and inaccessible question types turn a test of knowledge into a test of the interface.</p>
-      <div class="mw-callout">
-        <h3>Working hypotheses (not validated)</h3>
-        <ol>
-          <li>One product can serve tutors to enterprises if plans gate features, not the core flow.</li>
-          <li>Candidates are calmer when they see, before starting, exactly which monitoring is on and why.</li>
-          <li>Built-in reading settings help many candidates without asking them to disclose a need.</li>
-        </ol>
-        <p>These would need interviews and usability testing before any decision depends on them.</p>
+<main id="main" tabindex="-1">
+<div class="hero deep">
+  <div class="col">
+    <div class="hero-copy">
+      <div class="kicker"><span>UX, product &amp; accessibility case study</span><span>Concept product</span><span>2026</span></div>
+      <p class="edition">THE ASSESSMENT PLATFORM CASE STUDY</p>
+      <h1>Mark<span class="acc">well</span><span class="hero-line">One exam platform,<br><em>fair for every candidate.</em></span></h1>
+      <p class="sub">A self-initiated product and UX concept: a subscription exam platform for tutors, schools, universities and recruiters, with accessibility designed in from the first screen. Explore the decisions, trade-offs and evidence behind it.</p>
+      <div class="cta-row">
+        <a class="btn btn-mint" href="#brief">Read the project brief <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></a>
+        <a class="btn btn-line" href="#evidence">Inspect the evidence</a>
       </div>
-    </section>
-
-    <section id="users" aria-labelledby="users-h">
-      <h2 id="users-h">Users and roles</h2>
-      <div class="mw-cards mw-cards--4">
-        <article class="mw-card"><h3>Owner / admin</h3><p>Billing, plan, members and roles, branding, organisation settings.</p></article>
-        <article class="mw-card"><h3>Examiner</h3><p>Builds and imports questions, schedules exams, monitors live, marks and exports.</p></article>
-        <article class="mw-card"><h3>Reviewer</h3><p>Optional second marker for written and audio answers.</p></article>
-        <article class="mw-card"><h3>Candidate</h3><p>Joins by invite link or exam code and sits the exam on web or phone.</p></article>
-      </div>
-      <p class="mw-note">Roles come from the product brief; the reviewer role and some boundaries are assumptions still to confirm.</p>
-    </section>
-
-    <section id="scope" aria-labelledby="scope-h">
-      <h2 id="scope-h">Product scope</h2>
-      <h3>Plans (proposed)</h3>
-      <div class="mw-table-wrap" tabindex="0" role="region" aria-labelledby="plans-cap">
-        <table>
-          <caption id="plans-cap">Proposed plans and what each unlocks. Price to be confirmed.</caption>
-          <thead><tr><th scope="col">Plan</th><th scope="col">For</th><th scope="col">Highlights</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Personal / Tutor</th><td>Private tutors</td><td>All core question types, manual and CSV import, PDF and Excel export, basic proctoring (full screen, tab-switch log)</td></tr>
-            <tr><th scope="row">Educational</th><td>Coaching centres, schools, universities</td><td>Several examiners, classes and rosters, all imports, rubric marking, camera snapshots</td></tr>
-            <tr><th scope="row">Enterprise / Recruiter</th><td>Companies, recruiters, large institutions</td><td>SSO, branding, API, advanced proctoring, audit logs, data-retention controls</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <h3>Question types</h3>
-      <ul class="mw-chips" aria-label="Question types">
-        <li>Multiple choice</li><li>Multiple select with images</li><li>True / false</li><li>Identification</li><li>Broad (rich text)</li><li>Markup on an image</li><li>Ordering</li><li>Slider / numeric</li><li>Audio response</li><li>Say the word</li><li>Poll</li><li>Coding (hiring tests)</li>
-      </ul>
-      <p class="mw-note">Eleven types were in the brief; coding was added later for software hiring tests. Every drag or drawing interaction has a button or keyboard alternative.</p>
-      <h3>Proctoring, limited by plan</h3>
-      <p>Examiners switch proctoring on per exam: full-screen lock, tab-switch log, copy-paste block, camera snapshots, microphone, screen recording, ID check, IP restriction. Features outside the plan stay visible but locked, naming the plan that includes them, so the rest of the form still works.</p>
-    </section>
-
-    <section id="flows" aria-labelledby="flows-h">
-      <h2 id="flows-h">Flows and structure</h2>
-      <div class="mw-flow-grid">
-        <div>
-          <h3>Candidate</h3>
-          <ol class="mw-flow">
-            <li>Invite link or exam code</li>
-            <li>One-time email code</li>
-            <li>Home: upcoming and past exams</li>
-            <li>Lobby: rules, system check, monitoring consent</li>
-            <li>Questions, one at a time</li>
-            <li>Review and submit</li>
-            <li>Receipt, or an honest “couldn’t confirm”</li>
-            <li>Results, if the examiner releases them</li>
-          </ol>
-        </div>
-        <div>
-          <h3>Examiner</h3>
-          <ol class="mw-flow">
-            <li>Sign up, choose a plan, create the organisation</li>
-            <li>Build questions or import files</li>
-            <li>Settings, proctoring and accessibility locks</li>
-            <li>Candidates, groups and adjustments</li>
-            <li>Schedule and publish</li>
-            <li>Live monitoring</li>
-            <li>Marking and moderation</li>
-            <li>Results and export</li>
-          </ol>
-        </div>
-      </div>
-      <p>The Figma page is sorted by device and then by these flows, and key paths are linked as a clickable prototype.</p>
-    </section>
-
-    <section id="decisions" aria-labelledby="decisions-h">
-      <h2 id="decisions-h">Key decisions and trade-offs</h2>
-      <p>Each decision is labelled <span class="mw-tag mw-tag--ok">Approved</span> when the product owner signed it off in review, <span class="mw-tag mw-tag--info">Brief</span> when it is a principle set in the product brief, or <span class="mw-tag">Proposed</span> when it is still open. Approval is a design decision, not evidence from users.</p>
-      <div class="mw-decisions">
-        <article class="mw-decision">
-          <h3>Passwordless candidate sign-in <span class="mw-tag mw-tag--ok">Approved</span></h3>
-          <p><b>Decision.</b> Candidates join from an invite link or exam code, then confirm a six-digit code sent by email (10-minute expiry, 30-second resend wait). Examiners keep email and password or Google.</p>
-          <p><b>Why.</b> Candidates may sit one exam a year; a password is one more thing to forget on a stressful day.</p>
-          <p><b>Trade-off.</b> Depends on email delivery. The code screen offers resend and a “wrong email?” route to the organiser.</p>
-        </article>
-        <article class="mw-decision">
-          <h3>Show monitoring before it starts <span class="mw-tag mw-tag--info">Brief</span></h3>
-          <p><b>Decision.</b> The lobby lists only the proctoring this exam uses, why, and what is stored, then asks for consent.</p>
-          <p><b>Why.</b> Surprise monitoring erodes trust and adds anxiety.</p>
-          <p><b>Trade-off.</b> A longer lobby. It is grouped into short cards with one main action.</p>
-        </article>
-        <article class="mw-decision">
-          <h3>Honest save states <span class="mw-tag mw-tag--info">Brief</span></h3>
-          <p><b>Decision.</b> “Saved” appears only after the server confirms. If a submission can’t be confirmed, the screen says so, keeps checking, and shows what was saved.</p>
-          <p><b>Trade-off.</b> Showing failure is uncomfortable, but a false “Submitted” is worse.</p>
-        </article>
-        <article class="mw-decision">
-          <h3>Warm outside the exam, calm inside it <span class="mw-tag mw-tag--ok">Approved</span></h3>
-          <p><b>Decision.</b> Home, lobby, receipt and results use a softer indigo-to-violet style; question screens stay plain white with one filled action.</p>
-          <p><b>Trade-off.</b> Two visual registers to maintain. White text on the gradient has not been contrast-checked yet.</p>
-        </article>
-        <article class="mw-decision">
-          <h3>Coding questions for hiring tests <span class="mw-tag">Proposed</span></h3>
-          <p><b>Decision.</b> A code editor with language select, sample tests and hidden tests run on submit. On phones, either a compact editor with a code-key row, or a notice asking the candidate to switch device.</p>
-          <p><b>Approved part.</b> Saved answers carry over when the candidate signs in on another device with the same email.</p>
-          <p><b>Open.</b> Which mobile option the examiner chooses, the timer during a device switch, and a sandboxed code runner.</p>
-        </article>
-        <article class="mw-decision">
-          <h3>One filled action per screen <span class="mw-tag mw-tag--ok">Approved</span></h3>
-          <p><b>Decision.</b> Where “Next question” is the main action, the header “Review &amp; submit” is an outline button. This was applied to 22 web exam screens.</p>
-          <p><b>Why.</b> Two equal buttons make candidates stop and compare at the worst moment.</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="a11y" aria-labelledby="a11y-h">
-      <h2 id="a11y-h">Accessibility by design</h2>
-      <p>The target is WCAG 2.2 level AA. That is a target, not a claim: nothing has been built, so conformance cannot be assessed yet.</p>
-      <h3>Base rules on every screen</h3>
-      <ul class="mw-checks">
-        <li>Targets at least 24 px on web and 44 px on mobile.</li>
-        <li>Text at least 12 px, on a 12 / 14 / 16 / 20 / 24 / 30 scale.</li>
-        <li>Timer, progress and save state always visible.</li>
-        <li>Drag, ordering and markup always have button and keyboard alternatives.</li>
-        <li>Long code lines wrap on mobile, so no sideways scrolling.</li>
-        <li>In the code editor, Tab indents; Esc then Tab always leaves, so keyboard users are never trapped.</li>
-      </ul>
-
-      <h3>The accessibility drawer</h3>
-      <div class="mw-split">
-        <figure class="mw-shot">
-          <button type="button" class="mw-zoom" data-full="assets/img/web-a11y-drawer.webp" data-caption="Accessibility drawer open over a coding question (web).">
-            <img src="assets/img/web-a11y-drawer.webp" width="1440" height="900" loading="lazy" alt="A coding question with the accessibility drawer open on the right over a dimmed page. The drawer shows quick profiles, text size, spacing, readable font, contrast and colour overlay settings, and Read aloud turned off by the organiser.">
-            <span class="mw-zoom__hint" aria-hidden="true">Enlarge</span>
-          </button>
-          <figcaption>A tab on the right edge of every screen opens the drawer.</figcaption>
-        </figure>
-        <div>
-          <ul class="mw-list-tight">
-            <li><b>Quick profiles</b> named by what they do: Larger text, Easier reading, Less motion, Fewer flashes, Fewer distractions, Keyboard only.</li>
-            <li><b>Text:</b> size 100–200%, spacing, a readable font, align left.</li>
-            <li><b>Colour:</b> high contrast, colour overlays, highlight links.</li>
-            <li><b>Reading:</b> read aloud with speed, reading guide, extra-thick focus outline.</li>
-            <li><b>Motion and sound:</b> reduce motion (also follows the device setting), captions on by default, sound alerts.</li>
-            <li><b>Your exam:</b> extra time shown as a label only, never the reason.</li>
-          </ul>
-          <p>Settings are saved to the candidate’s account so they follow them between devices. The owner review removed low saturation and a bigger cursor, and put a dark theme on hold because it means a dark version of every screen.</p>
-          <p class="mw-note">Built-in settings like these support an accessible base design; they are not a substitute for one.</p>
-        </div>
-      </div>
-
-      <h3>Examiner locks, with a narrow exception</h3>
-      <p>Some settings could invalidate a test. A listening test is meaningless if a transcript is on screen. Examiners get an Accessibility tab in exam settings to turn off read aloud or captions for that exam. The candidate sees the setting greyed out with “Turned off by your organiser for this exam”, and the lobby says so in advance.</p>
-      <p><span class="mw-tag mw-tag--ok">Approved</span> Captions and transcripts may be turned off for listening tests only; everywhere else they stay available. <span class="mw-tag">Proposed</span> Individual adjustments always override a lock.</p>
-
-      <h3>A trade-off I haven’t solved</h3>
-      <p>On mobile, the 44 px widget tab covers about 24 px of the right edge, for example hiding a list chevron (the row stays tappable). On web, the same problem was solved by slimming the tab to 24 px so it sits in the page margin. Options for mobile: let people drag it, move it into the exam header, or add a “hide this button” setting.</p>
-    </section>
-
-    <section id="audit" aria-labelledby="audit-h">
-      <h2 id="audit-h">Contrast audit of the coding screens</h2>
-      <p><b>Method.</b> A read-only Figma script listed every visible text layer on six coding screens with its colour and the colour behind it. Each of the 36 distinct pairs was rendered as HTML and checked with axe-core 4.10.2 (the colour-contrast rule) in headless Chromium, against WCAG AA: 4.5:1 for normal text, 3:1 for large text.</p>
-      <p><b>Limits.</b> This checks design values, not a built product. Keyboard order, screen readers (NVDA) and real rendering were not tested.</p>
-      <div class="mw-table-wrap" tabindex="0" role="region" aria-labelledby="code-cap">
-        <table>
-          <caption id="code-cap">Syntax colours: contrast ratio on each editor background (all pass AA)</caption>
-          <thead><tr><th scope="col">Colour</th><th scope="col">Used for</th><th scope="col">On white</th><th scope="col">On active line #F3F6FF</th></tr></thead>
-          <tbody>
-            <tr><th scope="row"><span class="mw-sw" style="--c:#6D28D9" aria-hidden="true"></span>#6D28D9</th><td>Keywords</td><td>7.10 : 1</td><td>6.57 : 1</td></tr>
-            <tr><th scope="row"><span class="mw-sw" style="--c:#4338CA" aria-hidden="true"></span>#4338CA</th><td>Function names</td><td>7.90 : 1</td><td>7.31 : 1</td></tr>
-            <tr><th scope="row"><span class="mw-sw" style="--c:#B45309" aria-hidden="true"></span>#B45309</th><td>Docstrings</td><td>5.02 : 1</td><td>4.64 : 1 (narrow)</td></tr>
-            <tr><th scope="row"><span class="mw-sw" style="--c:#1D4ED8" aria-hidden="true"></span>#1D4ED8</th><td>Built-ins</td><td>6.70 : 1</td><td>6.20 : 1</td></tr>
-            <tr><th scope="row"><span class="mw-sw" style="--c:#BE123C" aria-hidden="true"></span>#BE123C</th><td>Numbers</td><td>6.28 : 1</td><td>5.81 : 1</td></tr>
-            <tr><th scope="row"><span class="mw-sw" style="--c:#0F172A" aria-hidden="true"></span>#0F172A</th><td>Plain code</td><td>17.85 : 1</td><td>—</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="mw-table-wrap" tabindex="0" role="region" aria-labelledby="fix-cap">
-        <table>
-          <caption id="fix-cap">Failures found and how they were fixed</caption>
-          <thead><tr><th scope="col">Finding</th><th scope="col">Before</th><th scope="col">After (re-checked)</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Line numbers #94A3B8</th><td>2.34–2.56 : 1, fail</td><td>#475569: 6.91–7.57 : 1, pass</td></tr>
-            <tr><th scope="row">Muted text #71717A on grey #F4F4F5</th><td>4.39 : 1, fail</td><td>Token changed to #52525B system-wide: 7.03 : 1 on grey, 7.72 : 1 on white</td></tr>
-            <tr><th scope="row">Mobile language select, 32 px tall</th><td>Below the 44 px rule</td><td>44 px</td></tr>
-            <tr><th scope="row">Mobile question counter, 37 px</th><td>Below the 44 px rule (meets WCAG 2.5.8)</td><td>44 px on all 27 counters</td></tr>
-            <tr><th scope="row">Mobile switches, 44 × 24</th><td>Below the 44 px rule</td><td>44 × 44 hit area on all 12</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>The muted-text fix was a token change, so it reached 2,884 text layers at once instead of being patched screen by screen.</p>
-    </section>
-
-    <section id="system" aria-labelledby="system-h">
-      <h2 id="system-h">Design system</h2>
-      <p>Built on shadcn/ui conventions in Figma: variables for colour, components for Button, Badge, Switch, Checkbox, Answer row, Question cell, Input, Alert, Toast and the accessibility widget.</p>
-      <ul class="mw-swatches" aria-label="Key colour tokens">
-        <li><span class="mw-sw mw-sw--lg" style="--c:#4338CA" aria-hidden="true"></span><b>Primary</b><code>#4338CA</code></li>
-        <li><span class="mw-sw mw-sw--lg" style="--c:#7C3AED" aria-hidden="true"></span><b>Gradient end</b><code>#7C3AED</code></li>
-        <li><span class="mw-sw mw-sw--lg" style="--c:#52525B" aria-hidden="true"></span><b>Muted text</b><code>#52525B</code></li>
-        <li><span class="mw-sw mw-sw--lg" style="--c:#F4F4F5" aria-hidden="true"></span><b>Muted surface</b><code>#F4F4F5</code></li>
-        <li><span class="mw-sw mw-sw--lg" style="--c:#0F172A" aria-hidden="true"></span><b>Code text</b><code>#0F172A</code></li>
-      </ul>
-      <div class="mw-cards mw-cards--3">
-        <article class="mw-card"><h3>Type</h3><p>Geist and Geist Mono. Scale 12 / 14 / 16 / 20 / 24 / 30. Line height auto. The question is always the largest text.</p></article>
-        <article class="mw-card"><h3>Spacing</h3><p>Even whole numbers for sizes, gaps, radii and positions; the only exceptions are 1 px hairlines and text-driven heights.</p></article>
-        <article class="mw-card"><h3>Colour</h3><p>One indigo family across the product, including status colours. Organisations can add their own brand colour.</p></article>
-      </div>
-    </section>
-
-    <section id="screens" aria-labelledby="screens-h">
-      <h2 id="screens-h">Screens</h2>
-      <p>Select an image to see it larger. Press Escape to close.</p>
-      <div class="mw-tabs">
-        <div role="tablist" aria-label="Screen groups" class="mw-tablist" hidden>
-          <button type="button" role="tab" id="tab-web" aria-controls="panel-web" aria-selected="true">Candidate · web</button>
-          <button type="button" role="tab" id="tab-mobile" aria-controls="panel-mobile" aria-selected="false" tabindex="-1">Candidate · mobile</button>
-          <button type="button" role="tab" id="tab-exam" aria-controls="panel-exam" aria-selected="false" tabindex="-1">Examiner · web</button>
-        </div>
-
-        <div role="tabpanel" id="panel-web" aria-labelledby="tab-web" tabindex="0">
-          <ul class="mw-gallery">
-            <li><figure class="mw-shot"><button type="button" class="mw-zoom" data-full="assets/img/web-join.webp" data-caption="Join exam from an invite link."><img src="assets/img/web-join.webp" width="1440" height="900" loading="lazy" alt="Join exam screen: the email is fixed by the invite, the candidate confirms their name and asks for a one-time code, with an option to use an exam code instead."><span class="mw-zoom__hint" aria-hidden="true">Enlarge</span></button><figcaption>Join from an invite: no password</figcaption></figure></li>
-            <li><figure class="mw-shot"><button type="button" class="mw-zoom" data-full="assets/img/web-lobby.webp" data-caption="Lobby with rules, system check and monitoring consent."><img src="assets/img/web-lobby.webp" width="1440" height="900" loading="lazy" alt="Exam lobby: a banner with duration, question count and sections, rule cards, a system check, the sections list and a consent step for the monitoring this exam uses."><span class="mw-zoom__hint" aria-hidden="true">Enlarge</span></button><figcaption>Lobby: only the monitoring this exam uses</figcaption></figure></li>
-            <li><figure class="mw-shot"><button type="button" class="mw-zoom" data-full="assets/img/web-mcq.webp" data-caption="Multiple-choice question."><img src="assets/img/web-mcq.webp" width="1440" height="900" loading="lazy" alt="A multiple-choice question in a plain white exam layout with timer, progress, saved state, four answer rows and a single filled Next question button."><span class="mw-zoom__hint" aria-hidden="true">Enlarge</span></button><figcaption>Multiple choice: one question in focus</figcaption></figure></li>
-            <li><figure class="mw-shot"><button type="button" class="mw-zoom" data-full="assets/img/web-working-out.webp" data-caption="Question with calculator and working-out area."><img src="assets/img/web-working-out.webp" width="1440" height="900" loading="lazy" alt="A maths question with a built-in calculator and a working-out panel beside the answer."><span class="mw-zoom__hint" aria-hidden="true">Enlarge</span></button><figcaption>Calculator and working out</figcaption></figure></li>
-            <li><figure class="mw-shot"><button type="button" class="mw-zoom" data-full="assets/img/web-coding.webp" data-caption="Coding question for a hiring test."><img src="assets/img/web-coding.webp" width="1440" height="900" loading="lazy" alt="Coding question: the problem with an example on the left, a Python code editor with line numbers and syntax colours on the right, and a sample-test result card showing three tests passed."><span class="mw-zoom__hint" aria-hidden="true">Enlarge</span></button><figcaption>Coding question for hiring tests</figcaption></figure></li>
-            <li><figure class="mw-shot"><button type="button" class="mw-zoom" data-full="assets/img/web-review.webp" data-caption="Review and submit."><img src="assets/img/web-review.webp" width="1440" height="900" loading="lazy" alt="Review and submit: answered, flagged and unanswered counts, a before-you-submit checklist, a table of questions and a question map."><span class="mw-zoom__hint" aria-hidden="true">Enlarge</span></button><figcaption>Review and submit</figcaption></figure></li>
-            <li><figure class="mw-shot"><button type="button" class="mw-zoom" data-full="assets/img/web-results.webp" data-caption="Results, when released by the examiner."><img src="assets/img/web-results.webp" width="1440" height="900" loading="lazy" alt="Results: a score card with a bar against the pass mark, a per-section table, who marked it, and the receipt reference."><span class="mw-zoom__hint" aria-hidden="true">Enlarge</span></button><figcaption>Results, if released</figcaption></figure></li>
-          </ul>
-        </div>
-
-        <div role="tabpanel" id="panel-mobile" aria-labelledby="tab-mobile" tabindex="0">
-          <ul class="mw-gallery mw-gallery--phone">
-            <li><figure class="mw-shot"><button type="button" class="mw-zoom" data-full="assets/img/mobile-join.webp" data-caption="Join exam on a phone."><img src="assets/img/mobile-join.webp" width="450" height="920" loading="lazy" alt="Phone screen to join an exam with large fields and buttons."><span class="mw-zoom__hint" aria-hidden="true">Enlarge</span></button><figcaption>Join exam</figcaption></figure></li>
-            <li><figure class="mw-shot"><button type="button" class="mw-zoom" data-full="assets/img/mobile-home.webp" data-caption="Candidate home on a phone."><img src="assets/img/mobile-home.webp" width="450" height="920" loading="lazy" alt="Phone home screen with the next exam in an indigo card and upcoming exams below."><span class="mw-zoom__hint" aria-hidden="true">Enlarge</span></button><figcaption>Candidate home</figcaption></figure></li>
-            <li><figure class="mw-shot"><button type="button" class="mw-zoom" data-full="assets/img/mobile-mcq.webp" data-caption="Multiple choice on a phone."><img src="assets/img/mobile-mcq.webp" width="450" height="920" loading="lazy" alt="Phone multiple-choice question with timer, a 44 pixel question counter, large answer rows and a Next button."><span class="mw-zoom__hint" aria-hidden="true">Enlarge</span></button><figcaption>Multiple choice</figcaption></figure></li>
-            <li><figure class="mw-shot"><button type="button" class="mw-zoom" data-full="assets/img/mobile-coding.webp" data-caption="Coding on a phone (proposed)."><img src="assets/img/mobile-coding.webp" width="450" height="920" loading="lazy" alt="Phone code editor with Question, Code and Tests tabs, wrapped long lines, and a row of code keys such as Tab and brackets above the keyboard."><span class="mw-zoom__hint" aria-hidden="true">Enlarge</span></button><figcaption>Coding on a phone (proposed)</figcaption></figure></li>
-            <li><figure class="mw-shot"><button type="button" class="mw-zoom" data-full="assets/img/mobile-notice.webp" data-caption="Coding needs a larger screen."><img src="assets/img/mobile-notice.webp" width="450" height="920" loading="lazy" alt="Bottom sheet explaining that this coding question needs a laptop, offering to skip to the next question, and saying saved answers carry over when signing in on a computer."><span class="mw-zoom__hint" aria-hidden="true">Enlarge</span></button><figcaption>Or: switch to a computer</figcaption></figure></li>
-            <li><figure class="mw-shot"><button type="button" class="mw-zoom" data-full="assets/img/mobile-a11y-drawer.webp" data-caption="Accessibility drawer on a phone."><img src="assets/img/mobile-a11y-drawer.webp" width="450" height="938" loading="lazy" alt="Phone accessibility drawer sliding in from the right with text, contrast and reading settings."><span class="mw-zoom__hint" aria-hidden="true">Enlarge</span></button><figcaption>Accessibility drawer</figcaption></figure></li>
-          </ul>
-        </div>
-
-        <div role="tabpanel" id="panel-exam" aria-labelledby="tab-exam" tabindex="0">
-          <ul class="mw-gallery">
-            <li><figure class="mw-shot"><button type="button" class="mw-zoom" data-full="assets/img/exam-dashboard.webp" data-caption="Examiner exams dashboard."><img src="assets/img/exam-dashboard.webp" width="1440" height="900" loading="lazy" alt="Examiner dashboard with a sidebar, organisation switcher, plan usage, summary tiles and a table of exams."><span class="mw-zoom__hint" aria-hidden="true">Enlarge</span></button><figcaption>Exams dashboard</figcaption></figure></li>
-            <li><figure class="mw-shot"><button type="button" class="mw-zoom" data-full="assets/img/exam-builder.webp" data-caption="Question builder."><img src="assets/img/exam-builder.webp" width="1440" height="900" loading="lazy" alt="Question builder with an outline of questions, a multiple-choice editor and a properties panel."><span class="mw-zoom__hint" aria-hidden="true">Enlarge</span></button><figcaption>Question builder</figcaption></figure></li>
-            <li><figure class="mw-shot"><button type="button" class="mw-zoom" data-full="assets/img/exam-code-editor.webp" data-caption="Coding question editor for examiners."><img src="assets/img/exam-code-editor.webp" width="1440" height="900" loading="lazy" alt="Examiner editor for a coding question: prompt, starter code, allowed languages, a reference solution, sample and hidden test cases with weights, and marking settings."><span class="mw-zoom__hint" aria-hidden="true">Enlarge</span></button><figcaption>Coding question editor</figcaption></figure></li>
-            <li><figure class="mw-shot"><button type="button" class="mw-zoom" data-full="assets/img/exam-settings.webp" data-caption="Exam settings and plan-gated proctoring."><img src="assets/img/exam-settings.webp" width="1440" height="900" loading="lazy" alt="Exam settings with schedule, delivery options, proctoring switches with locked Enterprise features, and a preview of what candidates will see."><span class="mw-zoom__hint" aria-hidden="true">Enlarge</span></button><figcaption>Settings and proctoring</figcaption></figure></li>
-            <li><figure class="mw-shot"><button type="button" class="mw-zoom" data-full="assets/img/exam-a11y-locks.webp" data-caption="Exam accessibility locks."><img src="assets/img/exam-a11y-locks.webp" width="1440" height="900" loading="lazy" alt="Exam settings Accessibility tab where an examiner can turn off read aloud or captions for this exam, with a list of settings that can never be turned off and a preview of what candidates see."><span class="mw-zoom__hint" aria-hidden="true">Enlarge</span></button><figcaption>Accessibility locks</figcaption></figure></li>
-            <li><figure class="mw-shot"><button type="button" class="mw-zoom" data-full="assets/img/exam-live-monitor.webp" data-caption="Live monitoring."><img src="assets/img/exam-live-monitor.webp" width="1440" height="900" loading="lazy" alt="Live monitoring of candidates in progress with status, proctoring flags and time adjustments."><span class="mw-zoom__hint" aria-hidden="true">Enlarge</span></button><figcaption>Live monitoring</figcaption></figure></li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <section id="validation" aria-labelledby="validation-h">
-      <h2 id="validation-h">What was checked, and what wasn’t</h2>
-      <div class="mw-table-wrap" tabindex="0" role="region" aria-labelledby="val-cap">
-        <table>
-          <caption id="val-cap">Checks on the designs and on this page</caption>
-          <thead><tr><th scope="col">Check</th><th scope="col">How</th><th scope="col">Result</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Colour contrast, coding screens</th><td>axe-core 4.10.2 on 36 design colour pairs</td><td><span class="mw-tag mw-tag--ok">Done</span> 7 failures, all fixed and re-checked</td></tr>
-            <tr><th scope="row">Target sizes</th><td>Figma layer scan against 24 / 44 px rules</td><td><span class="mw-tag mw-tag--ok">Done</span> 0 counters under 44 px; 12 switch hit areas at 44 × 44</td></tr>
-            <tr><th scope="row">Visual review</th><td>Screenshot of each screen after building</td><td><span class="mw-tag mw-tag--ok">Done</span></td></tr>
-            <tr><th scope="row">This case-study page</th><td>axe-core full run in Chromium, desktop and phone widths; keyboard pass</td><td><span class="mw-tag mw-tag--ok">Done</span> 0 violations (see the project’s evidence register)</td></tr>
-            <tr><th scope="row">White text on gradients</th><td>—</td><td><span class="mw-tag mw-tag--warn">Not done</span></td></tr>
-            <tr><th scope="row">Prototype click-test</th><td>—</td><td><span class="mw-tag mw-tag--warn">Not done</span></td></tr>
-            <tr><th scope="row">Screen reader (NVDA), keyboard order</th><td>Needs a built product</td><td><span class="mw-tag mw-tag--warn">Not done</span></td></tr>
-            <tr><th scope="row">Usability testing, user research</th><td>—</td><td><span class="mw-tag mw-tag--warn">Not done</span></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="mw-note">Automated tools find some issues, not all. None of these checks establish WCAG conformance.</p>
-    </section>
-
-    <section id="next" aria-labelledby="next-h">
-      <h2 id="next-h">Limits and next steps</h2>
-      <div class="mw-cards mw-cards--2">
-        <article class="mw-card">
-          <h3>What I’d do next</h3>
-          <ol>
-            <li>Interview tutors, school exam officers and recruiters to test the one-product hypothesis.</li>
-            <li>Usability-test the lobby, review and “couldn’t confirm” screens with candidates, including people who use assistive technology.</li>
-            <li>Build the exam screens in React with Storybook, then run axe, keyboard and NVDA tests on real code.</li>
-            <li>Check white text on gradients and design a high-contrast code palette.</li>
-          </ol>
-        </article>
-        <article class="mw-card">
-          <h3>Open questions</h3>
-          <ul>
-            <li>Product name and pricing.</li>
-            <li>What each accessibility profile switches on.</li>
-            <li>Which exams count as listening tests for the caption lock.</li>
-            <li>Timer behaviour when a candidate switches device.</li>
-            <li>Where the mobile widget should live.</li>
-          </ul>
-        </article>
-      </div>
-      <p class="mw-note">Some feature ideas were informed by publicly shared concept work by other designers. They were used for patterns only; all visuals here are original and none of the references are reproduced.</p>
-    </section>
-  </main>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="laptop"><img src="assets/img/web-home.webp" width="1440" height="900" alt=""></div>
+      <div class="hero-phone"><img src="assets/img/mobile-home.webp" width="450" height="920" alt=""></div>
+      <p class="float f1"><i>✓</i>Accessibility drawer <span class="mono">· 123 screens</span></p>
+      <p class="float f2"><i>↑</i>Muted text <span class="mono">4.39:1 → 7.03:1</span></p>
+      <p class="float f3"><i>?</i>Target <span class="mono">WCAG 2.2 AA</span></p>
+    </div>
+  </div>
 </div>
 
-<footer class="mw-foot">
-  <p>Markwell is a working name for a concept product. All people, organisations, exams and results shown are fictional samples.</p>
-  <p><a href="#top">Back to top</a></p>
+<nav class="cycle deep" aria-label="Case study chapters">
+  <div class="col">
+    <p class="cycle-label"><span>The case study as one product cycle</span><span>Define → Design → Decide → Include → Check</span></p>
+    <div class="cycle-track">
+      <ol>
+        <li><a href="#brief"><span class="t">Start</span><span class="n">Brief</span></a></li>
+        <li><a href="#problem"><span class="t">Define</span><span class="n">Problem</span></a></li>
+        <li><a href="#people"><span class="t">Define</span><span class="n">People</span></a></li>
+        <li><a href="#scope"><span class="t">Define</span><span class="n">Scope</span></a></li>
+        <li><a href="#flows"><span class="t">Design</span><span class="n">Flows</span></a></li>
+        <li><a href="#decisions"><span class="t">Decide</span><span class="n">Decisions</span></a></li>
+        <li><a href="#screens"><span class="t">Design</span><span class="n">Screens</span></a></li>
+        <li><a href="#accessibility"><span class="t">Include</span><span class="n">Accessibility</span></a></li>
+        <li><a href="#audit"><span class="t">Include</span><span class="n">Audit</span></a></li>
+        <li><a href="#evidence"><span class="t">Check</span><span class="n">Evidence</span></a></li>
+        <li><a href="#lessons"><span class="t">Next</span><span class="n">Lessons</span></a></li>
+      </ol>
+    </div>
+  </div>
+</nav>
+
+<section class="band paper" id="brief" aria-labelledby="brief-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">The project in 90 seconds</p>
+      <h2 id="brief-h">From exam tools split by buyer<br>to one fair platform.</h2>
+    </div>
+    <div class="brief-grid">
+      <article><h3>The problem</h3><p>Exam tools tend to be academic-only, hiring-only, or spreadsheets joined to online forms. Candidates meet surprise monitoring, unclear save states and question types that don’t work with a keyboard.</p></article>
+      <article><h3>My contribution</h3><p>I defined the product, plans and roles, designed the candidate and examiner experience on web and mobile, built the Figma design system, and reviewed accessibility. This is a solo, self-initiated concept.</p></article>
+      <article><h3>The design response</h3><p>Passwordless join, a lobby that discloses only the monitoring each exam uses, a calm one-question exam mode, honest save states, and an accessibility drawer on every screen.</p></article>
+      <article><h3>The outcome</h3><p>A complete, inspectable design system and prototype with a tool-checked contrast audit. Nothing is built or user-tested yet, so task success and business outcomes are unmeasured.</p></article>
+    </div>
+    <p class="links"><a href="#decisions">Explore design decisions</a> · <a href="#accessibility">See accessibility</a> · <a href="#evidence">Review the evidence</a></p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="info-h">
+  <div class="col stack">
+    <h2 id="info-h" class="vh">Project information</h2>
+    <p class="source-note">Screens are exports from my Figma file. Every person, organisation, exam and result inside them is a fictional sample.</p>
+    <div class="disclosure" role="note">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      <div><strong>Disclosure</strong><p>Markwell is a working name for my own concept product. It has not shipped and has not been tested with users. Design decisions are hypotheses until tested; “Approved” means approved by me as product owner during review, not validated by users.</p></div>
+    </div>
+    <dl class="facts">
+      <div><dt>Role</dt><dd>Sole product and UX designer: product definition, plans and roles, IA, flows, UI, design system, accessibility review</dd></div>
+      <div><dt>Type</dt><dd>Self-initiated SaaS concept: assessment and hiring tests</dd></div>
+      <div><dt>Tools</dt><dd>Figma variables, components and prototype; axe-core; Playwright</dd></div>
+      <div><dt>Scale</dt><dd>Candidate web and mobile plus examiner web: 123 screens carry the accessibility widget (89 web, 34 mobile)</dd></div>
+      <div><dt>System</dt><dd>shadcn/ui conventions, indigo token set, 12 / 14 / 16 / 20 / 24 / 30 type scale</dd></div>
+      <div><dt>Status</dt><dd>Designed and prototyped in Figma. Not built, not user-tested, no conformance claim.</dd></div>
+    </dl>
+    <p class="legend"><span>Evidence labels:</span>
+      <span><span class="chip ev impl">✓ Approved</span> product-owner decision</span>
+      <span><span class="chip ev concept">◇ Designed</span> in Figma, not built or tested</span>
+      <span><span class="chip ev checked">↗ Checked</span> tool output on design values</span>
+      <span><span class="chip ev plan">○ Proposed</span> still open</span>
+    </p>
+  </div>
+</section>
+
+<section class="band paper" id="problem" aria-labelledby="problem-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Define · Problem</p>
+      <h2 id="problem-h">Exam tools are split by who buys them, not by what’s fair</h2>
+      <p class="lede">A private tutor and a university both need to build an exam fast, run it fairly and get results out. Today that usually means stitching tools together. The loop below is my working assumption, not an observed workflow.</p>
+    </div>
+    <ol class="steps6" aria-label="Assumed current workflow">
+      <li>Build the exam in a forms tool</li>
+      <li>Copy questions from DOCX or Excel by hand</li>
+      <li>Bolt on proctoring nobody explains</li>
+      <li>Export answers to a spreadsheet to mark</li>
+      <li>Send results one by one</li>
+      <li>Candidates with access needs ask for exceptions</li>
+    </ol>
+    <div class="hmw">
+      <p class="mono">How might we</p>
+      <p class="big">give a tutor and a university one place to build, run and mark exams, with only the monitoring each exam needs, and accessible to every candidate by default?</p>
+    </div>
+    <dl class="brief">
+      <div><dt>Goal</dt><dd>Build, schedule, monitor, mark and export in one workspace.</dd></div>
+      <div><dt>Import</dt><dd>Google Forms, DOCX, Excel and CSV, with row-level errors before anything is saved.</dd></div>
+      <div><dt>Fair</dt><dd>Candidates see exactly which monitoring is on, why, and what is stored.</dd></div>
+      <div><dt>Honest</dt><dd>“Saved” only after the server confirms; a clear “couldn’t confirm” state.</dd></div>
+      <div><dt>Inclusive</dt><dd>Every question type works by touch and keyboard; reading settings on every screen.</dd></div>
+      <div><dt>Bar</dt><dd>Text at 4.5:1 or more; targets 24 px on web and 44 px on mobile.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="band" id="people" aria-labelledby="people-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Define · People</p>
+      <h2 id="people-h">Four roles, one exam</h2>
+      <p class="lede">Role profiles from the product brief, used to reason about needs. They are illustrative, not research participants; no interviews have been run yet.</p>
+    </div>
+    <div class="personas">
+      <article class="persona">
+        <header><span class="avatar" aria-hidden="true">EX</span><div><h3>Examiner</h3><p class="role">Tutor, teacher or recruiter</p></div></header>
+        <p class="quote-line">Builds or imports questions, schedules, monitors live, marks and exports.</p>
+        <dl><div><dt>Needs</dt><dd>Reuse the files they already have; turn on only the integrity controls the exam needs.</dd></div>
+        <div><dt>Gets stuck when</dt><dd>An import fails silently, or a plan limit blocks the whole form.</dd></div></dl>
+      </article>
+      <article class="persona">
+        <header><span class="avatar" aria-hidden="true">CA</span><div><h3>Candidate</h3><p class="role">Student or job applicant, web or phone</p></div></header>
+        <p class="quote-line">Joins by link or code and sits a timed, often high-stakes exam.</p>
+        <dl><div><dt>Needs</dt><dd>Always-visible time, progress and save state; to know what is monitored before starting.</dd></div>
+        <div><dt>Gets stuck when</dt><dd>A question type only works with a mouse, or “Submitted” isn’t true.</dd></div></dl>
+      </article>
+      <article class="persona">
+        <header><span class="avatar" aria-hidden="true">OW</span><div><h3>Owner / admin</h3><p class="role">Runs the organisation’s account</p></div></header>
+        <p class="quote-line">Billing, plan, members and roles, branding and settings. An optional reviewer role does second marking.</p>
+        <dl><div><dt>Needs</dt><dd>Clear plan limits and seats; control over data retention.</dd></div>
+        <div><dt>Gets stuck when</dt><dd>Locked features don’t say which plan includes them.</dd></div></dl>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band paper" id="scope" aria-labelledby="scope-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Define · Scope</p>
+      <h2 id="scope-h">Plans gate features, not the core flow</h2>
+      <p class="lede">One product serves a tutor and an enterprise because every plan gets the same build, run and mark flow. Plans add seats, imports and integrity controls. Prices are still to be confirmed.</p>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="plans-cap">
+      <table>
+        <caption id="plans-cap">Proposed plans</caption>
+        <thead><tr><th scope="col">Plan</th><th scope="col">For</th><th scope="col">Adds</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Personal / Tutor</th><td>Private tutors</td><td>All core question types, manual and CSV import, PDF and Excel export, basic proctoring (full screen, tab-switch log)</td></tr>
+          <tr><th scope="row">Educational</th><td>Coaching centres, schools, universities</td><td>Several examiners, classes and rosters, all imports, rubric marking, camera snapshots</td></tr>
+          <tr><th scope="row">Enterprise / Recruiter</th><td>Companies, recruiters, large institutions</td><td>SSO, branding, API, advanced proctoring, audit logs, data-retention controls</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="trade-cap">
+      <table>
+        <caption id="trade-cap">Scope and trade-offs</caption>
+        <thead><tr><th scope="col">Decision</th><th scope="col">Reason</th><th scope="col">Boundary</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Twelve question types</th><td>MCQ to coding covers academic and hiring tests.</td><td>Every drag or drawing type needs a button and keyboard alternative.</td></tr>
+          <tr><th scope="row">Locked, not hidden</th><td>Examiners see what a higher plan adds without the form breaking.</td><td>Locked items name the plan; the rest of the form still works.</td></tr>
+          <tr><th scope="row">Mobile is for candidates</th><td>Building and marking need space.</td><td>Examiner tablet views are an open question.</td></tr>
+          <tr><th scope="row">Defer integrations</th><td>Prioritise the core exam loop.</td><td>LMS, SSO detail and proctoring vendors stay on the roadmap.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="qtypes" aria-label="Question types">
+      <li>Multiple choice</li><li>Multiple select with images</li><li>True / false</li><li>Identification</li><li>Broad (rich text)</li><li>Markup on an image</li><li>Ordering</li><li>Slider / numeric</li><li>Audio response</li><li>Say the word</li><li>Poll</li><li>Coding · hiring tests</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band deep" id="flows" aria-labelledby="flows-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Design · Flows</p>
+      <h2 id="flows-h">Two journeys,<br>one system</h2>
+      <p class="lede">The Figma page is sorted by device and then by these flows, and the key paths are linked as a clickable prototype.</p>
+    </div>
+    <div class="arch">
+      <div class="tier"><b>Candidate · web and mobile</b>
+        <ol class="flow"><li>Invite link or exam code</li><li>One-time email code</li><li>Home</li><li>Lobby &amp; consent</li><li>Questions</li><li>Review &amp; submit</li><li>Receipt</li><li>Results, if released</li></ol>
+      </div>
+      <p class="arrow" aria-hidden="true">↕ same exam, same tokens</p>
+      <div class="tier"><b>Examiner · web</b>
+        <ol class="flow"><li>Sign up &amp; plan</li><li>Build or import</li><li>Settings, proctoring, accessibility</li><li>Candidates &amp; adjustments</li><li>Schedule</li><li>Live monitor</li><li>Mark</li><li>Results &amp; export</li></ol>
+      </div>
+    </div>
+    <div class="modes">
+      <article class="mode"><p class="tag">Surface 1 · 1440</p><h3>Candidate web</h3><p>Exam mode, lobby, review, receipt and results. One question in focus.</p></article>
+      <article class="mode"><p class="tag">Surface 2 · 402</p><h3>Candidate mobile</h3><p>Every question type by touch, 44 px targets, code keys for coding questions.</p></article>
+      <article class="mode"><p class="tag">Surface 3 · 1440</p><h3>Examiner web</h3><p>Builder, imports, settings, live monitoring, marking, exports and organisation.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="band paper" id="decisions" aria-labelledby="decisions-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Decide · Final design</p>
+      <h2 id="decisions-h">Five decisions carry the experience</h2>
+      <p class="lede">Each one is <span class="chip ev concept">◇ Designed</span> until people test it.</p>
+    </div>
+    <div class="decisions">
+      <article class="decision">
+        <div class="dtext">
+          <p class="dnum" aria-hidden="true">01</p>
+          <h3>No password on exam day</h3>
+          <p><span class="chip ev impl">✓ Approved</span></p>
+          <dl class="dsteps">
+            <div><dt>Need</dt><dd>Candidates may sit one exam a year; a password is one more thing to forget under stress.</dd></div>
+            <div><dt>Risk</dt><dd>Relies on email delivery; wrong addresses strand people.</dd></div>
+            <div class="choice"><dt>Choice</dt><dd>Invite link or exam code, then a six-digit email code (10-minute expiry, 30-second resend, “wrong email?” route).</dd></div>
+          </dl>
+        </div>
+        <figure><div class="browser"><img src="assets/img/web-join.webp" width="1440" height="900" loading="lazy" alt="Join exam screen: the email is fixed by the invite, the candidate confirms their name and asks for a one-time code, with an option to use an exam code instead."></div><figcaption><b>Join from an invite.</b> The email comes from the invite, so there is nothing to remember.</figcaption></figure>
+      </article>
+      <article class="decision">
+        <div class="dtext">
+          <p class="dnum" aria-hidden="true">02</p>
+          <h3>Show monitoring before it starts</h3>
+          <p><span class="chip ev concept">◇ Product brief</span></p>
+          <dl class="dsteps">
+            <div><dt>Need</dt><dd>Know what is watched, why, and what is kept.</dd></div>
+            <div><dt>Risk</dt><dd>Surprise monitoring erodes trust and adds anxiety.</dd></div>
+            <div class="choice"><dt>Choice</dt><dd>The lobby lists only the proctoring this exam uses, then asks for consent.</dd></div>
+          </dl>
+        </div>
+        <figure><div class="browser"><img src="assets/img/web-lobby.webp" width="1440" height="900" loading="lazy" alt="Exam lobby: a banner with duration, question count and sections, rule cards, a system check, the sections list and a consent step for the monitoring this exam uses."></div><figcaption><b>Lobby.</b> Rules, system check and consent, grouped into short cards with one main action.</figcaption></figure>
+      </article>
+      <article class="decision">
+        <div class="dtext">
+          <p class="dnum" aria-hidden="true">03</p>
+          <h3>Warm outside the exam, calm inside it</h3>
+          <p><span class="chip ev impl">✓ Approved</span></p>
+          <dl class="dsteps">
+            <div><dt>Need</dt><dd>Focus on one question; no competing actions.</dd></div>
+            <div><dt>Risk</dt><dd>Two visual registers to maintain.</dd></div>
+            <div class="choice"><dt>Choice</dt><dd>Soft indigo style for home, lobby and results; plain white exam mode with one filled action. “Review &amp; submit” became an outline button on 22 screens.</dd></div>
+          </dl>
+        </div>
+        <figure><div class="browser"><img src="assets/img/web-mcq.webp" width="1440" height="900" loading="lazy" alt="A multiple-choice question in a plain white exam layout with timer, progress, saved state, four answer rows and a single filled Next question button."></div><figcaption><b>Exam mode.</b> Timer, progress and save state always visible.</figcaption></figure>
+      </article>
+      <article class="decision">
+        <div class="dtext">
+          <p class="dnum" aria-hidden="true">04</p>
+          <h3>Code as an answer, on any device</h3>
+          <p><span class="chip ev plan">○ Proposed</span> <span class="chip ev impl">✓ Answers carry over</span></p>
+          <dl class="dsteps">
+            <div><dt>Need</dt><dd>Hiring tests need real code, sample tests and fair hidden tests.</dd></div>
+            <div><dt>Risk</dt><dd>Phones are poor editors; a code editor can trap the Tab key.</dd></div>
+            <div class="choice"><dt>Choice</dt><dd>Editor with sample tests; on phones either a compact editor with code keys or a switch-device notice. Tab indents, Esc then Tab always leaves.</dd></div>
+          </dl>
+        </div>
+        <figure><div class="browser"><img src="assets/img/web-coding.webp" width="1440" height="900" loading="lazy" alt="Coding question: the problem with an example on the left, a Python code editor with line numbers and syntax colours on the right, and a sample-test result card showing three tests passed."></div><figcaption><b>Coding question.</b> Hidden tests run on submit; a sandboxed runner is still to design.</figcaption></figure>
+      </article>
+      <article class="decision">
+        <div class="dtext">
+          <p class="dnum" aria-hidden="true">05</p>
+          <h3>“Submitted” has to be true</h3>
+          <p><span class="chip ev concept">◇ Product brief</span></p>
+          <dl class="dsteps">
+            <div><dt>Need</dt><dd>Trust that answers arrived.</dd></div>
+            <div><dt>Risk</dt><dd>A false “Submitted” is worse than an honest failure.</dd></div>
+            <div class="choice"><dt>Choice</dt><dd>“Saved” only after the server confirms; review shows flagged and unanswered; a “couldn’t confirm” state keeps checking.</dd></div>
+          </dl>
+        </div>
+        <figure><div class="browser"><img src="assets/img/web-review.webp" width="1440" height="900" loading="lazy" alt="Review and submit: answered, flagged and unanswered counts, a before-you-submit checklist, a table of questions and a question map."></div><figcaption><b>Review &amp; submit.</b> A checklist before the one irreversible action.</figcaption></figure>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="screens" aria-labelledby="screens-h">
+  <div class="col">
+    <div class="chapter">
+      <p class="stage-tag">Design · Screens</p>
+      <h2 id="screens-h">Web first, then mobile.<br>Same exam on every size.</h2>
+      <p class="lede">Built from Figma variables and components. Select a screen to expand it; press Escape to close.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Screen groups" hidden>
+      <button type="button" role="tab" id="tab-web" aria-controls="panel-web" aria-selected="true">Candidate web <span class="mono">1440</span></button>
+      <button type="button" role="tab" id="tab-mobile" aria-controls="panel-mobile" aria-selected="false" tabindex="-1">Candidate mobile <span class="mono">402</span></button>
+      <button type="button" role="tab" id="tab-exam" aria-controls="panel-exam" aria-selected="false" tabindex="-1">Examiner</button>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-web" aria-labelledby="tab-web" tabindex="0">
+      <h3 class="panel-h">Candidate web</h3>
+      <div class="duo">
+        <figure><div class="browser"><img src="assets/img/web-home.webp" width="1440" height="900" loading="lazy" alt="Candidate home on the web: a greeting, an indigo hero card for the next exam with its date and a Go to lobby button, upcoming and past exams with date tiles, and a side rail with get-ready tips."></div><figcaption><b>Home.</b> The next exam first, with what to prepare.</figcaption></figure>
+        <figure><div class="browser"><img src="assets/img/web-working-out.webp" width="1440" height="900" loading="lazy" alt="A maths question with a built-in calculator and a working-out panel beside the answer."></div><figcaption><b>Calculator and working out.</b> Built in, so nothing else needs to open.</figcaption></figure>
+        <figure><div class="browser"><img src="assets/img/web-results.webp" width="1440" height="900" loading="lazy" alt="Results: a score card with a bar against the pass mark, a per-section table, who marked it, and the receipt reference."></div><figcaption><b>Results.</b> Shown only if the examiner releases them.</figcaption></figure>
+        <figure><div class="browser"><img src="assets/img/web-a11y-drawer.webp" width="1440" height="900" loading="lazy" alt="A coding question with the accessibility drawer open on the right over a dimmed page. The drawer shows quick profiles, text size, spacing, readable font, contrast and colour overlay settings, and Read aloud turned off by the organiser."></div><figcaption><b>Accessibility drawer.</b> Opened from a tab on the right edge of every screen.</figcaption></figure>
+      </div>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-mobile" aria-labelledby="tab-mobile" tabindex="0">
+      <h3 class="panel-h">Candidate mobile</h3>
+      <div class="devices">
+        <figure><div class="phone"><img src="assets/img/mobile-join.webp" width="450" height="920" loading="lazy" alt="Phone screen to join an exam with large fields and buttons."></div><figcaption><b>Join exam.</b> 48 px fields, 52 px buttons.</figcaption></figure>
+        <figure><div class="phone"><img src="assets/img/mobile-mcq.webp" width="450" height="920" loading="lazy" alt="Phone multiple-choice question with timer, a 44 pixel question counter, large answer rows and a Next button."></div><figcaption><b>Multiple choice.</b> 44 px counter and rows.</figcaption></figure>
+        <figure><div class="phone"><img src="assets/img/mobile-coding.webp" width="450" height="920" loading="lazy" alt="Phone code editor with Question, Code and Tests tabs, wrapped long lines, and a row of code keys such as Tab and brackets above the keyboard."></div><figcaption><b>Coding.</b> Wrapped lines, code keys. Proposed.</figcaption></figure>
+        <figure><div class="phone"><img src="assets/img/mobile-notice.webp" width="450" height="920" loading="lazy" alt="Bottom sheet explaining that this coding question needs a laptop, offering to skip to the next question, and saying saved answers carry over when signing in on a computer."></div><figcaption><b>Or switch device.</b> Saved answers carry over.</figcaption></figure>
+        <figure><div class="phone"><img src="assets/img/mobile-a11y-drawer.webp" width="450" height="938" loading="lazy" alt="Phone accessibility drawer sliding in from the right with text, contrast and reading settings."></div><figcaption><b>Accessibility drawer.</b> 362 px wide, body scrolls.</figcaption></figure>
+      </div>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-exam" aria-labelledby="tab-exam" tabindex="0">
+      <h3 class="panel-h">Examiner</h3>
+      <div class="duo">
+        <figure><div class="browser"><img src="assets/img/exam-dashboard.webp" width="1440" height="900" loading="lazy" alt="Examiner dashboard with a sidebar, organisation switcher, plan usage, summary tiles and a table of exams."></div><figcaption><b>Exams dashboard.</b> Plan usage stays visible.</figcaption></figure>
+        <figure><div class="browser"><img src="assets/img/exam-builder.webp" width="1440" height="900" loading="lazy" alt="Question builder with an outline of questions, a multiple-choice editor and a properties panel."></div><figcaption><b>Question builder.</b> Outline, editor, properties.</figcaption></figure>
+        <figure><div class="browser"><img src="assets/img/exam-code-editor.webp" width="1440" height="900" loading="lazy" alt="Examiner editor for a coding question: prompt, starter code, allowed languages, a reference solution, sample and hidden test cases with weights, and marking settings."></div><figcaption><b>Coding question editor.</b> Reference solution must pass every test.</figcaption></figure>
+        <figure><div class="browser"><img src="assets/img/exam-settings.webp" width="1440" height="900" loading="lazy" alt="Exam settings with schedule, delivery options, proctoring switches with locked Enterprise features, and a preview of what candidates will see."></div><figcaption><b>Settings &amp; proctoring.</b> Locked features name their plan.</figcaption></figure>
+        <figure><div class="browser"><img src="assets/img/exam-live-monitor.webp" width="1440" height="900" loading="lazy" alt="Live monitoring of candidates in progress with status, proctoring flags and time adjustments."></div><figcaption><b>Live monitoring.</b> Flags and time adjustments.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band deep" id="accessibility" aria-labelledby="a11y-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Include · Accessibility</p>
+      <h2 id="a11y-h">Accessibility as a feature, with clear limits</h2>
+      <p class="lede">The target is WCAG 2.2 AA, but that is a target, not a claim: nothing is built, so conformance can’t be assessed. Built-in settings support an accessible base design; they never replace one.</p>
+    </div>
+    <div class="ledger">
+      <div><p class="num">123</p><p class="lab">screens with the accessibility widget</p><p class="muted">89 web, 34 mobile</p><p><span class="chip ev concept">◇ Designed</span></p></div>
+      <div><p class="num">7 → 0</p><p class="lab">contrast failures on coding screens</p><p class="muted">36 colour pairs, axe-core 4.10.2</p><p><span class="chip ev checked">↗ Checked</span></p></div>
+      <div><p class="num">2,884</p><p class="lab">text layers fixed by one token</p><p class="muted">muted text #71717A → #52525B</p><p><span class="chip ev checked">↗ Checked</span></p></div>
+      <div><p class="num">44 px</p><p class="lab">mobile targets</p><p class="muted">27 counters, 12 switch hit areas</p><p><span class="chip ev checked">↗ Checked</span></p></div>
+    </div>
+    <div class="ai">
+      <ol class="tokens" aria-label="Base rules on every screen">
+        <li><b>Targets</b><span>At least 24 px on web and 44 px on mobile.</span></li>
+        <li><b>Text</b><span>At least 12 px on a 12 / 14 / 16 / 20 / 24 / 30 scale.</span></li>
+        <li><b>State</b><span>Timer, progress and save state always visible.</span></li>
+        <li><b>Input</b><span>Drag, ordering and markup always have buttons and keys.</span></li>
+        <li><b>Reflow</b><span>Long code lines wrap on mobile; no sideways scrolling.</span></li>
+        <li><b>Keyboard</b><span>In the editor, Tab indents; Esc then Tab always leaves.</span></li>
+      </ol>
+      <ul class="swatches" aria-label="Contrast fixes">
+        <li class="swatch"><span style="background:#71717A"></span><b>Muted, before</b><code>#71717A · 4.39:1 on grey</code></li>
+        <li class="swatch"><span style="background:#52525B"></span><b>Muted, after</b><code>#52525B · 7.03:1</code></li>
+        <li class="swatch"><span style="background:#94A3B8"></span><b>Line numbers, before</b><code>#94A3B8 · 2.34:1</code></li>
+        <li class="swatch"><span style="background:#475569"></span><b>Line numbers, after</b><code>#475569 · 6.91:1+</code></li>
+        <li class="swatch"><span style="background:#4338CA"></span><b>Primary</b><code>#4338CA · 7.90:1 with white</code></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band paper" aria-labelledby="drawer-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Include · The drawer</p>
+      <h2 id="drawer-h">Settings that follow the candidate, not the device</h2>
+    </div>
+    <div class="guards">
+      <article class="guard">
+        <div class="gtext">
+          <p class="tagrow"><span class="chip ev impl">✓ Approved</span></p>
+          <h3>One drawer, named by need</h3>
+          <p>Quick profiles say what they do: Larger text, Easier reading, Less motion, Fewer flashes, Fewer distractions, Keyboard only. Below them: text size 100–200%, spacing, a readable font, high contrast, colour overlays, read aloud, reading guide, extra-thick focus, captions on by default.</p>
+          <p class="muted">Settings save to the candidate’s account. My review removed low saturation and a bigger cursor, and put a dark theme on hold because it means a dark version of every screen.</p>
+        </div>
+        <figure><div class="browser"><img src="assets/img/web-a11y-drawer.webp" width="1440" height="900" loading="lazy" alt="The accessibility drawer on the web, open over a coding question, with read aloud shown as turned off by the organiser."></div><figcaption><b>Web drawer.</b> 440 px, fixed header and footer, scrolling body.</figcaption></figure>
+      </article>
+      <article class="guard">
+        <div class="gtext">
+          <p class="tagrow"><span class="chip ev impl">✓ Approved</span> <span class="chip ev plan">○ Proposed</span></p>
+          <h3>Examiner locks, with a narrow exception</h3>
+          <p>A listening test is meaningless with a transcript on screen. Examiners can turn off read aloud or captions for one exam; candidates see the setting greyed out with “Turned off by your organiser for this exam”, and the lobby says so first.</p>
+          <p class="muted">Approved: captions can be turned off for listening tests only. Proposed: individual adjustments always override a lock.</p>
+        </div>
+        <figure><div class="browser"><img src="assets/img/exam-a11y-locks.webp" width="1440" height="900" loading="lazy" alt="Exam settings Accessibility tab where an examiner can turn off read aloud or captions for this exam, with a list of settings that can never be turned off and a preview of what candidates see."></div><figcaption><b>Accessibility tab.</b> Lists what can never be turned off.</figcaption></figure>
+      </article>
+      <article class="guard">
+        <div class="gtext">
+          <p class="tagrow"><span class="chip ev plan">○ Open</span></p>
+          <h3>A trade-off I haven’t solved</h3>
+          <p>On mobile the 44 px widget tab covers about 24 px of the right edge, for example hiding a list chevron (the row stays tappable). On web I slimmed the tab to 24 px so it sits in the page margin.</p>
+          <p class="muted">Options: drag to move, put it in the exam header, or add “hide this button”.</p>
+        </div>
+        <figure class="phone-fig"><div class="phone"><img src="assets/img/mobile-mcq.webp" width="450" height="920" loading="lazy" alt="Phone exam screen with the 44 pixel accessibility tab on the right edge."></div><figcaption><b>Mobile tab.</b> Right edge, vertically centred.</figcaption></figure>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="audit" aria-labelledby="audit-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Include · Audit</p>
+      <h2 id="audit-h">I audited my own design before calling it done</h2>
+      <p class="lede">A read-only Figma script listed every visible text layer on six coding screens with its colour and background. Each of the 36 distinct pairs was rendered as HTML and checked with axe-core 4.10.2 in headless Chromium against WCAG AA. <span class="chip ev checked">↗ Checked</span> on design values only, not a built product.</p>
+    </div>
+    <div class="pairs">
+      <article class="pair">
+        <div><p class="tag"><span class="id">A-01</span><span class="chip p1">Fail</span></p><p class="label">Finding</p><h3>Line numbers too faint</h3><p>#94A3B8 on the editor backgrounds measured 2.34–2.56:1.</p><p class="ref">WCAG 2.2 · 1.4.3 Contrast (Minimum) (AA)</p></div>
+        <div class="now"><p class="label">Fix</p><p>Line numbers now #475569: 6.91–7.57:1, re-checked with axe.</p></div>
+      </article>
+      <article class="pair">
+        <div><p class="tag"><span class="id">A-02</span><span class="chip p1">Fail</span></p><p class="label">Finding</p><h3>Muted text on grey surfaces</h3><p>#71717A on #F4F4F5 measured 4.39:1 in segmented options, notes and tabs.</p><p class="ref">WCAG 2.2 · 1.4.3 Contrast (Minimum) (AA)</p></div>
+        <div class="now"><p class="label">Fix</p><p>The muted-foreground token became #52525B, changing 2,884 text layers at once: 7.72:1 on white, 7.03:1 on grey.</p></div>
+      </article>
+      <article class="pair">
+        <div><p class="tag"><span class="id">A-03</span><span class="chip p2">Own rule</span></p><p class="label">Finding</p><h3>Small mobile controls</h3><p>Language select 32 px, question counter 37 px, switches 44 × 24 px: below my 44 px mobile rule (the counter met WCAG 2.5.8).</p><p class="ref">WCAG 2.2 · 2.5.8 Target Size (AA) · own 44 px rule</p></div>
+        <div class="now"><p class="label">Fix</p><p>44 px select, 44 px on all 27 counters, a 44 × 44 hit area on all 12 switches.</p></div>
+      </article>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="code-cap">
+      <table>
+        <caption id="code-cap">Syntax colours: all pass AA</caption>
+        <thead><tr><th scope="col">Colour</th><th scope="col">Used for</th><th scope="col">On white</th><th scope="col">On active line #F3F6FF</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><span class="dot" style="--c:#6D28D9" aria-hidden="true"></span>#6D28D9</th><td>Keywords</td><td>7.10 : 1</td><td>6.57 : 1</td></tr>
+          <tr><th scope="row"><span class="dot" style="--c:#4338CA" aria-hidden="true"></span>#4338CA</th><td>Function names</td><td>7.90 : 1</td><td>7.31 : 1</td></tr>
+          <tr><th scope="row"><span class="dot" style="--c:#B45309" aria-hidden="true"></span>#B45309</th><td>Docstrings</td><td>5.02 : 1</td><td>4.64 : 1 (narrow)</td></tr>
+          <tr><th scope="row"><span class="dot" style="--c:#1D4ED8" aria-hidden="true"></span>#1D4ED8</th><td>Built-ins</td><td>6.70 : 1</td><td>6.20 : 1</td></tr>
+          <tr><th scope="row"><span class="dot" style="--c:#BE123C" aria-hidden="true"></span>#BE123C</th><td>Numbers</td><td>6.28 : 1</td><td>5.81 : 1</td></tr>
+          <tr><th scope="row"><span class="dot" style="--c:#0F172A" aria-hidden="true"></span>#0F172A</th><td>Plain code</td><td>17.85 : 1</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band paper" id="evidence" aria-labelledby="evidence-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Check · Evidence</p>
+      <h2 id="evidence-h">Keep every claim<br>within its evidence</h2>
+      <p class="lede">What was checked, how, and what still needs people or code.</p>
+    </div>
+    <div class="checks">
+      <div class="check-head" aria-hidden="true"><span>Status</span><span>Measure</span><span>Method and result</span></div>
+      <div class="check"><span><span class="chip ev checked">↗ Checked</span></span><span class="what">Contrast, coding screens</span><span class="how">axe-core 4.10.2 on 36 design colour pairs · 7 failures, all fixed and re-checked</span></div>
+      <div class="check"><span><span class="chip ev checked">↗ Checked</span></span><span class="what">Target sizes</span><span class="how">Figma layer scan · 0 counters under 44 px, 12 hit areas at 44 × 44</span></div>
+      <div class="check"><span><span class="chip ev checked">↗ Checked</span></span><span class="what">This case-study page</span><span class="how">axe-core full rule set at 1440, 390 and 320 px, light and dark · scripted keyboard pass</span></div>
+      <div class="check"><span><span class="chip ev plan">○ Planned</span></span><span class="what">White text on gradients</span><span class="how">Contrast check on the soft hero screens</span></div>
+      <div class="check"><span><span class="chip ev plan">○ Planned</span></span><span class="what">Prototype click-test</span><span class="how">Present view through every linked path</span></div>
+      <div class="check"><span><span class="chip ev plan">○ Planned</span></span><span class="what">Screen reader and keyboard</span><span class="how">NVDA + Firefox and VoiceOver on built React components</span></div>
+      <div class="check"><span><span class="chip ev plan">○ Planned</span></span><span class="what">Usability and research</span><span class="how">Interviews with tutors, exam officers and recruiters; candidate tests including assistive-technology users</span></div>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="reg-cap">
+      <table>
+        <caption id="reg-cap">Case-study evidence register</caption>
+        <thead><tr><th scope="col">Claim</th><th scope="col">Available artifact</th><th scope="col">Limit</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Product design</th><td>Figma exports of web, mobile and examiner screens.</td><td>Design intent, not shipped behaviour.</td></tr>
+          <tr><th scope="row">Contrast fixes</th><td>Reproducible axe-core runs on colour pairs.</td><td>Specific pairs, not whole-product conformance.</td></tr>
+          <tr><th scope="row">Decisions</th><td>Product-owner approvals recorded in the system plan.</td><td>Approval is not validation by users.</td></tr>
+          <tr><th scope="row">User needs</th><td>Role profiles from the product brief.</td><td>No participant study yet.</td></tr>
+          <tr><th scope="row">Outcomes</th><td>None.</td><td>No task success, adoption or business result is claimed.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source-note">Some feature ideas were informed by publicly shared concept work by other designers. They were used for patterns only; all visuals here are original.</p>
+  </div>
+</section>
+
+<section class="band" id="lessons" aria-labelledby="lessons-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Next · Lessons</p>
+      <h2 id="lessons-h" class="pull">A fair exam is one where the <mark>interface</mark> is never the thing being tested.</h2>
+      <p class="lede">Designing the integrity rules and the accessibility rules together kept them from fighting each other.</p>
+    </div>
+    <ol class="lessons">
+      <li><b>Tokens before screens</b><span>One muted token fixed 2,884 layers. Patching screen by screen would have missed some.</span></li>
+      <li><b>Integrity needs an accessibility exception list</b><span>Locks had to be narrow, named and visible to candidates before the exam.</span></li>
+      <li><b>Audit your own design early</b><span>Faint line numbers looked fine until a tool measured them.</span></li>
+    </ol>
+    <ul class="handoff" aria-label="Next steps">
+      <li><span class="chip ev plan">○ Next</span><span>Interview tutors, school exam officers and recruiters to test the one-product hypothesis</span></li>
+      <li><span class="chip ev plan">○ Next</span><span>Build exam screens in React and Storybook; run axe, keyboard and NVDA tests on real code</span></li>
+      <li><span class="chip ev plan">○ Next</span><span>Define what each accessibility profile switches on, and which exams count as listening tests</span></li>
+      <li><span class="chip ev concept">○ Later</span><span>Product name, pricing, the timer during a device switch, and a high-contrast code palette</span></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="deep">
+  <div class="col">
+    <h2>Every candidate deserves a fair test.<br><span>Thanks for reading.</span></h2>
+    <p class="muted">Markwell is a self-initiated concept by Shahriar Shanto, UX Engineer.</p>
+    <p class="note" role="note">People, organisations, exams and results inside the screens are fictional sample data. Design decisions are hypotheses unless marked as tested.</p>
+    <div class="row">
+      <a class="btn btn-mint" href="https://www.shahriarshanto.online/work"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Back to the portfolio</a>
+      <p class="fine">Fonts: Bricolage Grotesque, Atkinson Hyperlegible Next, JetBrains Mono (SIL OFL 1.1).</p>
+    </div>
+  </div>
 </footer>
 
-<dialog class="mw-lightbox" id="lightbox" aria-labelledby="lightbox-cap">
-  <div class="mw-lightbox__bar">
-    <p id="lightbox-cap" class="mw-lightbox__cap"></p>
-    <button type="button" class="mw-btn mw-btn--outline" id="lightbox-close">Close <span class="mw-sr">enlarged image</span></button>
-  </div>
-  <img id="lightbox-img" src="" alt="">
+<dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-cap">
+  <div class="lightbox-bar"><p id="lightbox-cap"></p><button type="button" id="lightbox-close">Close image ×</button></div>
+  <img id="lightbox-img" src="data:," alt="">
 </dialog>
-
 <script src="js/main.js"></script>
 </body>
 </html>

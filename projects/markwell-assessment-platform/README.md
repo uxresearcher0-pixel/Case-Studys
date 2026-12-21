@@ -1,7 +1,7 @@
 # Markwell (working name) — Subscription Assessment Platform
 
 **Type:** New portfolio project · concept product (not shipped, not tested with users). **Track:** Hybrid (UX, product and accessibility).
-**Status:** Ready — case-study showcase packaged (`showcase/`, built to `dist/markwell-assessment-platform.zip`). Not published to the live portfolio. **Publishable:** Yes (package only).
+**Status:** Ready — case-study showcase packaged (`showcase/`, built to `dist/markwell-assessment-platform.zip`). Styled to match the owner's portfolio case studies (a11ypilot) in Markwell indigo, light and dark. Not published to the live portfolio. **Publishable:** Yes (package only).
 
 ## One line
 One exam platform that a private tutor, a coaching centre, a school, a university or a recruiter can subscribe to — build or import questions, run exams with the proctoring their plan allows, and get results in-app or as Excel/PDF.
