@@ -718,3 +718,31 @@ The owner asked for the accessibility widget on every screen. A shared component
 The remaining audit items are also fixed: mobile question counters are 44 px tall, mobile switches have 44×44 hit areas, and the header "Review & submit" is outlined on 22 web exam screens. Details are in `ACCESSIBILITY_AUDIT_CODING.md`.
 
 **Proposed, not approved:** the right-edge position; the tab overlapping content on mobile; the panel contents being the same for candidates and examiners.
+
+## Accessibility side drawer (2026-12-21)
+
+The owner asked for the widget to open as a side drawer with all possible accessibility features. Both overlays are now full-height drawers that slide in from the right over a dimmed backdrop: web 440 px wide (312:2682), mobile 362 px wide (312:2745). The header and the footer ("Reset all", outline; "Done", primary) stay fixed, and the body scrolls. Clicking the backdrop, Close or Done closes the drawer.
+
+Sections:
+- **Quick profiles:** Low vision, Dyslexia, Motion sensitive, Seizure safe, Focus (ADHD), Keyboard only.
+- **Text:** size 100–200%; spacing Default/Wider/Widest; readable font (Atkinson Hyperlegible); align text left.
+- **Colour and contrast:** contrast Default/High/Dark; colour overlay None/Cream/Blue/Peach/Lilac; low saturation; highlight links.
+- **Reading and focus:** read aloud with speed 0.75–1.5×; reading guide; stronger focus outline; bigger cursor (web only).
+- **Motion and sound:** reduce motion; captions and transcripts; sound alerts; vibrate (mobile only).
+- **Code editor:** wrap long lines; Tab key moves focus (web only).
+- **Your exam:** extra time, read-only and label only.
+- **Help:** keyboard shortcuts (web only); report an accessibility problem.
+
+Full-length spec frames show every row: "Spec · Accessibility drawer · web · all content" (315:3860) and "… mobile · all content" (315:4066). WC33 and CM35 (the coding open states) now use the same drawer.
+
+**Proposed, not approved:**
+- Every feature above, the quick profiles and what each profile switches on.
+- Atkinson Hyperlegible as the readable font.
+- The colour overlay tints.
+- Saving settings to the account.
+- "Report an accessibility problem", which has no destination yet.
+- Showing the "Your exam" section only to candidates with adjustments.
+
+Built-in product settings like these are not a substitute for an accessible base design.
+
+Checks run: a screenshot of both spec frames, both overlays, WC33 and CM35. The colours reuse pairs already checked with axe: foreground, muted-foreground #52525B, and primary on white and muted. The icon (#4338CA) on the primary-soft tile was not tool-checked. Not done: a Present-view click-test, testing that the drawer body scrolls in the prototype, NVDA.
