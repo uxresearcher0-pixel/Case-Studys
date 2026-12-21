@@ -1,0 +1,3533 @@
+(function () {
+  if (window.__a11yLensV15Loaded) return;
+  window.__a11yLensV15Loaded = true;
+
+  let overlayContainer = null;
+  let srBar = null;
+  let dockHost = null;
+  let dockShadow = null;
+  let inspectHost = null;
+  let inspectShadow = null;
+  let inspectModeActive = false;
+  let inspectBlockClick = true;
+  let inspectAutoSavePng = false;
+  let lastInspectionPayload = null;
+  let drawerOpen = false;
+  let drawerCollapsed = false;
+  let drawerPushPage = false;
+  let drawerWidth = 420;
+  let pillDismissed = false;
+  let lastKnownCount = null;
+  let srListenerActive = false;
+  let srStyle = "NVDA";
+  let srSpeakEnabled = false;
+  let srHistory = [];
+
+  try {
+    chrome.storage.local.get(["a11ylens_sr_history"], (res) => {
+      if (Array.isArray(res.a11ylens_sr_history)) srHistory = res.a11ylens_sr_history;
+    });
+  } catch (e) {}
+
+  function saveSrHistory() {
+    try {
+      chrome.storage.local.set({ a11ylens_sr_history: srHistory.slice(0, 250) });
+    } catch (e) {}
+  }
+
+  function ensureOverlayContainer() {
+    if (overlayContainer && document.body.contains(overlayContainer)) return overlayContainer;
+    overlayContainer = document.createElement("div");
+    overlayContainer.id = "__a11ylens_overlays__";
+    overlayContainer.setAttribute("aria-hidden", "true");
+    overlayContainer.style.cssText = "position:absolute;top:0;left:0;width:0;height:0;pointer-events:none;z-index:2147483645;";
+    document.body.appendChild(overlayContainer);
+    return overlayContainer;
+  }
+
+  function clearOverlays() {
+    if (overlayContainer) overlayContainer.innerHTML = "";
+    document.documentElement.classList.remove("__a11ylens_grayscale__", "__a11ylens_spacing__");
+  }
+
+  function ensureHelperStyles() {
+    if (document.getElementById("__a11ylens_helper_styles__")) return;
+    const st = document.createElement("style");
+    st.id = "__a11ylens_helper_styles__";
+    st.textContent = `
+      html.__a11ylens_grayscale__ { filter: grayscale(100%) !important; }
+      html.__a11ylens_spacing__ * {
+        line-height: 1.5 !important;
+        letter-spacing: 0.12em !important;
+        word-spacing: 0.16em !important;
+      }
+      html.__a11ylens_spacing__ p { margin-bottom: 2em !important; }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function isVisible(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.id && el.id.startsWith('__a11ylens')) return false;
+    if (srBar && srBar.contains(el)) return false;
+    if (overlayContainer && overlayContainer.contains(el)) return false;
+    if (dockHost && (el === dockHost || dockHost.contains(el))) return false;
+    if (inspectHost && (el === inspectHost || inspectHost.contains(el))) return false;
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) return false;
+    if (el.tagName !== "BODY" && el.tagName !== "HTML" && el.offsetParent === null && cs.position !== "fixed" && cs.position !== "sticky") {
+      return false;
+    }
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+
+  function getCssSelector(el) {
+    if (!el || el.nodeType !== 1) return "";
+    if (el.id) return "#" + el.id;
+    const tag = el.tagName.toLowerCase();
+    const cls = typeof el.className === "string" && el.className.trim()
+      ? "." + el.className.trim().split(/\s+/).filter(c => !c.startsWith("__a11ylens")).slice(0, 2).join(".")
+      : "";
+    return tag + cls;
+  }
+
+  function getDomPath(el) {
+    if (!el || el.nodeType !== 1) return "";
+    const parts = [];
+    let cur = el;
+    let depth = 0;
+    while (cur && cur.nodeType === 1 && cur !== document.body && depth < 5) {
+      let seg = cur.tagName.toLowerCase();
+      if (cur.id) {
+        seg += "#" + cur.id;
+        parts.unshift(seg);
+        break;
+      }
+      if (typeof cur.className === "string" && cur.className.trim()) {
+        const c = cur.className.trim().split(/\s+/)[0];
+        if (c && !c.startsWith("__a11ylens")) seg += "." + c;
+      } else if (cur.parentElement) {
+        const sibs = [...cur.parentElement.children].filter(x => x.tagName === cur.tagName);
+        if (sibs.length > 1) seg += `:nth-of-type(${sibs.indexOf(cur) + 1})`;
+      }
+      parts.unshift(seg);
+      cur = cur.parentElement;
+      depth++;
+    }
+    return parts.join(" > ") || (el.tagName ? el.tagName.toLowerCase() : "document");
+  }
+
+  function getUniqueSelector(el) {
+    if (!el || el.nodeType !== 1) return "document";
+    if (el === document.documentElement) return "html";
+    if (el === document.body) return "body";
+    if (el.id) {
+      const idSel = "#" + CSS.escape(el.id);
+      try {
+        if (document.querySelectorAll(idSel).length === 1) return idSel;
+      } catch (e) {}
+    }
+    const tag = el.tagName.toLowerCase();
+    for (const attr of ["data-testid", "data-cy", "data-qa", "name", "aria-label"]) {
+      const v = el.getAttribute(attr);
+      if (v && v.trim() && v.length < 64) {
+        const attrSel = `${tag}[${attr}="${CSS.escape(v.trim())}"]`;
+        try {
+          if (document.querySelectorAll(attrSel).length === 1) return attrSel;
+        } catch (e) {}
+      }
+    }
+    const segments = [];
+    let cur = el;
+    while (cur && cur.nodeType === 1 && cur !== document.documentElement) {
+      if (cur.id) {
+        const idSel = "#" + CSS.escape(cur.id);
+        try {
+          if (document.querySelectorAll(idSel).length === 1) {
+            segments.unshift(idSel);
+            break;
+          }
+        } catch (e) {}
+      }
+      let seg = cur.tagName.toLowerCase();
+      if (cur !== document.body && cur.parentElement) {
+        const idx = [...cur.parentElement.children].indexOf(cur) + 1;
+        seg += `:nth-child(${idx})`;
+      }
+      segments.unshift(seg);
+      const candidate = segments.join(" > ");
+      try {
+        if (document.querySelectorAll(candidate).length === 1) return candidate;
+      } catch (e) {}
+      if (cur === document.body) break;
+      cur = cur.parentElement;
+    }
+    return segments.join(" > ") || tag;
+  }
+
+  function getXPath(el) {
+    if (!el || el.nodeType !== 1) return "/";
+    if (el === document.documentElement) return "/html";
+    if (el === document.body) return "/html/body";
+    if (el.id) {
+      try {
+        if (document.querySelectorAll("#" + CSS.escape(el.id)).length === 1) {
+          return `//*[@id="${el.id}"]`;
+        }
+      } catch (e) {}
+    }
+    const parts = [];
+    let cur = el;
+    while (cur && cur.nodeType === 1) {
+      if (cur.id && cur !== el) {
+        try {
+          if (document.querySelectorAll("#" + CSS.escape(cur.id)).length === 1) {
+            parts.unshift(`//*[@id="${cur.id}"]`);
+            return parts.join("/");
+          }
+        } catch (e) {}
+      }
+      const tag = cur.tagName.toLowerCase();
+      if (cur.parentElement) {
+        const sameTagSibs = [...cur.parentElement.children].filter(x => x.tagName === cur.tagName);
+        const pos = sameTagSibs.indexOf(cur) + 1;
+        parts.unshift(sameTagSibs.length > 1 ? `${tag}[${pos}]` : tag);
+      } else {
+        parts.unshift(tag);
+      }
+      cur = cur.parentElement;
+    }
+    return "/" + parts.join("/");
+  }
+
+  function getUiRegion(el) {
+    if (!el || el.nodeType !== 1 || el === document.documentElement || el === document.body) {
+      return "Document / Global Level";
+    }
+    if (el.closest("dialog, [role='dialog'], [role='alertdialog']")) return "Modal / Dialog (<dialog>)";
+    if (el.closest("header, [role='banner']")) return "Header / Banner (<header>)";
+    if (el.closest("nav, [role='navigation']")) return "Navigation (<nav>)";
+    if (el.closest("form, [role='form'], [role='search']")) return "Form / Search (<form>)";
+    if (el.closest("aside, [role='complementary']")) return "Sidebar / Complementary (<aside>)";
+    if (el.closest("footer, [role='contentinfo']")) return "Footer (<footer>)";
+    if (el.closest("main, [role='main']")) return "Main Content (<main>)";
+    return "Page Body / Unlandmarked Section";
+  }
+
+  function classifySrCategory(text, roleHint) {
+    const t = String(text || "").toLowerCase();
+    const r = String(roleHint || "").toLowerCase();
+    if (t.includes("[non-action") || t.includes("clickable") || t.includes("(unlabeled)")) {
+      return "Warnings (Clickable / Unlabeled)";
+    }
+    if (r === "heading" || t.includes("heading") || /level [1-6]/.test(t)) {
+      return "Headings (H1–H6)";
+    }
+    if (["textbox", "searchbox", "combobox", "listbox", "checkbox", "radio", "switch", "slider", "spinbutton"].includes(r) || /(edit|combobox|checkbox|radio)/.test(t)) {
+      return "Forms & Inputs";
+    }
+    if (["button", "link", "tab", "menuitem"].includes(r) || /(button|link|tab)/.test(t)) {
+      return "Buttons & Links";
+    }
+    if (["list", "listitem", "table"].includes(r) || /(list|out of list|table)/.test(t)) {
+      return "Lists & Tables";
+    }
+    return "Document & Landmarks";
+  }
+
+  function getUiLocation(el) {
+    if (!el || el.nodeType !== 1 || el === document.documentElement || el === document.body) {
+      return "Document / Page Level";
+    }
+    const landmarkEl = el.closest("nav, main, header, footer, aside, form, section, dialog, [role='navigation'], [role='main'], [role='banner'], [role='contentinfo'], [role='dialog'], [role='region'], [role='search']");
+    let lmDesc = "Body";
+    if (landmarkEl) {
+      const lmTag = landmarkEl.tagName.toLowerCase();
+      const lmId = landmarkEl.id ? `#${landmarkEl.id}` : "";
+      const lmAria = landmarkEl.getAttribute("aria-label") ? ` "${landmarkEl.getAttribute("aria-label").trim()}"` : "";
+      lmDesc = `<${lmTag}${lmId}${lmAria}>`;
+    }
+
+    // Find nearest contextual heading inside ancestor card/section
+    let headingCtx = "";
+    let probe = el;
+    let steps = 0;
+    while (probe && probe !== document.body && steps < 5) {
+      if (/^H[1-6]$/.test(probe.tagName)) {
+        headingCtx = (probe.innerText || "").replace(/\s+/g, " ").trim().slice(0, 36);
+        break;
+      }
+      const prevH = probe.parentElement ? probe.parentElement.querySelector("h1, h2, h3, h4, h5, h6") : null;
+      if (prevH && (prevH.innerText || "").trim()) {
+        headingCtx = (prevH.innerText || "").replace(/\s+/g, " ").trim().slice(0, 36);
+        break;
+      }
+      probe = probe.parentElement;
+      steps++;
+    }
+
+    const r = el.getBoundingClientRect();
+    const x = Math.round(r.left + window.scrollX);
+    const y = Math.round(r.top + window.scrollY);
+    const w = Math.round(r.width);
+    const h = Math.round(r.height);
+    const secPart = headingCtx ? ` → "${headingCtx}"` : "";
+    return `${lmDesc}${secPart} @ (x:${x}, y:${y}, ${w}×${h}px)`;
+  }
+
+  function getAccessibleNameInfo(el) {
+    if (!el || el.nodeType !== 1) return { name: "", source: "none" };
+    const ariaLabel = el.getAttribute("aria-label");
+    if (ariaLabel && ariaLabel.trim()) return { name: ariaLabel.trim(), source: "aria-label" };
+
+    const labelledBy = el.getAttribute("aria-labelledby");
+    if (labelledBy) {
+      const parts = labelledBy.split(/\s+/).map(id => {
+        const ref = document.getElementById(id);
+        return ref ? (ref.innerText || ref.textContent || "").trim() : "";
+      }).filter(Boolean);
+      if (parts.length) return { name: parts.join(" "), source: "aria-labelledby" };
+    }
+
+    if (el.id) {
+      const lbls = [...document.querySelectorAll(`label[for="${CSS.escape(el.id)}"]`)];
+      const txt = lbls.map(l => (l.innerText || l.textContent || "").trim()).filter(Boolean).join(" ");
+      if (txt) return { name: txt, source: "label[for]" };
+    }
+
+    const parentLabel = el.closest("label");
+    if (parentLabel) {
+      const clone = parentLabel.cloneNode(true);
+      clone.querySelectorAll("input, select, textarea").forEach(n => n.remove());
+      const txt = (clone.textContent || "").trim();
+      if (txt) return { name: txt, source: " wrapping <label>" };
+    }
+
+    if (el.tagName === "IMG" && el.hasAttribute("alt")) {
+      return { name: el.getAttribute("alt").trim(), source: "alt" };
+    }
+
+    if (el.tagName === "INPUT" && ["button", "submit", "reset"].includes((el.type || "").toLowerCase())) {
+      const v = (el.value || "").trim();
+      if (v) return { name: v, source: "value" };
+    }
+
+    const svgTitle = el.querySelector && el.querySelector("svg title");
+    if (svgTitle && svgTitle.textContent.trim()) {
+      return { name: svgTitle.textContent.trim(), source: "svg <title>" };
+    }
+
+    const imgInside = el.querySelector && el.querySelector("img[alt]");
+    if (imgInside && imgInside.getAttribute("alt").trim()) {
+      const comb = ((el.innerText || "").trim() + " " + imgInside.getAttribute("alt").trim()).trim();
+      if (comb) return { name: comb.slice(0, 100), source: "innerText + img[alt]" };
+    }
+
+    if (el.tagName === "TABLE") {
+      const cap = el.querySelector("caption");
+      if (cap && (cap.innerText || "").trim()) return { name: cap.innerText.trim().slice(0, 100), source: "<caption>" };
+    }
+    if (el.tagName === "FIELDSET") {
+      const leg = el.querySelector("legend");
+      if (leg && (leg.innerText || "").trim()) return { name: leg.innerText.trim().slice(0, 100), source: "<legend>" };
+    }
+
+    const authorOnlyTags = new Set(["INPUT", "SELECT", "TEXTAREA", "NAV", "MAIN", "HEADER", "FOOTER", "ASIDE", "SECTION", "FORM", "UL", "OL", "DL", "TABLE", "TBODY", "THEAD", "TR", "DIV", "ARTICLE", "DIALOG"]);
+    const explicitRole = (el.getAttribute("role") || "").trim().toLowerCase();
+    const contentAllowedRoles = new Set(["button", "link", "heading", "cell", "gridcell", "columnheader", "rowheader", "listitem", "menuitem", "option", "radio", "checkbox", "switch", "tab", "tooltip", "treeitem"]);
+
+    if (!authorOnlyTags.has(el.tagName) || contentAllowedRoles.has(explicitRole)) {
+      const inner = (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim();
+      if (inner) return { name: inner.slice(0, 100), source: "textContent" };
+    }
+
+    if (el.getAttribute("title") && el.getAttribute("title").trim()) {
+      return { name: el.getAttribute("title").trim(), source: "title" };
+    }
+    if (el.getAttribute("placeholder") && el.getAttribute("placeholder").trim()) {
+      return { name: el.getAttribute("placeholder").trim(), source: "placeholder" };
+    }
+    return { name: "", source: "none" };
+  }
+
+  function getAccessibleName(el) {
+    return getAccessibleNameInfo(el).name;
+  }
+
+  function getEffectiveRole(el) {
+    const explicit = el.getAttribute("role");
+    if (explicit) return explicit.trim().split(/\s+/)[0].toLowerCase();
+    const tag = el.tagName.toLowerCase();
+    if (tag === "a" && el.hasAttribute("href")) return "link";
+    if (tag === "button") return "button";
+    if (tag === "select") return el.multiple || el.size > 1 ? "listbox" : "combobox";
+    if (tag === "textarea") return "textbox";
+    if (tag === "input") {
+      const t = (el.getAttribute("type") || "text").toLowerCase();
+      if (["button", "submit", "reset"].includes(t)) return "button";
+      if (t === "checkbox") return "checkbox";
+      if (t === "radio") return "radio";
+      if (t === "range") return "slider";
+      if (t === "number") return "spinbutton";
+      if (t === "search") return "searchbox";
+      return "textbox";
+    }
+    if (/^h[1-6]$/.test(tag)) return "heading";
+    if (tag === "img") return "graphic";
+    if (tag === "hr") return "separator";
+    if (tag === "header") return el.closest("article, section, main, aside, nav") ? "generic" : "banner";
+    if (tag === "nav") return "navigation";
+    if (tag === "main") return "main";
+    if (tag === "footer") return el.closest("article, section, main, aside, nav") ? "generic" : "contentinfo";
+    if (tag === "aside") return "complementary";
+    if (tag === "form") return getAccessibleName(el) ? "form" : "generic";
+    if (tag === "section") return getAccessibleName(el) ? "region" : "generic";
+    if (tag === "ul" || tag === "ol") return "list";
+    if (tag === "li") return "listitem";
+    if (tag === "table") return "table";
+    if (tag === "dialog") return "dialog";
+    return tag;
+  }
+
+  function getActionHint(el) {
+    const role = getEffectiveRole(el);
+    if (role === "link") return "Enter → Navigate";
+    if (role === "button") return "Enter / Space → Activate";
+    if (role === "checkbox" || role === "radio" || role === "switch") return "Space → Toggle";
+    if (role === "combobox" || role === "listbox") return "Enter / Alt+↓ → Expand";
+    if (role === "textbox" || role === "searchbox") return "Type text";
+    if (role === "tab") return "Arrow Keys → Switch Tab";
+    return "Tab / Focus";
+  }
+
+  function hasOwnClickableCue(el) {
+    if (!el || el.nodeType !== 1) return { clickable: false, reason: "" };
+    if (el.hasAttribute("onclick") || typeof el.onclick === "function") {
+      return { clickable: true, reason: "inline onclick handler" };
+    }
+    const fwAttrs = ["ng-click", "@click", "v-on:click", "data-action", "data-toggle", "data-bs-toggle"];
+    for (const a of fwAttrs) {
+      if (el.hasAttribute(a)) return { clickable: true, reason: `${a} attribute` };
+    }
+    const cs = getComputedStyle(el);
+    if (cs.cursor === "pointer") {
+      const pCs = el.parentElement ? getComputedStyle(el.parentElement) : null;
+      if (!pCs || pCs.cursor !== "pointer") {
+        return { clickable: true, reason: "CSS cursor: pointer" };
+      }
+    }
+    return { clickable: false, reason: "" };
+  }
+
+  function generateSrScript(el, style) {
+    if (!el || el === document.body || el === document.documentElement) return "";
+    const role = getEffectiveRole(el);
+    const name = getAccessibleName(el) || "(unlabeled)";
+    const states = [];
+
+    const interactiveRoles = new Set(["button", "link", "checkbox", "radio", "switch", "combobox", "listbox", "textbox", "searchbox", "tab", "menuitem", "option", "slider", "spinbutton"]);
+    if (!interactiveRoles.has(role) && hasOwnClickableCue(el).clickable) {
+      states.push("clickable");
+    }
+
+    if (role === "link") {
+      const href = el.getAttribute("href") || "";
+      if (href.startsWith("#")) states.push("same page");
+      if (el.getAttribute("target") === "_blank") states.push("opens new window");
+    }
+
+    if (el.disabled || el.getAttribute("aria-disabled") === "true") states.push("unavailable");
+    if (el.required || el.getAttribute("aria-required") === "true") states.push("required");
+    if (el.getAttribute("aria-invalid") === "true") states.push("invalid entry");
+
+    const exp = el.getAttribute("aria-expanded");
+    if (exp === "true") states.push("expanded");
+    else if (exp === "false") states.push("collapsed");
+
+    if (el.tagName === "INPUT" && (el.type === "checkbox" || el.type === "radio")) {
+      states.push(el.checked ? "checked" : "not checked");
+    } else if (el.getAttribute("aria-checked") === "true") states.push("checked");
+    else if (el.getAttribute("aria-checked") === "false") states.push("not checked");
+
+    if (el.getAttribute("aria-selected") === "true") states.push("selected");
+    if (el.getAttribute("aria-pressed") === "true") states.push("pressed");
+    if (el.getAttribute("aria-current")) states.push(`current (${el.getAttribute("aria-current")})`);
+
+    if ((el.tagName === "INPUT" && !["checkbox", "radio", "button", "submit", "reset"].includes((el.type || "").toLowerCase())) || el.tagName === "TEXTAREA") {
+      if (el.value) states.push(`value "${el.value.slice(0, 40)}"`);
+      else states.push("blank");
+    }
+    if (el.tagName === "SELECT" && el.selectedOptions && el.selectedOptions[0]) {
+      states.push(`"${el.selectedOptions[0].text.trim()}"`);
+    }
+
+    const headingLevel = /^H[1-6]$/.test(el.tagName)
+      ? `level ${el.tagName[1]}`
+      : (role === "heading" && el.getAttribute("aria-level") ? `level ${el.getAttribute("aria-level")}` : "");
+
+    const landmarkSet = new Set(["banner", "navigation", "main", "complementary", "contentinfo", "form", "region", "search"]);
+    const roleLabel = (role === "textbox" || role === "searchbox")
+      ? "edit"
+      : (landmarkSet.has(role) ? `${role} landmark` : role);
+    const displayName = (landmarkSet.has(role) && name === "(unlabeled)") ? "(unlabeled)" : name;
+
+    if (style === "JAWS") return [displayName, roleLabel, headingLevel, ...states].filter(Boolean).join(", ");
+    return [displayName, roleLabel, headingLevel, ...states].filter(Boolean).join("  •  ");
+  }
+
+  // --- FULL-PAGE NVDA / JAWS VIRTUAL BUFFER TRANSCRIPT ---
+  function generateFullPageTranscript(style) {
+    const useStyle = style || srStyle || "NVDA";
+    const out = [];
+    const sep = useStyle === "JAWS" ? ", " : "  •  ";
+
+    out.push({
+      time: new Date().toLocaleTimeString(),
+      url: location.href,
+      style: useStyle,
+      selector: "document <title>",
+      srCategory: "Document & Landmarks",
+      text: `${document.title || "Untitled Page"}${sep}document`
+    });
+
+    const landmarkRoles = new Set(["banner", "navigation", "main", "complementary", "contentinfo", "form", "region", "search"]);
+    const visited = new Set();
+
+    function walk(node) {
+      if (!node || node.nodeType !== 1) return;
+      if (visited.has(node)) return;
+      if (node.getAttribute("aria-hidden") === "true") return;
+      if (!isVisible(node) && node !== document.body) return;
+      visited.add(node);
+
+      const role = getEffectiveRole(node);
+      const tag = node.tagName.toLowerCase();
+
+      if (landmarkRoles.has(role)) {
+        const lmName = getAccessibleNameInfo(node);
+        const prefix = (lmName.source !== "textContent" && lmName.name) ? `${lmName.name} ` : "";
+        out.push({
+          time: new Date().toLocaleTimeString(),
+          url: location.href,
+          style: useStyle,
+          selector: getCssSelector(node),
+          srCategory: "Document & Landmarks",
+          text: `${prefix}${role} landmark`
+        });
+      }
+
+      if (role === "list") {
+        const items = [...node.children].filter(c => c.tagName === "LI" || c.getAttribute("role") === "listitem");
+        out.push({
+          time: new Date().toLocaleTimeString(),
+          url: location.href,
+          style: useStyle,
+          selector: getCssSelector(node),
+          srCategory: "Lists & Tables",
+          text: `list${sep}with ${items.length} item${items.length === 1 ? "" : "s"}`
+        });
+        items.forEach(walk);
+        out.push({
+          time: new Date().toLocaleTimeString(),
+          url: location.href,
+          style: useStyle,
+          selector: getCssSelector(node),
+          srCategory: "Lists & Tables",
+          text: `out of list`
+        });
+        return;
+      }
+
+      const atomicRoles = new Set(["heading", "button", "link", "textbox", "searchbox", "combobox", "listbox", "checkbox", "radio", "switch", "graphic", "separator", "tab"]);
+      if (atomicRoles.has(role)) {
+        const line = generateSrScript(node, useStyle);
+        if (line) {
+          out.push({
+            time: new Date().toLocaleTimeString(),
+            url: location.href,
+            style: useStyle,
+            selector: getCssSelector(node),
+            srCategory: classifySrCategory(line, role),
+            text: line
+          });
+        }
+        return;
+      }
+
+      const clickCue = hasOwnClickableCue(node);
+      if (clickCue.clickable && node.children.length <= 3) {
+        const txt = (node.innerText || "").replace(/\s+/g, " ").trim().slice(0, 90);
+        if (txt) {
+          out.push({
+            time: new Date().toLocaleTimeString(),
+            url: location.href,
+            style: useStyle,
+            selector: getCssSelector(node),
+            srCategory: "Warnings (Clickable / Unlabeled)",
+            text: `clickable${sep}${txt}  [non-action <${tag}>]`
+          });
+        }
+      }
+
+      for (const child of node.children) {
+        walk(child);
+        if (out.length >= 220) break;
+      }
+    }
+
+    walk(document.body);
+    srHistory = [...out, ...srHistory].slice(0, 250);
+    saveSrHistory();
+    return { count: out.length, entries: out };
+  }
+
+  // --- LIVE FLOATING SR SCRIPT BAR ---
+  function ensureSrBar() {
+    if (srBar && document.body.contains(srBar)) return srBar;
+    srBar = document.createElement("div");
+    srBar.id = "__a11ylens_sr_viewer__";
+    srBar.setAttribute("aria-hidden", "true");
+    srBar.style.cssText = `
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 96vw;
+      max-width: 1400px;
+      min-width: 360px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 2px solid #38bdf8;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.5);
+      z-index: 2147483647;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    `;
+    srBar.innerHTML = `
+      <span id="__a11ylens_sr_badge__" style="background:#38bdf8;color:#0f172a;font-weight:800;font-size:11px;padding:3px 9px;border-radius:999px;white-space:nowrap;">${srStyle} SCRIPT</span>
+      <span id="__a11ylens_sr_text__" style="flex:1;font-weight:600;word-break:break-word;">Press Tab to inspect live screen reader output... (auto-saved to SR Log)</span>
+      <span id="__a11ylens_sr_count__" style="font-size:11px;color:#94a3b8;white-space:nowrap;">${srHistory.length} saved</span>
+      <button id="__a11ylens_sr_copy__" type="button" style="background:#1e293b;border:1px solid #38bdf8;color:#e0f2fe;border-radius:5px;padding:4px 9px;cursor:pointer;font-size:11px;font-weight:600;">Copy</button>
+      <button id="__a11ylens_sr_close__" type="button" style="background:transparent;border:1px solid #475569;color:#e2e8f0;border-radius:5px;padding:4px 8px;cursor:pointer;font-size:11px;">✕</button>
+    `;
+    document.body.appendChild(srBar);
+    srBar.querySelector("#__a11ylens_sr_copy__").addEventListener("click", () => {
+      const txt = document.getElementById("__a11ylens_sr_text__").textContent;
+      navigator.clipboard.writeText(txt).catch(() => {});
+      const btn = srBar.querySelector("#__a11ylens_sr_copy__");
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = "Copy"), 1200);
+    });
+    srBar.querySelector("#__a11ylens_sr_close__").addEventListener("click", () => {
+      toggleSrViewer(false, srStyle, srSpeakEnabled);
+    });
+    return srBar;
+  }
+
+  function announceToSrViewer(el) {
+    if (!srListenerActive || !el) return;
+    if (srBar && srBar.contains(el)) return;
+    const text = generateSrScript(el, srStyle);
+    if (!text) return;
+    ensureSrBar();
+    const badge = document.getElementById("__a11ylens_sr_badge__");
+    const txt = document.getElementById("__a11ylens_sr_text__");
+    const cnt = document.getElementById("__a11ylens_sr_count__");
+    if (badge) badge.textContent = `${srStyle} SCRIPT`;
+    if (txt) txt.textContent = text;
+
+    srHistory.unshift({
+      time: new Date().toLocaleTimeString(),
+      url: location.href,
+      style: srStyle,
+      selector: getCssSelector(el),
+      srCategory: classifySrCategory(text, getEffectiveRole(el)),
+      text
+    });
+    if (srHistory.length > 250) srHistory.pop();
+    saveSrHistory();
+    if (cnt) cnt.textContent = `${srHistory.length} saved`;
+
+    if (srSpeakEnabled && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text.replace(/•/g, ", "));
+      u.rate = 1.05;
+      window.speechSynthesis.speak(u);
+    }
+  }
+
+  function onFocusIn(e) { announceToSrViewer(e.target); }
+  function onChangeOrClick(e) {
+    setTimeout(() => announceToSrViewer(document.activeElement || e.target), 40);
+  }
+
+  function toggleSrViewer(enable, style, speak) {
+    srStyle = style || srStyle;
+    srSpeakEnabled = Boolean(speak);
+    srListenerActive = Boolean(enable);
+
+    if (srListenerActive) {
+      ensureSrBar();
+      document.addEventListener("focusin", onFocusIn, true);
+      document.addEventListener("change", onChangeOrClick, true);
+      const docTitleText = document.title ? `${document.title}  •  document` : "Untitled document";
+      const h1El = document.querySelector("h1");
+      const h1Text = h1El && (h1El.innerText || "").trim()
+        ? `  |  ${h1El.innerText.trim().slice(0, 60)}  •  heading  •  level 1`
+        : "";
+      const badge = document.getElementById("__a11ylens_sr_badge__");
+      const txt = document.getElementById("__a11ylens_sr_text__");
+      if (badge) badge.textContent = `${srStyle} PAGE TITLE`;
+      if (txt) txt.textContent = docTitleText + h1Text;
+      srHistory.unshift({
+        time: new Date().toLocaleTimeString(),
+        url: location.href,
+        style: srStyle,
+        selector: "document <title>",
+        srCategory: "Document & Landmarks",
+        text: docTitleText + h1Text
+      });
+      if (srHistory.length > 250) srHistory.pop();
+      saveSrHistory();
+      if (document.activeElement && document.activeElement !== document.body) {
+        setTimeout(() => announceToSrViewer(document.activeElement), 800);
+      }
+    } else {
+      document.removeEventListener("focusin", onFocusIn, true);
+      document.removeEventListener("change", onChangeOrClick, true);
+      if (srBar) { srBar.remove(); srBar = null; }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+    return { active: srListenerActive, style: srStyle, speak: srSpeakEnabled, history: srHistory };
+  }
+
+  function getFocusableElements() {
+    const selector = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"])';
+    const raw = [...document.querySelectorAll(selector)].filter(el => isVisible(el) && !el.disabled);
+    return raw.map((el, domIdx) => {
+      const tiAttr = el.getAttribute("tabindex");
+      const ti = tiAttr !== null ? parseInt(tiAttr, 10) : 0;
+      return { el, domIdx, ti: isNaN(ti) ? 0 : ti };
+    }).sort((a, b) => {
+      if (a.ti > 0 && b.ti > 0) return a.ti - b.ti || a.domIdx - b.domIdx;
+      if (a.ti > 0) return -1;
+      if (b.ti > 0) return 1;
+      return a.domIdx - b.domIdx;
+    }).map(x => x.el);
+  }
+
+  // --- ALPHA-COMPOSITED COLOR & ACCESSIBLE HEX SOLVER ---
+  function parseRgb(str) {
+    const m = str && str.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/);
+    if (!m) return null;
+    return { r: Math.round(+m[1]), g: Math.round(+m[2]), b: Math.round(+m[3]), a: m[4] === undefined ? 1 : +m[4] };
+  }
+
+  function blendColors(fg, bg) {
+    const a = Math.max(0, Math.min(1, fg.a));
+    return {
+      r: Math.round(fg.r * a + bg.r * (1 - a)),
+      g: Math.round(fg.g * a + bg.g * (1 - a)),
+      b: Math.round(fg.b * a + bg.b * (1 - a)),
+      a: 1
+    };
+  }
+
+  function rgbToHex(c) {
+    const h = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0");
+    return `#${h(c.r)}${h(c.g)}${h(c.b)}`.toUpperCase();
+  }
+
+  function luminance({ r, g, b }) {
+    const s = [r, g, b].map(v => {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * s[0] + 0.7152 * s[1] + 0.0722 * s[2];
+  }
+
+  function contrastRatio(c1, c2) {
+    const l1 = luminance(c1), l2 = luminance(c2);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+
+  function getEffectiveBg(el) {
+    const layers = [];
+    let cur = el;
+    while (cur && cur.nodeType === 1) {
+      const bg = parseRgb(getComputedStyle(cur).backgroundColor);
+      if (bg && bg.a > 0) {
+        layers.unshift(bg);
+        if (bg.a >= 0.99) break;
+      }
+      cur = cur.parentElement;
+    }
+    let base = { r: 255, g: 255, b: 255, a: 1 };
+    for (const layer of layers) {
+      base = blendColors(layer, base);
+    }
+    return base;
+  }
+
+  function suggestAccessibleColor(fg, bg, targetRatio) {
+    const bgLum = luminance(bg);
+    const darken = bgLum > 0.18;
+    let best = darken ? { r: 0, g: 0, b: 0 } : { r: 255, g: 255, b: 255 };
+    let lo = 0, hi = 1;
+    for (let step = 0; step < 18; step++) {
+      const t = (lo + hi) / 2;
+      const cand = darken
+        ? { r: fg.r * (1 - t), g: fg.g * (1 - t), b: fg.b * (1 - t) }
+        : { r: fg.r + (255 - fg.r) * t, g: fg.g + (255 - fg.g) * t, b: fg.b + (255 - fg.b) * t };
+      if (contrastRatio(cand, bg) >= targetRatio) {
+        best = cand;
+        hi = t;
+      } else {
+        lo = t;
+      }
+    }
+    return rgbToHex(best);
+  }
+
+  // --- DEEP DIAGNOSTIC AUDIT ENGINE (26 RULES) ---
+  function runAudit(preserveOverlays) {
+    if (!preserveOverlays) clearOverlays();
+    const issues = [];
+    const elementsMap = [];
+    const allNodes = document.querySelectorAll("*");
+
+    function addIssue(el, data) {
+      const idx = issues.length;
+      const targetEl = el && el.nodeType === 1 ? el : document.body;
+      elementsMap.push(targetEl);
+      issues.push({
+        idx,
+        ruleId: data.ruleId,
+        standard: data.standard || "WCAG 2.2 / axe-core",
+        pour: data.pour || "Robust",
+        category: data.category || "ARIA & Semantics",
+        summary: data.summary,
+        description: data.description,
+        wcag: data.wcag,
+        level: data.level,
+        severity: data.severity,
+        confidence: data.confidence || "High",
+        verdict: data.verdict,
+        vpatImpact: data.vpatImpact || (data.verdict.includes("Valid") ? `Downgrades WCAG ${data.wcag} to Partially Supports` : `Advisory — Does not downgrade VPAT`),
+        explanation: data.explanation,
+        rootCause: data.rootCause || data.description,
+        ariaFix: data.ariaFix,
+        colorMeta: data.colorMeta || null,
+        srScript: generateSrScript(targetEl, srStyle),
+        srImpact: Boolean(data.srImpact),
+        pageUrl: location.href,
+        routePath: (location.pathname || "/") + (location.search || "") + (location.hash || ""),
+        pageTitle: document.title || "Untitled Page",
+        uiRegion: getUiRegion(targetEl),
+        uiLocation: getUiLocation(targetEl),
+        selector: getCssSelector(targetEl),
+        uniqueSelector: getUniqueSelector(targetEl),
+        xpath: getXPath(targetEl),
+        domPath: getDomPath(targetEl),
+        snippet: (targetEl.outerHTML || "").slice(0, 240)
+      });
+    }
+
+    // 1. Document Language (3.1.1 A)
+    const htmlLang = (document.documentElement.getAttribute("lang") || "").trim();
+    if (!htmlLang || !/^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$/.test(htmlLang)) {
+      addIssue(document.documentElement, {
+        ruleId: "html-has-lang",
+        standard: "WCAG 2.2 / axe / IBM Equal Access",
+        pour: "Understandable",
+        category: "Document & Landmarks",
+        summary: htmlLang ? `Invalid <html lang="${htmlLang}"> Tag` : "Missing <html lang> Attribute",
+        description: "The root <html> element lacks a valid BCP-47 language subtag.",
+        wcag: "3.1.1", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+        rootCause: `Root <html> lang attribute is ${htmlLang ? `"${htmlLang}" (malformed)` : "missing"}. Assistive technologies fall back to OS locale, mispronouncing text.`,
+        explanation: "Screen readers rely on <html lang> to load the proper phonetic voice synthesizer.",
+        ariaFix: `<html lang="en">`
+      });
+    }
+
+    // 2. Document Title (2.4.2 A)
+    const docTitle = (document.title || "").trim();
+    if (!docTitle) {
+      addIssue(document.documentElement, {
+        ruleId: "document-title",
+        standard: "WCAG 2.2 / WAVE / IBM",
+        pour: "Operable",
+        category: "Document & Landmarks",
+        summary: "Missing Document <title>",
+        description: "The page lacks a non-empty <title> element.",
+        wcag: "2.4.2", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+        rootCause: `document.title is empty on ${location.pathname}. Screen readers announce the raw URL instead of page context.`,
+        explanation: "Screen readers announce the document <title> first upon page load and browser tab switching.",
+        ariaFix: `<head>\n  <title>Page Purpose — Application Name</title>\n</head>`
+      });
+    }
+
+    // 3. Skip Link & Target Focusability (2.4.1 A)
+    const skipCandidates = [...document.querySelectorAll("a[href^='#']")].slice(0, 6);
+    const skipLink = skipCandidates.find(a => /skip|main|content/i.test((a.textContent || a.getAttribute("aria-label") || "")));
+    if (!skipLink) {
+      addIssue(document.body, {
+        ruleId: "bypass-skip-link",
+        standard: "USWDS / Carbon / WCAG 2.2",
+        pour: "Operable",
+        category: "Keyboard & Focus",
+        summary: "Missing 'Skip to Main Content' Bypass Link",
+        description: "No skip-navigation anchor link was detected near the start of the DOM.",
+        wcag: "2.4.1", level: "A", severity: "moderate", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+        rootCause: `Checked top anchor elements; none provide a keyboard bypass link targeting main content.`,
+        explanation: "Keyboard and switch-device users must tab through repeated global navigation bars on every page view.",
+        ariaFix: `<a href="#main-content" class="skip-link">Skip to main content</a>\n...\n<main id="main-content" tabindex="-1">`
+      });
+    } else {
+      const targetId = (skipLink.getAttribute("href") || "").slice(1);
+      const skipTarget = targetId ? document.getElementById(targetId) : null;
+      if (!targetId || !skipTarget) {
+        addIssue(skipLink, {
+          ruleId: "broken-skip-link-target",
+          standard: "axe-core / USWDS / WCAG 2.2",
+          pour: "Operable",
+          category: "Keyboard & Focus",
+          summary: `Broken Skip Link Target (href="#${targetId}")`,
+          description: "Skip link points to an ID that does not exist on the page.",
+          wcag: "2.4.1", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+          rootCause: `Skip link "${(skipLink.textContent || "").trim()}" references #${targetId}, but document.getElementById("${targetId}") is null. Activating it fails to move keyboard focus.`,
+          explanation: "When a skip link target is missing, pressing Enter leaves keyboard focus trapped in the header.",
+          ariaFix: `<a href="#main-content">Skip to Content</a>\n<!-- Ensure target exists and accepts programmatic focus: -->\n<main id="main-content" tabindex="-1">`
+        });
+      }
+    }
+
+    // 4. Landmarks: Main & Unique Landmark Naming & Redundant Words (1.3.1 A / IBM Equal Access)
+    const mains = [...document.querySelectorAll("main, [role='main']")].filter(isVisible);
+    if (mains.length === 0) {
+      addIssue(document.body, {
+        ruleId: "landmark-main-missing",
+        standard: "IBM Equal Access / ARC / USWDS",
+        pour: "Perceivable",
+        category: "Document & Landmarks",
+        summary: "Missing <main> Landmark Region",
+        description: "No visible <main> or role='main' landmark exists on the page.",
+        wcag: "1.3.1", level: "A", severity: "moderate", verdict: "Valid (Best Practice)", srImpact: true,
+        vpatImpact: "Advisory / Best Practice (Recommended for WCAG 1.3.1 / 2.4.1 landmark navigation)",
+        rootCause: "0 visible <main> or [role='main'] elements found. Screen reader users cannot press 'D' or 'M' to jump to primary content.",
+        explanation: "Landmarks give blind users an instant structural map of the page.",
+        ariaFix: `<main id="main-content">\n  <!-- Primary page content -->\n</main>`
+      });
+    }
+
+    const navs = [...document.querySelectorAll("nav, [role='navigation']")].filter(isVisible);
+    if (navs.length > 1) {
+      const navNames = new Map();
+      navs.forEach(n => {
+        const info = getAccessibleNameInfo(n);
+        const nm = (info.source !== "textContent" ? info.name : "").toLowerCase();
+        if (!nm) {
+          addIssue(n, {
+            ruleId: "landmark-unique",
+            standard: "IBM Equal Access / axe-core",
+            pour: "Perceivable",
+            category: "Document & Landmarks",
+            summary: `Unlabeled <nav> Landmark (${navs.length} Navigation Regions on Page)`,
+            description: "Multiple navigation landmarks exist without distinct aria-label or aria-labelledby names.",
+            wcag: "1.3.1", level: "A", severity: "moderate", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+            rootCause: `Page renders ${navs.length} visible navigation landmarks, and this <nav> has no aria-label/aria-labelledby. NVDA/JAWS list multiple identical "navigation landmark" entries.`,
+            explanation: "When a page has primary, sidebar, and pagination navs, each needs a unique label (e.g., 'Primary', 'Pagination').",
+            ariaFix: `<nav aria-label="Primary">\n<!-- Note: omit the word 'navigation' inside aria-label -->`
+          });
+        } else {
+          if (/\b(navigation|nav|landmark)\b/i.test(nm)) {
+            addIssue(n, {
+              ruleId: "landmark-redundant-word",
+              standard: "IBM Equal Access / GOV.UK / ARC",
+              pour: "Perceivable",
+              category: "ARIA & Screen Reader",
+              summary: `Redundant Word "navigation" in <nav aria-label="${info.name}">`,
+              description: "Navigation landmark label repeats the role name, causing double announcement.",
+              wcag: "1.3.1", level: "A", severity: "minor", verdict: "Valid (Best Practice)", srImpact: true,
+              vpatImpact: "Advisory / SR Polish",
+              rootCause: `aria-label="${info.name}" includes the role word, causing NVDA/JAWS to read "${info.name} navigation landmark".`,
+              explanation: "Screen readers automatically append 'navigation landmark' to <nav>, so repeating 'navigation' creates speech clutter.",
+              ariaFix: `<nav aria-label="${info.name.replace(/\b(navigation|nav|landmark)\b/gi, "").trim() || "Pagination"}">`
+            });
+          }
+          navNames.set(nm, (navNames.get(nm) || 0) + 1);
+        }
+      });
+    }
+
+    // 5. Fragmented Single-Item Lists (1.3.1 A — card-per-UL anti-pattern)
+    const lists = [...document.querySelectorAll("ul, ol")].filter(isVisible);
+    let singleItemStreak = [];
+    lists.forEach((ul, idx) => {
+      const liKids = [...ul.children].filter(c => c.tagName === "LI");
+      const nextUl = lists[idx + 1];
+      if (liKids.length === 1 && ul.parentElement && nextUl && nextUl.parentElement === ul.parentElement) {
+        singleItemStreak.push(ul);
+      } else {
+        if (singleItemStreak.length >= 2) {
+          singleItemStreak.push(ul);
+          const firstUl = singleItemStreak[0];
+          addIssue(firstUl.parentElement || firstUl, {
+            ruleId: "fragmented-single-item-lists",
+            standard: "WCAG 2.2 / ARC Toolkit / NVDA Audit",
+            pour: "Perceivable",
+            category: "Document & Landmarks",
+            summary: `Fragmented List Markup (${singleItemStreak.length} Adjacent 1-Item <${firstUl.tagName.toLowerCase()}> Wrappers)`,
+            description: "Items are wrapped in separate 1-item <ul>/<ol> elements instead of a single consolidated list.",
+            wcag: "1.3.1", level: "A", severity: "moderate", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+            rootCause: `Detected ${singleItemStreak.length} sibling <${firstUl.tagName.toLowerCase()}> containers under ${getDomPath(firstUl.parentElement)}, each holding 1 <li>. NVDA announces "list with 1 item ... out of list" ${singleItemStreak.length} times instead of "list with ${singleItemStreak.length} items".`,
+            explanation: "Screen reader users rely on list item counts (e.g., 'list with 10 items') to gauge result set size and jump with 'I'.",
+            ariaFix: `<!-- Merge sibling <ul> wrappers into one parent <ul>: -->\n<ul>\n  <li>Item 1</li>\n  <li>Item 2</li>\n</ul>`
+          });
+        }
+        singleItemStreak = [];
+      }
+    });
+
+    // 6. Headings Hierarchy & Empty Headings (1.3.1 A / 2.4.6 AA)
+    const headings = [...document.querySelectorAll("h1, h2, h3, h4, h5, h6, [role='heading']")].filter(isVisible);
+    const h1Count = headings.filter(h => h.tagName === "H1" || (h.getAttribute("role") === "heading" && h.getAttribute("aria-level") === "1")).length;
+    if (h1Count === 0) {
+      addIssue(document.body, {
+        ruleId: "missing-h1",
+        standard: "WAVE / USWDS / axe",
+        pour: "Perceivable",
+        category: "Document & Landmarks",
+        summary: "Missing Visible <h1> Main Heading",
+        description: "No visible <h1> heading was found on the page.",
+        wcag: "1.3.1", level: "A", severity: "moderate", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+        rootCause: `Scanned ${headings.length} visible headings; 0 are level 1 (<h1>).`,
+        explanation: "Screen reader users press '1' immediately after page load to locate the primary page heading.",
+        ariaFix: `<h1>Primary Page Heading</h1>`
+      });
+    }
+    let prevLevel = 0;
+    headings.forEach(h => {
+      const lvl = /^H[1-6]$/.test(h.tagName) ? parseInt(h.tagName[1], 10) : parseInt(h.getAttribute("aria-level") || "2", 10);
+      const hText = getAccessibleName(h);
+      if (!hText) {
+        addIssue(h, {
+          ruleId: "empty-heading",
+          standard: "WAVE / axe-core",
+          pour: "Perceivable",
+          category: "Document & Landmarks",
+          summary: `Empty Heading Element (<h${lvl}>)`,
+          description: "Heading tag contains no readable text or accessible label.",
+          wcag: "2.4.6", level: "AA", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+          rootCause: `<h${lvl}> at ${getDomPath(h)} has 0 characters of accessible text.`,
+          explanation: "Screen readers announce 'heading level " + lvl + ", blank', confusing users navigating by headings ('H').",
+          ariaFix: `Remove empty <h${lvl}></h${lvl}> or provide descriptive heading text.`
+        });
+      } else if (prevLevel > 0 && lvl - prevLevel > 1) {
+        addIssue(h, {
+          ruleId: "heading-skip",
+          standard: "WAVE / ARC / IBM",
+          pour: "Perceivable",
+          category: "Document & Landmarks",
+          summary: `Skipped Heading Level (<h${prevLevel}> → <h${lvl}>: "${hText.slice(0, 38)}")`,
+          description: `Heading outline jumps from level ${prevLevel} directly to level ${lvl}.`,
+          wcag: "1.3.1", level: "A", severity: "minor", verdict: "Needs Review", srImpact: true,
+          confidence: "High",
+          vpatImpact: "Advisory / Check if heading level conveys misleading subsection hierarchy",
+          rootCause: `Previous visible heading was <h${prevLevel}>; this element uses <h${lvl}> (skipping <h${prevLevel + 1}>) likely for visual font sizing.`,
+          explanation: "Skipped heading ranks suggest missing intermediate sections to blind users browsing the heading tree (Insert+F7).",
+          ariaFix: `<h${prevLevel + 1} class="visual-h${lvl}-style">${hText.slice(0, 50)}</h${prevLevel + 1}>`
+        });
+      }
+      prevLevel = lvl;
+    });
+
+    // 7. Duplicate IDs Referenced by ARIA or <label for> (4.1.2 A / 1.3.1 A)
+    const idBuckets = new Map();
+    document.querySelectorAll("[id]").forEach(el => {
+      const id = el.getAttribute("id");
+      if (!id || id.startsWith("__a11ylens")) return;
+      if (!idBuckets.has(id)) idBuckets.set(id, []);
+      idBuckets.get(id).push(el);
+    });
+    idBuckets.forEach((els, id) => {
+      if (els.length > 1) {
+        const isReferenced = Boolean(
+          document.querySelector(`label[for="${CSS.escape(id)}"], [aria-labelledby~="${CSS.escape(id)}"], [aria-describedby~="${CSS.escape(id)}"], [aria-controls~="${CSS.escape(id)}"]`)
+        );
+        if (isReferenced) {
+          addIssue(els[0], {
+            ruleId: "duplicate-id-aria",
+            standard: "axe-core / WCAG 2.2",
+            pour: "Robust",
+            category: "ARIA & Screen Reader",
+            summary: `Duplicate DOM ID Referenced by Label/ARIA (id="${id}" used ${els.length}×)`,
+            description: "Multiple elements share an id targeted by <label for> or aria-* attributes.",
+            wcag: "4.1.2", level: "A", severity: "critical", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+            rootCause: `id="${id}" appears on ${els.length} elements (${els.slice(0, 3).map(getDomPath).join(", ")}). Browsers bind <label for> and aria-labelledby only to the first match!`,
+            explanation: "Second and subsequent form controls silently lose their label or bind to the wrong control's description.",
+            ariaFix: `Generate unique IDs per instance (e.g., id="${id}-1", id="${id}-2") and update matching for/aria-* attributes.`
+          });
+        }
+      }
+    });
+
+    // 8. Forms: Labels, Placeholder-Only, Visual Required (*), Autocomplete, Duplicate Labels
+    const labelCount = new Map();
+    const formControls = [...document.querySelectorAll("input:not([type='hidden']):not([type='submit']):not([type='button']):not([type='reset']):not([type='image']), select, textarea")].filter(isVisible);
+    formControls.forEach(el => {
+      const info = getAccessibleNameInfo(el);
+      const idVal = el.id || "input-id";
+      const inputType = (el.getAttribute("type") || el.tagName.toLowerCase()).toLowerCase();
+
+      if (!info.name) {
+        addIssue(el, {
+          ruleId: "missing-label",
+          standard: "axe / WAVE / IBM / Carbon",
+          pour: "Perceivable",
+          category: "Forms & Validation",
+          summary: `Missing Accessible Label on <${el.tagName.toLowerCase()}> (${inputType})`,
+          description: "Form control has no programmatic <label>, aria-label, or aria-labelledby.",
+          wcag: "1.3.1", level: "A", severity: "critical", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+          rootCause: `Control at ${getDomPath(el)} (name="${el.name || ""}", id="${el.id || "none"}") computed accessibleName = "". NVDA/JAWS announce only "edit, blank".`,
+          explanation: "Screen reader and voice-control users cannot identify what data this field expects.",
+          ariaFix: `<label for="${idVal}">Descriptive Label</label>\n<${el.tagName.toLowerCase()} id="${idVal}" ... />`
+        });
+      } else {
+        if (info.source === "placeholder" || info.source === "title") {
+          addIssue(el, {
+            ruleId: "placeholder-only-label",
+            standard: "Carbon / USWDS / WCAG 3.3.2",
+            pour: "Understandable",
+            category: "Forms & Validation",
+            summary: `Form Field Relies Solely on ${info.source} ("${info.name.slice(0, 34)}")`,
+            description: "Input lacks a persistent visible <label> or programmatic aria-label/aria-labelledby.",
+            wcag: "3.3.2", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+            rootCause: `Accessible name "${info.name}" derives solely from ${info.source}. Once a user types a value, placeholder instructions disappear visually and inconsistently announce across screen readers.`,
+            explanation: "Users with cognitive disabilities or screen readers lose field context as soon as text is entered.",
+            ariaFix: `<label for="${idVal}">${info.name}</label>\n<input id="${idVal}" type="${inputType}" />`
+          });
+        }
+
+        // Check visual asterisk (*) in label without aria-required / required
+        if (info.name.includes("*") && !el.required && el.getAttribute("aria-required") !== "true") {
+          addIssue(el, {
+            ruleId: "visual-required-missing-aria",
+            standard: "WCAG 1.3.1 / 3.3.2 / USWDS",
+            pour: "Perceivable",
+            category: "Forms & Validation",
+            summary: `Visual Required Asterisk (*) Missing Programmatic required / aria-required`,
+            description: `Label "${info.name.slice(0, 40)}" shows '*' visually, but the control lacks required or aria-required="true".`,
+            wcag: "1.3.1", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+            rootCause: `Label contains '*', so NVDA reads "star", yet input.required=false and aria-required is absent. Screen readers do not expose the "required" state.`,
+            explanation: "Hide decorative asterisks with aria-hidden='true' and expose programmatic required state on the input.",
+            ariaFix: `<label for="${idVal}">${info.name.replace(/\*/g, "").trim()} <span aria-hidden="true">*</span></label>\n<input id="${idVal}" required aria-required="true" />`
+          });
+        }
+
+        // Scope key by nearest fieldset legend to respect proper grouping!
+        const fieldset = el.closest("fieldset");
+        const legendTxt = fieldset && fieldset.querySelector("legend") ? fieldset.querySelector("legend").textContent.trim().toLowerCase() : "";
+        const scopeKey = `${legendTxt}::${info.name.toLowerCase()}`;
+        if (!labelCount.has(scopeKey)) labelCount.set(scopeKey, []);
+        labelCount.get(scopeKey).push({ el, rawName: info.name });
+      }
+
+      // WCAG 1.3.5 Autocomplete check on personal/auth inputs
+      const hintStr = `${el.name || ""} ${el.id || ""} ${info.name || ""}`.toLowerCase();
+      const autoAttr = (el.getAttribute("autocomplete") || "").trim();
+      if (!autoAttr || autoAttr === "off") {
+        let suggestedAuto = "";
+        if (inputType === "password") suggestedAuto = "current-password";
+        else if (inputType === "email" || /\bemail\b/.test(hintStr)) suggestedAuto = "email";
+        else if (inputType === "tel" || /\b(phone|mobile|tel)\b/.test(hintStr)) suggestedAuto = "tel";
+        else if (/\b(username|login\s*name)\b/.test(hintStr)) suggestedAuto = "username";
+        if (suggestedAuto && inputType !== "search" && !el.closest("[role='search']")) {
+          addIssue(el, {
+            ruleId: "autocomplete-missing",
+            standard: "WCAG 2.2 (1.3.5) / USWDS",
+            pour: "Perceivable",
+            category: "Forms & Validation",
+            summary: `Missing autocomplete="${suggestedAuto}" on User/Auth Input`,
+            description: "Input collecting user/login data lacks a programmatic autocomplete purpose token.",
+            wcag: "1.3.5", level: "AA", severity: "minor", verdict: "Needs Review", srImpact: false,
+            confidence: "Medium",
+            rootCause: `Field "${info.name || el.name || inputType}" has autocomplete="${autoAttr || "none"}". Verify if field collects the user's own personal/login info.`,
+            explanation: "Autocomplete tokens allow password managers and assistive tools for cognitive/motor disabilities to autofill accurately.",
+            ariaFix: `<input id="${idVal}" type="${inputType}" autocomplete="${suggestedAuto}" />`
+          });
+        }
+      }
+    });
+
+    labelCount.forEach((items) => {
+      if (items.length > 1) {
+        items.forEach(({ el, rawName }) => {
+          addIssue(el, {
+            ruleId: "duplicate-label",
+            standard: "USWDS / WAVE / WCAG 2.4.6",
+            pour: "Operable",
+            category: "Forms & Validation",
+            summary: `Duplicate Form Label ("${rawName.slice(0, 36)}" shared by ${items.length} fields)`,
+            description: "Multiple form controls share an identical accessible name without group disambiguation.",
+            wcag: "2.4.6", level: "AA", severity: "moderate", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+            rootCause: `${items.length} controls share accessibleName="${rawName}" outside a distinguishing <fieldset><legend> or compound aria-labelledby.`,
+            explanation: "Screen reader users navigating via Form Fields list (Insert+F7) cannot distinguish identical field names.",
+            ariaFix: `<span id="sec-lbl">Group Context</span>\n<label id="fld-lbl" for="${el.id || 'f1'}">${rawName}</label>\n<input id="${el.id || 'f1'}" aria-labelledby="sec-lbl fld-lbl" />`
+          });
+        });
+      }
+    });
+
+    // 9. ARIA 1.2 Role Completeness, Prohibited ARIA & aria-hidden Focus Traps (4.1.2 A)
+    const REQUIRED_ARIA_BY_ROLE = {
+      combobox: ["aria-expanded"],
+      checkbox: ["aria-checked"],
+      switch: ["aria-checked"],
+      radio: ["aria-checked"],
+      tab: ["aria-selected"],
+      slider: ["aria-valuenow"],
+      spinbutton: ["aria-valuenow"]
+    };
+
+    document.querySelectorAll("[role]").forEach(el => {
+      if (!isVisible(el)) return;
+      const role = getEffectiveRole(el);
+      const reqs = REQUIRED_ARIA_BY_ROLE[role];
+      if (reqs && !["INPUT", "SELECT"].includes(el.tagName)) {
+        const missing = reqs.filter(a => !el.hasAttribute(a));
+        if (missing.length > 0) {
+          addIssue(el, {
+            ruleId: "aria-required-attr",
+            standard: "WAI-ARIA 1.2 / axe-core / Carbon",
+            pour: "Robust",
+            category: "ARIA & Screen Reader",
+            summary: `role="${role}" Missing Required State (${missing.join(", ")})`,
+            description: `Custom ARIA ${role} widget omits required state attribute(s).`,
+            wcag: "4.1.2", level: "A", severity: "critical", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+            rootCause: `<${el.tagName.toLowerCase()} role="${role}"> at ${getDomPath(el)} lacks ${missing.join(", ")}. Screen readers cannot announce whether it is expanded/checked/selected.`,
+            explanation: "Custom ARIA widgets must explicitly maintain state attributes that native HTML controls provide automatically.",
+            ariaFix: `<${el.tagName.toLowerCase()} role="${role}" ${missing.map(m => `${m}="false"`).join(" ")}>`
+          });
+        }
+      }
+      if ((role === "dialog" || role === "alertdialog") && !getAccessibleName(el)) {
+        addIssue(el, {
+          ruleId: "dialog-name-missing",
+          standard: "WAI-ARIA 1.2 / axe-core",
+          pour: "Robust",
+          category: "ARIA & Screen Reader",
+          summary: `Modal/Popup (role="${role}") Missing Accessible Name`,
+          description: "Dialog container lacks aria-label or aria-labelledby pointing to its title.",
+          wcag: "4.1.2", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+          rootCause: `Element with role="${role}" at ${getDomPath(el)} has no accessible name; screen readers announce an unnamed dialog when opened.`,
+          explanation: "Users need immediate confirmation of which modal or confirmation dialog just took focus.",
+          ariaFix: `<div role="${role}" aria-modal="true" aria-labelledby="dialog-title">\n  <h2 id="dialog-title">Dialog Title</h2>\n</div>`
+        });
+      }
+    });
+
+    // Prohibited aria-label / aria-labelledby on generic unroled span/div
+    document.querySelectorAll("span[aria-label], div[aria-label], span[aria-labelledby], div[aria-labelledby]").forEach(el => {
+      if (!isVisible(el) || el.hasAttribute("role")) return;
+      addIssue(el, {
+        ruleId: "aria-prohibited-attr",
+        standard: "WAI-ARIA 1.2 / axe-core / ARC",
+        pour: "Robust",
+        category: "ARIA & Screen Reader",
+        summary: `Prohibited aria-label/aria-labelledby on Generic <${el.tagName.toLowerCase()}> Without Role`,
+        description: "Naming attributes are prohibited on generic structural elements lacking a semantic role.",
+        wcag: "4.1.2", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+        rootCause: `<${el.tagName.toLowerCase()}> at ${getDomPath(el)} has aria-label/aria-labelledby="${(el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || "").slice(0, 40)}" with no role attribute. Modern screen readers ignore it.`,
+        explanation: "Per WAI-ARIA 1.2, generic <div> and <span> elements prohibit aria-label unless given a valid widget or landmark role.",
+        ariaFix: `Remove aria-label from <${el.tagName.toLowerCase()}> (use visible text or visually-hidden text), or add an appropriate role (e.g., role="region" or <button>).`
+      });
+    });
+
+    // aria-hidden="true" on or wrapping focusable controls
+    document.querySelectorAll("[aria-hidden='true']").forEach(el => {
+      if (el.id && el.id.startsWith("__a11ylens")) return;
+      if (srBar && srBar.contains(el)) return;
+      if (overlayContainer && overlayContainer.contains(el)) return;
+      if (dockHost && (el === dockHost || dockHost.contains(el))) return;
+      const focusableInside = el.matches('a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        ? el
+        : el.querySelector('a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+      if (focusableInside && isVisible(focusableInside)) {
+        addIssue(focusableInside, {
+          ruleId: "aria-hidden-focus",
+          standard: "axe-core / IBM Equal Access",
+          pour: "Robust",
+          category: "ARIA & Screen Reader",
+          summary: `Focusable <${focusableInside.tagName.toLowerCase()}> Inside aria-hidden="true" Container`,
+          description: "Keyboard-focusable element is hidden from the screen reader accessibility tree.",
+          wcag: "4.1.2", level: "A", severity: "critical", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+          rootCause: `${getDomPath(focusableInside)} is reachable via Tab, but ${el === focusableInside ? "it" : "ancestor " + getDomPath(el)} sets aria-hidden="true". Screen readers go completely silent on focus!`,
+          explanation: "Never place focusable controls inside aria-hidden='true' without also setting tabindex='-1' / inert.",
+          ariaFix: `Either remove aria-hidden="true" from ${getCssSelector(el)}, or add tabindex="-1" inert to hidden background controls.`
+        });
+      }
+    });
+
+    // Broken ARIA ID References
+    document.querySelectorAll("[aria-labelledby], [aria-describedby], [aria-controls], [aria-errormessage]").forEach(el => {
+      if (!isVisible(el)) return;
+      ["aria-labelledby", "aria-describedby", "aria-controls", "aria-errormessage"].forEach(attr => {
+        const val = el.getAttribute(attr);
+        if (!val) return;
+        if (attr === "aria-controls" && el.getAttribute("aria-expanded") === "false") return; // dynamic popup often mounts on open
+        const missing = val.trim().split(/\s+/).filter(id => id && !document.getElementById(id));
+        if (missing.length > 0) {
+          addIssue(el, {
+            ruleId: "broken-aria-ref",
+            standard: "ARC Toolkit / axe-core / IBM",
+            pour: "Robust",
+            category: "ARIA & Screen Reader",
+            summary: `Broken ${attr} Reference (Missing ID: "${missing.join(", ")}")`,
+            description: `${attr} references DOM ID(s) that do not exist.`,
+            wcag: "4.1.2", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+            rootCause: `${getDomPath(el)} sets ${attr}="${val}", but #${missing.join(", #")} is absent from document.`,
+            explanation: "Screen readers silently drop broken ID references, stripping labels, hints, or error associations.",
+            ariaFix: `Ensure target element with id="${missing[0]}" is rendered in the DOM, or remove the dangling ${attr} attribute.`
+          });
+        }
+      });
+    });
+
+    // 10. Non-Action Clickable Elements & Tabindex Issues (4.1.2 A / 2.1.1 A / 2.4.3 A)
+    const interactiveTags = new Set(["A", "BUTTON", "INPUT", "SELECT", "TEXTAREA", "SUMMARY", "LABEL"]);
+    document.querySelectorAll("div, span, li, section, main, article, h1, h2, h3, h4, h5, h6, td, tr, p").forEach(el => {
+      if (!isVisible(el) || el.hasAttribute("role")) return;
+      if (el.closest("a[href], button, label, summary, [role='button'], [role='link'], [role='tab'], [role='menuitem'], [role='option'], [role='checkbox']")) return;
+      const cue = hasOwnClickableCue(el);
+      if (!cue.clickable) return;
+      const txt = (el.innerText || "").replace(/\s+/g, " ").trim();
+      if (txt.length > 0 && txt.length < 180 && el.children.length <= 5) {
+        addIssue(el, {
+          ruleId: "non-action-clickable",
+          standard: "NVDA / JAWS / ARC / axe",
+          pour: "Operable",
+          category: "Keyboard & Focus",
+          summary: `Non-Action Clickable <${el.tagName.toLowerCase()}> ("${txt.slice(0, 38)}")`,
+          description: `Element exposes ${cue.reason} without a semantic <button>/<a> tag, ARIA role, or keyboard support.`,
+          wcag: "4.1.2", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+          rootCause: `<${el.tagName.toLowerCase()}> at ${getDomPath(el)} triggers "${cue.reason}" with role=none and tabindex=${el.getAttribute("tabindex") ?? "none"}. NVDA announces "clickable ${txt.slice(0, 30)}" and keyboard users cannot activate it via Enter/Space.`,
+          explanation: "Interactive click targets must be keyboard-focusable and expose a button/link role; non-interactive wrappers must not set cursor:pointer or click listeners.",
+          ariaFix: `If interactive: replace <${el.tagName.toLowerCase()}> with <button type="button">${txt.slice(0, 35)}</button>\nIf static container: remove ${cue.reason}.`
+        });
+      }
+    });
+
+    document.querySelectorAll("[tabindex]").forEach(el => {
+      if (!isVisible(el)) return;
+      const ti = parseInt(el.getAttribute("tabindex"), 10);
+      if (isNaN(ti)) return;
+      if (ti > 0) {
+        addIssue(el, {
+          ruleId: "positive-tabindex",
+          standard: "axe-core / USWDS / WCAG 2.4.3",
+          pour: "Operable",
+          category: "Keyboard & Focus",
+          summary: `Positive tabindex="${ti}" Disrupts Natural Focus Order`,
+          description: "Element uses tabindex > 0, jumping ahead of all native page controls.",
+          wcag: "2.4.3", level: "A", severity: "moderate", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+          rootCause: `${getDomPath(el)} sets tabindex="${ti}", forcing keyboard focus here before DOM order elements.`,
+          explanation: "Positive tabindex values create unpredictable focus jumps across the viewport.",
+          ariaFix: `Change tabindex="${ti}" to tabindex="0" and place the element in logical DOM order.`
+        });
+      } else if (ti === 0 && !interactiveTags.has(el.tagName) && !el.getAttribute("role")) {
+        const isScrollable = el.scrollHeight > el.clientHeight + 16 && /auto|scroll/.test(getComputedStyle(el).overflowY);
+        if (!isScrollable) {
+          addIssue(el, {
+            ruleId: "non-active-tabindex",
+            standard: "ARC Toolkit / IBM / axe",
+            pour: "Robust",
+            category: "Keyboard & Focus",
+            summary: `Non-Interactive <${el.tagName.toLowerCase()}> in Tab Order (tabindex="0")`,
+            description: "Static element receives keyboard Tab focus without an interactive role.",
+            wcag: "4.1.2", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+            rootCause: `<${el.tagName.toLowerCase()} tabindex="0"> at ${getDomPath(el)} has no ARIA role and is not a scrollable region.`,
+            explanation: "Keyboard users tab onto a dead stop that announces no role or action.",
+            ariaFix: `Remove tabindex="0" (static text is read via screen reader arrow keys), or convert to <button type="button">.`
+          });
+        }
+      }
+    });
+
+    // Scrollable region not keyboard accessible (WEB-NEW-139)
+    document.querySelectorAll("div, section, article, pre, tbody").forEach(el => {
+      if (!isVisible(el)) return;
+      const cs = getComputedStyle(el);
+      if ((cs.overflowY === "auto" || cs.overflowY === "scroll") && el.scrollHeight > el.clientHeight + 32) {
+        const hasFocusable = el.hasAttribute("tabindex") || Boolean(el.querySelector('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+        if (!hasFocusable) {
+          addIssue(el, {
+            ruleId: "scrollable-region-focusable",
+            standard: "axe-core / WCAG 2.1.1",
+            pour: "Operable",
+            category: "Keyboard & Focus",
+            summary: `Scrollable Container (${el.clientHeight}px viewport / ${el.scrollHeight}px content) Not Keyboard Focusable`,
+            description: "Overflow scroll region contains no focusable elements and cannot be scrolled via keyboard arrow/PageDown keys.",
+            wcag: "2.1.1", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: false,
+            rootCause: `${getDomPath(el)} has overflow-y:${cs.overflowY} (${el.scrollHeight - el.clientHeight}px hidden overflow) with tabindex=none and 0 focusable descendants.`,
+            explanation: "Keyboard-only users cannot scroll this panel with Up/Down arrow keys unless it can receive focus.",
+            ariaFix: `<${el.tagName.toLowerCase()} tabindex="0" role="region" aria-label="Scrollable content">`
+          });
+        }
+      }
+    });
+
+    // 11. Error Banners Missing role="alert" (3.3.1 A / 4.1.3 AA)
+    document.querySelectorAll("[class*='error'], [class*='alert-danger'], [class*='invalid-feedback'], [id*='error']").forEach(el => {
+      if (!isVisible(el)) return;
+      if (["INPUT", "SELECT", "TEXTAREA", "LABEL", "FORM", "BODY"].includes(el.tagName)) return;
+      if (el.closest("[role='alert'], [role='status'], [aria-live]")) return;
+      const text = (el.innerText || "").replace(/\s+/g, " ").trim();
+      if (text.length >= 6 && text.length <= 300) {
+        addIssue(el, {
+          ruleId: "error-missing-alert",
+          standard: "Carbon / USWDS / axe",
+          pour: "Understandable",
+          category: "Forms & Validation",
+          summary: `Visible Error Message Missing Live Region ("${text.slice(0, 40)}")`,
+          description: "Error/validation message container lacks role='alert' or aria-live.",
+          wcag: "4.1.3", level: "AA", severity: "critical", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+          rootCause: `Error container ${getDomPath(el)} displays "${text.slice(0, 60)}" without role="alert" or aria-live, and is not linked via aria-describedby/aria-errormessage.`,
+          explanation: "Screen readers stay silent when dynamic validation messages appear unless exposed as a live region or focused.",
+          ariaFix: `<div id="err-msg" role="alert" aria-live="assertive" aria-atomic="true">\n  ${text.slice(0, 80)}\n</div>`
+        });
+      }
+    });
+
+    // 12. Images & SVG Icons (1.1.1 A)
+    document.querySelectorAll("img").forEach(img => {
+      if (!isVisible(img)) return;
+      if (img.getAttribute("aria-hidden") === "true" || img.getAttribute("role") === "presentation") return;
+      if (!img.hasAttribute("alt")) {
+        addIssue(img, {
+          ruleId: "img-alt-missing",
+          standard: "WAVE / axe / IBM",
+          pour: "Perceivable",
+          category: "Images & Media",
+          summary: "Image Missing alt Attribute",
+          description: "<img> element lacks an alt attribute.",
+          wcag: "1.1.1", level: "A", severity: "critical", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+          rootCause: `<img src="${(img.getAttribute("src") || "").slice(-45)}"> at ${getDomPath(img)} has no alt attribute; screen readers read the raw URL/filename.`,
+          explanation: "Every <img> must carry descriptive alt text (if informative) or empty alt=\"\" (if decorative).",
+          ariaFix: `Informative: <img src="..." alt="Clear description" />\nDecorative: <img src="..." alt="" />`
+        });
+      }
+    });
+
+    // 13. Tables & Grids (1.3.1 A)
+    document.querySelectorAll("table").forEach(tbl => {
+      if (!isVisible(tbl)) return;
+      const role = tbl.getAttribute("role");
+      if (role === "presentation" || role === "none") return;
+
+      if (tbl.hasAttribute("summary")) {
+        addIssue(tbl, {
+          ruleId: "deprecated-table-summary",
+          standard: "HTML5 / ARC / axe",
+          pour: "Perceivable",
+          category: "Tables & Grids",
+          summary: "Obsolete HTML5 <table summary> Attribute",
+          description: "The summary attribute on <table> is deprecated in HTML5.",
+          wcag: "1.3.1", level: "A", severity: "minor", verdict: "Disputed / Optional", srImpact: false,
+          rootCause: `<table summary="${(tbl.getAttribute("summary") || "").slice(0, 40)}"> uses obsolete HTML4 markup.`,
+          explanation: "Modern browsers and screen readers prefer visible <caption> or aria-label/aria-labelledby.",
+          ariaFix: `<table aria-label="Concise table purpose">\n  <caption>Visible Table Title</caption>\n</table>`
+        });
+      }
+
+      const rows = tbl.querySelectorAll("tr");
+      const ths = tbl.querySelectorAll("th");
+      if (rows.length >= 2 && ths.length === 0) {
+        addIssue(tbl, {
+          ruleId: "table-missing-th",
+          standard: "WAVE / IBM Equal Access / WCAG 1.3.1",
+          pour: "Perceivable",
+          category: "Tables & Grids",
+          summary: `Table (${rows.length} rows) Missing <th> Header Cells or role="presentation"`,
+          description: "Table contains no <th> column/row headers and is not marked as a layout table.",
+          wcag: "1.3.1", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+          rootCause: `Table at ${getDomPath(tbl)} has ${rows.length} rows and 0 <th> elements. Screen readers cannot announce column headers during cell navigation (Ctrl+Alt+Arrows).`,
+          explanation: "Data tables require <th scope='col'> headers; visual layout tables require role='presentation'.",
+          ariaFix: `If Data Table: use <thead><tr><th scope="col">Column Name</th></tr></thead>\nIf Layout Table: <table role="presentation">`
+        });
+      }
+
+      ths.forEach(th => {
+        if (!isVisible(th)) return;
+        if (!getAccessibleName(th) && !th.querySelector("input, button")) {
+          addIssue(th, {
+            ruleId: "empty-th",
+            standard: "WAVE / axe / IBM",
+            pour: "Perceivable",
+            category: "Tables & Grids",
+            summary: "Empty Table Header Cell (<th>)",
+            description: "Header cell contains no text or accessible label.",
+            wcag: "1.3.1", level: "A", severity: "moderate", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+            rootCause: `Empty <th> at ${getDomPath(th)} exposes a blank column/row header to assistive tech.`,
+            explanation: "Use <td> for intentional top-left corner spacers, or add an accessible label for action/icon columns.",
+            ariaFix: `<th scope="col"><span class="sr-only">Actions</span></th>`
+          });
+        }
+      });
+    });
+
+    // 14. Interactive Controls: Empty Names, Ambiguous Repeated Names & New Window Links
+    const controlNameBuckets = new Map();
+    const GENERIC_LINK_NAMES = new Set(["read more", "more", "click here", "here", "details", "learn more", "view", "link"]);
+    const interactiveEls = [...document.querySelectorAll("button, a[href], [role='button'], [role='link']")].filter(isVisible);
+
+    interactiveEls.forEach(el => {
+      const name = getAccessibleName(el);
+      const role = getEffectiveRole(el);
+      if (!name) {
+        addIssue(el, {
+          ruleId: "empty-control-name",
+          standard: "WAVE / axe / Carbon",
+          pour: "Robust",
+          category: "ARIA & Screen Reader",
+          summary: `Unlabeled Interactive <${el.tagName.toLowerCase()}> (${role})`,
+          description: "Button or link has no visible text, alt text, or aria-label.",
+          wcag: "4.1.2", level: "A", severity: "critical", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+          rootCause: `<${el.tagName.toLowerCase()}> at ${getDomPath(el)} (often an icon-only control) computes accessibleName = "". Screen readers announce only "${role}".`,
+          explanation: "Icon-only buttons and links must provide a clear action name via aria-label or visually-hidden text.",
+          ariaFix: `<${el.tagName.toLowerCase()} aria-label="Specific action (e.g., Search, Close dialog, Edit row)">`
+        });
+      } else {
+        const clean = name.toLowerCase().trim();
+        if (role === "link" && GENERIC_LINK_NAMES.has(clean)) {
+          addIssue(el, {
+            ruleId: "ambiguous-link-purpose",
+            standard: "WCAG 2.4.4 / WAVE / USWDS",
+            pour: "Operable",
+            category: "Links & Controls",
+            summary: `Ambiguous Link Text ("${name}") Lacks Destination Context`,
+            description: "Generic link phrase does not convey destination when read in a Links List.",
+            wcag: "2.4.4", level: "A", severity: "moderate", verdict: "Needs Review", srImpact: true,
+            confidence: "Medium",
+            rootCause: `Link at ${getDomPath(el)} announces only "${name}, link". Screen reader users scanning Links List (Insert+F7) hear repeated "${name}" links.`,
+            explanation: "Include the item title in the link text or via aria-label / aria-labelledby.",
+            ariaFix: `<a href="${el.getAttribute("href") || "#"}" aria-label="${name}: [Specific Item Title]">${name}</a>`
+          });
+        }
+        const bKey = `${role}::${clean}`;
+        if (!controlNameBuckets.has(bKey)) controlNameBuckets.set(bKey, []);
+        controlNameBuckets.get(bKey).push({ el, name, role });
+
+        if (role === "link" && el.getAttribute("target") === "_blank" && !/new\s*(tab|window)|external/i.test(name)) {
+          addIssue(el, {
+            ruleId: "new-window-no-warning",
+            standard: "USWDS / GOV.UK / WCAG 3.2.5",
+            pour: "Understandable",
+            category: "Links & Controls",
+            summary: `Link Opens New Tab (target="_blank") Without Screen Reader Warning`,
+            description: `Link "${name.slice(0, 36)}" opens a new browser tab unexpectedly without warning.`,
+            wcag: "2.4.4", level: "A", severity: "minor", verdict: "Valid (Best Practice)", srImpact: true,
+            vpatImpact: "Advisory / Best Practice (Prevents unexpected context change & broken Back button expectation)",
+            rootCause: `<a target="_blank"> at ${getDomPath(el)} has accessibleName="${name}" with no "(opens in new tab)" cue.`,
+            explanation: "Opening a new tab disables the browser Back button; blind users should be informed beforehand.",
+            ariaFix: `<a href="..." target="_blank" rel="noopener" aria-label="${name} (opens in a new tab)">${name}</a>`
+          });
+        }
+      }
+    });
+
+    // Flag high-frequency identical non-navigation buttons (e.g. 5+ identical "KY" or "Delete" buttons without row/card context)
+    controlNameBuckets.forEach((arr) => {
+      if (arr.length >= 5 && arr[0].role === "button") {
+        const sample = arr[0];
+        addIssue(sample.el, {
+          ruleId: "repeated-identical-buttons",
+          standard: "WCAG 2.4.6 / IBM / USWDS",
+          pour: "Understandable",
+          category: "Links & Controls",
+          summary: `Repeated Identical Button Label ("${sample.name}" appears ${arr.length}× without item context)`,
+          description: `${arr.length} buttons share the exact accessible name "${sample.name}" across cards/rows.`,
+          wcag: "2.4.6", level: "AA", severity: "minor", verdict: "Needs Review", srImpact: true,
+          confidence: "Medium",
+          vpatImpact: "Advisory / Disambiguate if buttons act on different items or toggle filters (use aria-pressed)",
+          rootCause: `Found ${arr.length} visible buttons named "${sample.name}" (first at ${getDomPath(sample.el)}) with no aria-pressed state or card-specific aria-labelledby.`,
+          explanation: "When filter tags or row action buttons repeat across cards, add item context or aria-pressed='true/false' if they toggle filters.",
+          ariaFix: `<button type="button" aria-label="Filter by tag ${sample.name}" aria-pressed="false">${sample.name}</button>`
+        });
+      }
+    });
+
+    // 15. WCAG 2.2 SC 2.5.8 Target Size (Minimum) — Smart Geometry & Spacing Exception Engine
+    const targetRects = interactiveEls.map(el => ({ el, rect: el.getBoundingClientRect() }));
+    let targetSizeReported = 0;
+
+    targetRects.forEach(({ el, rect }, idx) => {
+      if (targetSizeReported >= 35) return;
+      if (rect.width >= 24 && rect.height >= 24) return;
+
+      // Normative Exception 1: Inline link/target inside a sentence or line of text
+      const cs = getComputedStyle(el);
+      if (el.tagName === "A" && cs.display === "inline") {
+        const p = el.parentElement;
+        if (p) {
+          const siblingText = [...p.childNodes]
+            .filter(n => n.nodeType === 3 && n.textContent.trim().length > 2)
+            .length > 0;
+          if (siblingText) return; // Exempt per WCAG 2.2 2.5.8 Inline exception!
+        }
+      }
+
+      // Normative Exception 2: 24px Spacing Circle Check
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let minClearance = Infinity;
+      let collidingEl = null;
+
+      for (let j = 0; j < targetRects.length; j++) {
+        if (j === idx) continue;
+        const other = targetRects[j];
+        if (el.contains(other.el) || other.el.contains(el)) continue;
+        const r2 = other.rect;
+        // Distance from center (cx, cy) of undersized target to nearest point on neighbor's bounding box
+        const clampedX = Math.max(r2.left, Math.min(cx, r2.right));
+        const clampedY = Math.max(r2.top, Math.min(cy, r2.bottom));
+        const distToBox = Math.hypot(cx - clampedX, cy - clampedY);
+        if (distToBox < minClearance) {
+          minClearance = distToBox;
+          collidingEl = other.el;
+        }
+      }
+
+      // A 24px diameter circle centered on the target has radius = 12px
+      const failsSpacingException = minClearance < 12;
+      if (failsSpacingException) {
+        targetSizeReported++;
+        const w = Math.round(rect.width), h = Math.round(rect.height);
+        addIssue(el, {
+          ruleId: "target-size-min",
+          standard: "WCAG 2.2 (2.5.8 AA)",
+          pour: "Operable",
+          category: "Target Size & Motor",
+          summary: `Undersized Target Fails 24px Spacing (${w}×${h}px; ${minClearance.toFixed(1)}px to neighbor)`,
+          description: `Target is smaller than 24×24px and its 24px spacing circle intersects an adjacent control.`,
+          wcag: "2.5.8", level: "AA", severity: "moderate", verdict: "Valid (WCAG Confirmed)", srImpact: false,
+          rootCause: `Target "${getAccessibleName(el).slice(0, 30) || getCssSelector(el)}" measures ${w}×${h}px, and center-to-neighbor distance to ${getCssSelector(collidingEl)} is ${minClearance.toFixed(1)}px (< 12px radius required for 24px spacing exception).`,
+          explanation: "Closely packed small targets cause accidental taps/clicks for users with hand tremors or limited fine motor control.",
+          ariaFix: `CSS Fix: set min-width: 24px; min-height: 24px; (or add margin/gap so center-to-neighbor clearance is >= 12px).`
+        });
+      }
+    });
+
+    // 16. Deep Alpha-Composited Text Contrast (1.4.3 AA) + Accessible Color Solver
+    const contrastClusters = new Map();
+    let contrastReported = 0;
+    const textCandidates = document.querySelectorAll("h1, h2, h3, h4, h5, h6, p, a, button, label, span, li, td, th, div, strong, em, small");
+
+    for (const el of textCandidates) {
+      if (contrastReported >= 60) break;
+      if (!isVisible(el)) continue;
+      if (el.getAttribute("aria-hidden") === "true" || el.disabled) continue;
+
+      const directText = [...el.childNodes]
+        .filter(n => n.nodeType === 3)
+        .map(n => n.textContent.trim())
+        .join(" ")
+        .trim();
+      if (!directText || directText.length < 2) continue;
+
+      const cs = getComputedStyle(el);
+      const rawFg = parseRgb(cs.color);
+      if (!rawFg) continue;
+      const bg = getEffectiveBg(el);
+      const elOpacity = parseFloat(cs.opacity);
+      const effectiveAlpha = rawFg.a * (isNaN(elOpacity) ? 1 : elOpacity);
+      const fg = effectiveAlpha < 0.99 ? blendColors({ ...rawFg, a: effectiveAlpha }, bg) : rawFg;
+
+      const ratio = contrastRatio(fg, bg);
+      const fontSize = parseFloat(cs.fontSize) || 16;
+      const fontWeight = parseInt(cs.fontWeight, 10) || (cs.fontWeight === "bold" ? 700 : 400);
+      const isLarge = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700);
+      const minReq = isLarge ? 3.0 : 4.5;
+
+      if (ratio < minReq - 0.02) {
+        const fgHex = rgbToHex(fg);
+        const bgHex = rgbToHex(bg);
+        const sig = `${el.tagName}::${fgHex}::${bgHex}::${Math.round(fontSize)}`;
+        const seenCount = (contrastClusters.get(sig) || 0) + 1;
+        contrastClusters.set(sig, seenCount);
+        // Report up to 8 instances of identical color-pair tokens so systemic CSS token issues are clear without hiding other rules
+        if (seenCount > 8) continue;
+
+        contrastReported++;
+        const fixAA = suggestAccessibleColor(fg, bg, minReq + 0.08);
+        const fixAAA = suggestAccessibleColor(fg, bg, isLarge ? 4.55 : 7.05);
+
+        addIssue(el, {
+          ruleId: "color-contrast",
+          standard: "WebAIM Contrast / WCAG 1.4.3",
+          pour: "Perceivable",
+          category: "Color & Visual Contrast",
+          summary: `Low Text Contrast ${ratio.toFixed(2)}:1 < ${minReq.toFixed(1)}:1 (${fgHex} on ${bgHex})`,
+          description: `Text "${directText.slice(0, 36)}" fails WCAG 1.4.3 ${isLarge ? "Large Text" : "Normal Text"} minimum contrast.`,
+          wcag: "1.4.3", level: "AA", severity: ratio < 3.0 ? "serious" : "moderate", verdict: "Valid (WCAG Confirmed)", srImpact: false,
+          colorMeta: { fgHex, bgHex, fixAA, fixAAA, ratio: +ratio.toFixed(2), minReq },
+          rootCause: `Computed Foreground ${fgHex} on Background ${bgHex} yields ${ratio.toFixed(2)}:1 (${fontSize.toFixed(1)}px, weight ${fontWeight}, ${isLarge ? "Large Text >= 3.0:1" : "Normal Text >= 4.5:1"}).`,
+          explanation: "Insufficient luminance contrast makes text unreadable for low-vision users, older adults, and screens in bright glare.",
+          ariaFix: `/* Replace ${fgHex} on ${bgHex} with AA-compliant token: */\ncolor: ${fixAA}; /* Achieves >= ${minReq.toFixed(1)}:1 AA (or ${fixAAA} for AAA) */`
+        });
+      }
+    }
+
+    // --- COMPUTE EXECUTIVE ANALYTICS, HEALTH SCORE & RULE CLUSTERS ---
+    const sevWeights = { critical: 12, serious: 6, moderate: 3, minor: 1 };
+    let penalty = 0;
+    const pourCounts = { Perceivable: 0, Operable: 0, Understandable: 0, Robust: 0 };
+    const clusterMap = new Map();
+
+    issues.forEach(iss => {
+      pourCounts[iss.pour] = (pourCounts[iss.pour] || 0) + 1;
+      if (!clusterMap.has(iss.ruleId)) {
+        clusterMap.set(iss.ruleId, {
+          ruleId: iss.ruleId,
+          wcag: iss.wcag,
+          level: iss.level,
+          severity: iss.severity,
+          pour: iss.pour,
+          category: iss.category,
+          verdict: iss.verdict,
+          sampleSummary: iss.summary,
+          count: 0,
+          selectors: []
+        });
+      }
+      const cl = clusterMap.get(iss.ruleId);
+      cl.count++;
+      if (cl.selectors.length < 4) cl.selectors.push(iss.selector);
+    });
+
+    // Diminishing-return penalty per rule cluster so 25 identical contrast hits don't distort score vs 5 distinct critical blockers
+    clusterMap.forEach(cl => {
+      const w = sevWeights[cl.severity] || 2;
+      penalty += w * (1 + Math.log2(cl.count));
+    });
+
+    const healthScore = Math.max(5, Math.min(100, Math.round(100 - penalty)));
+    const grade = healthScore >= 90 ? "A" : healthScore >= 78 ? "B" : healthScore >= 62 ? "C" : healthScore >= 45 ? "D" : "F";
+    const ruleClusters = [...clusterMap.values()].sort((a, b) => b.count - a.count);
+
+    window.__a11yLensElements = elementsMap;
+    lastKnownCount = issues.length;
+    updateDockBadge(lastKnownCount);
+    return {
+      url: location.href,
+      routePath: (location.pathname || '/') + (location.search || '') + (location.hash || ''),
+      title: document.title,
+      timestamp: new Date().toISOString(),
+      analytics: {
+        domNodesScanned: allNodes.length,
+        interactiveControlsCount: interactiveEls.length,
+        headingsCount: headings.length,
+        landmarksCount: document.querySelectorAll("header, nav, main, aside, footer, [role='banner'], [role='navigation'], [role='main'], [role='complementary'], [role='contentinfo']").length,
+        healthScore,
+        grade,
+        pourCounts,
+        ruleClusters
+      },
+      issues
+    };
+  }
+
+  function drawFocusBox(el, borderColor, bgColor, labelText) {
+    const rect = el.getBoundingClientRect();
+    const c = ensureOverlayContainer();
+    const box = document.createElement("div");
+    box.style.cssText = `
+      position: absolute;
+      top: ${rect.top + window.scrollY - 3}px;
+      left: ${rect.left + window.scrollX - 3}px;
+      width: ${Math.max(12, rect.width + 6)}px;
+      height: ${Math.max(12, rect.height + 6)}px;
+      border: 3px solid ${borderColor};
+      background: ${bgColor};
+      border-radius: 4px;
+      box-shadow: 0 0 0 2px #fff;
+    `;
+    if (labelText) {
+      const tag = document.createElement("div");
+      tag.textContent = labelText;
+      tag.style.cssText = `
+        position: absolute; top: -22px; left: -3px;
+        background: ${borderColor}; color: #fff;
+        font: bold 10.5px/16px sans-serif; padding: 1px 6px;
+        border-radius: 3px; white-space: nowrap;
+      `;
+      box.appendChild(tag);
+    }
+    c.appendChild(box);
+  }
+
+  function showNavigationFlow() {
+    clearOverlays();
+    const c = ensureOverlayContainer();
+    const focusables = getFocusableElements();
+    const points = [];
+    const svgNS = "http://www.w3.org/2000/svg";
+    const docW = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
+    const docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("width", String(docW));
+    svg.setAttribute("height", String(docH));
+    svg.style.cssText = "position:absolute;top:0;left:0;pointer-events:none;";
+
+    focusables.forEach((el, i) => {
+      const rect = el.getBoundingClientRect();
+      points.push({ x: rect.left + window.scrollX + 10, y: rect.top + window.scrollY + 10 });
+      const badge = document.createElement("div");
+      badge.textContent = String(i + 1);
+      badge.style.cssText = `
+        position: absolute; top: ${rect.top + window.scrollY - 10}px; left: ${rect.left + window.scrollX - 10}px;
+        min-width: 22px; height: 22px; padding: 0 5px;
+        background: #0f172a; color: #38bdf8; font: bold 11px/22px sans-serif;
+        border-radius: 999px; text-align: center; border: 2px solid #38bdf8;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.45);
+      `;
+      c.appendChild(badge);
+    });
+
+    if (points.length > 1) {
+      const poly = document.createElementNS(svgNS, "polyline");
+      poly.setAttribute("points", points.map(p => `${p.x},${p.y}`).join(" "));
+      poly.setAttribute("fill", "none");
+      poly.setAttribute("stroke", "#0284c7");
+      poly.setAttribute("stroke-width", "2.5");
+      poly.setAttribute("stroke-dasharray", "6,4");
+      svg.appendChild(poly);
+      c.insertBefore(svg, c.firstChild);
+    }
+
+    const traverseList = focusables.map((el, i) => ({
+      order: i + 1,
+      tag: el.tagName.toLowerCase(),
+      role: getEffectiveRole(el),
+      name: getAccessibleName(el) || "(unlabeled)",
+      tabindex: el.getAttribute("tabindex") || "native",
+      action: getActionHint(el),
+      srScript: generateSrScript(el, srStyle),
+      selector: getCssSelector(el)
+    }));
+
+    window.__a11yLensFocusables = focusables;
+    return { count: focusables.length, items: traverseList };
+  }
+
+  function focusTraverseItem(orderIdx) {
+    clearOverlays();
+    const list = window.__a11yLensFocusables || getFocusableElements();
+    const el = list[orderIdx];
+    if (!el) return { ok: false };
+    el.scrollIntoView({ behavior: "instant", block: "center" });
+    try { el.focus({ preventScroll: true }); } catch (e) {}
+    announceToSrViewer(el);
+    drawFocusBox(el, "#0284c7", "rgba(2,132,199,0.14)", `#${orderIdx + 1} <${el.tagName.toLowerCase()}> ${getActionHint(el)}`);
+    return { ok: true, srScript: generateSrScript(el, srStyle) };
+  }
+
+  function showHeadingsOverlay() {
+    clearOverlays();
+    const c = ensureOverlayContainer();
+    const headingColors = { H1: "#b71c1c", H2: "#1b365d", H3: "#2b6cb0", H4: "#2c7a7b", H5: "#b7791f", H6: "#553c9a" };
+    const headings = [...document.querySelectorAll("h1, h2, h3, h4, h5, h6")].filter(isVisible);
+    const items = [];
+    let prev = 0;
+
+    headings.forEach((h, i) => {
+      const lvl = parseInt(h.tagName[1], 10);
+      const skipped = prev > 0 && (lvl - prev > 1);
+      prev = lvl;
+      const color = headingColors[h.tagName] || "#1b365d";
+      const rect = h.getBoundingClientRect();
+
+      const pill = document.createElement("div");
+      pill.textContent = `${h.tagName}${skipped ? " ⚠ SKIP" : ""}`;
+      pill.style.cssText = `
+        position: absolute; top: ${rect.top + window.scrollY - 12}px; left: ${rect.left + window.scrollX}px;
+        background: ${color}; color: #fff; font: bold 10px/16px sans-serif;
+        padding: 1px 6px; border-radius: 3px; border: 1px solid #fff;
+      `;
+      c.appendChild(pill);
+
+      const outline = document.createElement("div");
+      outline.style.cssText = `
+        position: absolute; top: ${rect.top + window.scrollY}px; left: ${rect.left + window.scrollX}px;
+        width: ${rect.width}px; height: ${rect.height}px; border: 2px dashed ${color}; border-radius: 3px;
+      `;
+      c.appendChild(outline);
+
+      items.push({ idx: i, tag: h.tagName, level: lvl, text: (h.innerText || "").trim().slice(0, 90) || "(empty heading)", skipped, selector: getCssSelector(h) });
+    });
+
+    window.__a11yLensHeadings = headings;
+    return { count: items.length, items };
+  }
+
+  function showActionTagsOverlay() {
+    clearOverlays();
+    const c = ensureOverlayContainer();
+    const targets = [...document.querySelectorAll("button, a[href], input:not([type='hidden']), select, textarea, [role='button'], [role='combobox'], [role='alert'], [role='dialog'], header, nav, main, footer")].filter(isVisible);
+    let count = 0;
+    targets.slice(0, 220).forEach(el => {
+      const role = getEffectiveRole(el);
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 6 || rect.height < 6) return;
+      let color = "#2b6cb0";
+      if (role === "button") color = "#15803d";
+      else if (["textbox", "searchbox", "combobox", "listbox", "checkbox", "radio"].includes(role)) color = "#b7791f";
+      else if (["alert", "dialog"].includes(role)) color = "#c53030";
+      else if (["banner", "navigation", "main", "contentinfo"].includes(role)) color = "#6b21a8";
+      const badge = document.createElement("div");
+      badge.textContent = role.toUpperCase();
+      badge.style.cssText = `
+        position: absolute; top: ${rect.top + window.scrollY - 8}px; left: ${rect.left + window.scrollX}px;
+        background: ${color}; color: #fff; font: bold 9px/13px sans-serif;
+        padding: 1px 4px; border-radius: 3px; border: 1px solid #fff; white-space: nowrap;
+      `;
+      c.appendChild(badge);
+      count++;
+    });
+    return { count };
+  }
+
+
+  // --- SHADOW-DOM COLLAPSIBLE EDGE LAUNCHER & IN-PAGE COLLAPSIBLE SIDE DRAWER ---
+  function applyPagePushMargin() {
+    if (drawerOpen && !drawerCollapsed && drawerPushPage) {
+      document.documentElement.style.transition = "margin-right 0.2s ease";
+      document.documentElement.style.marginRight = `${drawerWidth}px`;
+    } else {
+      document.documentElement.style.marginRight = "";
+    }
+  }
+
+  function ensureDockHost() {
+    if (dockHost && document.body.contains(dockHost)) return dockShadow;
+    dockHost = document.createElement("div");
+    dockHost.id = "__a11ylens_dock_host__";
+    dockHost.setAttribute("aria-hidden", "true");
+    dockHost.style.cssText = "position:fixed;top:0;right:0;width:0;height:0;z-index:2147483646;pointer-events:none;";
+    dockShadow = dockHost.attachShadow({ mode: "open" });
+
+    const panelUrl = chrome.runtime.getURL("sidepanel.html?mode=drawer");
+    const iconUrl = chrome.runtime.getURL("icons/icon32.png");
+
+    dockShadow.innerHTML = `
+      <style>
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .edge-pill {
+          position: fixed;
+          right: 0;
+          top: 42%;
+          transform: translateY(-50%);
+          background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+          color: #f8fafc;
+          border: 2px solid #38bdf8;
+          border-right: none;
+          border-radius: 10px 0 0 10px;
+          padding: 8px 9px 8px 10px;
+          display: none;
+          align-items: center;
+          gap: 7px;
+          box-shadow: -4px 6px 20px rgba(15, 23, 42, 0.42);
+          pointer-events: auto;
+          cursor: pointer;
+          user-select: none;
+          transition: padding-right 0.16s ease, background 0.16s ease;
+        }
+        .edge-pill.visible { display: flex; }
+        .edge-pill:hover { padding-right: 14px; background: #0f172a; }
+        .edge-pill img { width: 18px; height: 18px; border-radius: 4px; }
+        .pill-label { font-size: 12px; font-weight: 700; letter-spacing: 0.2px; white-space: nowrap; }
+        .pill-arrow { color: #38bdf8; font-size: 12px; font-weight: 800; }
+        .pill-count {
+          background: #ef4444;
+          color: #fff;
+          font-size: 10px;
+          font-weight: 800;
+          padding: 1px 6px;
+          border-radius: 999px;
+          display: none;
+        }
+        .pill-count.has-count { display: inline-block; }
+        .pill-count.zero { background: #16a34a; }
+        .pill-dismiss {
+          background: transparent;
+          border: none;
+          color: #94a3b8;
+          font-size: 11px;
+          cursor: pointer;
+          padding: 0 2px;
+          margin-left: 2px;
+          line-height: 1;
+        }
+        .pill-dismiss:hover { color: #fff; }
+
+        .drawer-wrap {
+          position: fixed;
+          top: 0;
+          right: 0;
+          height: 100vh;
+          width: 420px;
+          background: #0f172a;
+          box-shadow: -8px 0 28px rgba(15, 23, 42, 0.38);
+          border-left: 2px solid #38bdf8;
+          display: none;
+          flex-direction: column;
+          pointer-events: auto;
+          transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .drawer-wrap.open { display: flex; }
+        .drawer-wrap.collapsed { transform: translateX(100%); }
+
+        .drawer-handle {
+          position: absolute;
+          left: -32px;
+          top: 46%;
+          transform: translateY(-50%);
+          width: 32px;
+          padding: 12px 4px;
+          background: #0f172a;
+          color: #38bdf8;
+          border: 2px solid #38bdf8;
+          border-right: none;
+          border-radius: 9px 0 0 9px;
+          cursor: pointer;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 6px;
+          box-shadow: -4px 4px 14px rgba(15, 23, 42, 0.35);
+          pointer-events: auto;
+        }
+        .drawer-handle:hover { background: #1e293b; color: #bae6fd; }
+        .handle-vert {
+          writing-mode: vertical-rl;
+          text-orientation: mixed;
+          transform: rotate(180deg);
+          font-size: 10.5px;
+          font-weight: 800;
+          letter-spacing: 0.6px;
+          color: #f8fafc;
+        }
+        .resize-grip {
+          position: absolute;
+          left: -4px;
+          top: 0;
+          width: 7px;
+          height: 100%;
+          cursor: ew-resize;
+          z-index: 5;
+        }
+        .drawer-bar {
+          background: #020617;
+          color: #cbd5e1;
+          padding: 4px 8px;
+          font-size: 11px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          border-bottom: 1px solid #1e293b;
+        }
+        .drawer-bar-btns { display: flex; gap: 5px; align-items: center; }
+        .d-btn {
+          background: #1e293b;
+          color: #e2e8f0;
+          border: 1px solid #334155;
+          border-radius: 4px;
+          padding: 2px 7px;
+          font-size: 10.5px;
+          font-weight: 600;
+          cursor: pointer;
+        }
+        .d-btn:hover { background: #0284c7; border-color: #38bdf8; color: #fff; }
+        .d-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+        .drawer-frame {
+          flex: 1;
+          width: 100%;
+          height: 100%;
+          border: none;
+          background: #f1f5f9;
+        }
+      </style>
+
+      <div class="edge-pill" id="edgePill" title="Expand A11yLens Side Panel (drag vertically to reposition)">
+        <span class="pill-arrow">◀</span>
+        <img src="${iconUrl}" alt="" />
+        <span class="pill-label">A11yLens</span>
+        <span class="pill-count" id="pillCount">0</span>
+        <button type="button" class="pill-dismiss" id="pillDismiss" title="Hide edge tab">✕</button>
+      </div>
+
+      <div class="drawer-wrap" id="drawerWrap">
+        <div class="resize-grip" id="resizeGrip" title="Drag to resize side panel width"></div>
+        <button type="button" class="drawer-handle" id="drawerHandle" title="Collapse / Expand Side Panel">
+          <span id="handleChevron" style="font-size:12px;font-weight:900;">▶</span>
+          <span class="handle-vert">A11yLens</span>
+        </button>
+        <div class="drawer-bar">
+          <span style="font-weight:700;color:#38bdf8;">◫ In-Page Collapsible Side Panel</span>
+          <div class="drawer-bar-btns">
+            <button type="button" class="d-btn" id="pushPageBtn" title="Push webpage layout left so side panel never overlaps content">⇄ Push Page</button>
+            <button type="button" class="d-btn" id="popNativeBtn" title="Switch back to Chrome Native Side Panel">◫ Native Panel</button>
+            <button type="button" class="d-btn" id="collapseDrawerBtn" title="Slide panel closed to edge tab">⇥ Collapse</button>
+            <button type="button" class="d-btn" id="closeDrawerBtn" title="Close drawer">✕</button>
+          </div>
+        </div>
+        <iframe class="drawer-frame" id="drawerFrame" allow="clipboard-read; clipboard-write" data-src="${panelUrl}"></iframe>
+      </div>
+    `;
+
+    document.body.appendChild(dockHost);
+
+    const edgePill = dockShadow.getElementById("edgePill");
+    const pillDismiss = dockShadow.getElementById("pillDismiss");
+    const drawerWrap = dockShadow.getElementById("drawerWrap");
+    const drawerHandle = dockShadow.getElementById("drawerHandle");
+    const handleChevron = dockShadow.getElementById("handleChevron");
+    const pushPageBtn = dockShadow.getElementById("pushPageBtn");
+    const popNativeBtn = dockShadow.getElementById("popNativeBtn");
+    const collapseDrawerBtn = dockShadow.getElementById("collapseDrawerBtn");
+    const closeDrawerBtn = dockShadow.getElementById("closeDrawerBtn");
+    const resizeGrip = dockShadow.getElementById("resizeGrip");
+
+    let isDraggingPill = false;
+    let pillMoved = false;
+    let startY = 0;
+    let startTop = 0;
+
+    edgePill.addEventListener("mousedown", (e) => {
+      if (e.target === pillDismiss) return;
+      isDraggingPill = true;
+      pillMoved = false;
+      startY = e.clientY;
+      startTop = edgePill.getBoundingClientRect().top + edgePill.offsetHeight / 2;
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!isDraggingPill) return;
+      if (Math.abs(e.clientY - startY) > 5) {
+        pillMoved = true;
+        const nextTop = Math.max(40, Math.min(window.innerHeight - 40, startTop + (e.clientY - startY)));
+        edgePill.style.top = `${nextTop}px`;
+      }
+    });
+
+    window.addEventListener("mouseup", () => {
+      isDraggingPill = false;
+    });
+
+    edgePill.addEventListener("click", (e) => {
+      if (e.target === pillDismiss || pillMoved) return;
+      chrome.runtime.sendMessage({ type: "OPEN_NATIVE_SIDEPANEL" }, (res) => {
+        if (chrome.runtime.lastError || !res || !res.ok) {
+          openInPageDrawer();
+        } else {
+          edgePill.classList.remove("visible");
+        }
+      });
+    });
+
+    pillDismiss.addEventListener("click", (e) => {
+      e.stopPropagation();
+      pillDismissed = true;
+      edgePill.classList.remove("visible");
+      chrome.storage.local.set({ a11ylens_show_pill_on_close: false });
+    });
+
+    function setDrawerCollapsed(collapsed) {
+      drawerCollapsed = collapsed;
+      drawerWrap.classList.toggle("collapsed", drawerCollapsed);
+      handleChevron.textContent = drawerCollapsed ? "◀" : "▶";
+      applyPagePushMargin();
+    }
+
+    drawerHandle.addEventListener("click", () => {
+      setDrawerCollapsed(!drawerCollapsed);
+    });
+
+    collapseDrawerBtn.addEventListener("click", () => {
+      setDrawerCollapsed(true);
+    });
+
+    pushPageBtn.addEventListener("click", () => {
+      drawerPushPage = !drawerPushPage;
+      pushPageBtn.classList.toggle("active", drawerPushPage);
+      applyPagePushMargin();
+    });
+
+    popNativeBtn.addEventListener("click", () => {
+      chrome.runtime.sendMessage({ type: "OPEN_NATIVE_SIDEPANEL" }, (res) => {
+        if (!chrome.runtime.lastError && res && res.ok) {
+          closeInPageDrawer(false);
+        }
+      });
+    });
+
+    closeDrawerBtn.addEventListener("click", () => {
+      closeInPageDrawer(true);
+    });
+
+    let isResizing = false;
+    resizeGrip.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      isResizing = true;
+      dockShadow.getElementById("drawerFrame").style.pointerEvents = "none";
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!isResizing) return;
+      drawerWidth = Math.max(330, Math.min(780, window.innerWidth - e.clientX));
+      drawerWrap.style.width = `${drawerWidth}px`;
+      applyPagePushMargin();
+    });
+    window.addEventListener("mouseup", () => {
+      if (isResizing) {
+        isResizing = false;
+        const fr = dockShadow && dockShadow.getElementById("drawerFrame");
+        if (fr) fr.style.pointerEvents = "auto";
+      }
+    });
+
+    return dockShadow;
+  }
+
+  function updateDockBadge(count) {
+    if (!dockShadow) return;
+    const badge = dockShadow.getElementById("pillCount");
+    if (!badge) return;
+    if (typeof count === "number") {
+      badge.textContent = String(count);
+      badge.classList.add("has-count");
+      badge.classList.toggle("zero", count === 0);
+    } else {
+      badge.classList.remove("has-count");
+    }
+  }
+
+  function showCollapsedEdgePill(count) {
+    if (drawerOpen) return;
+    ensureDockHost();
+    pillDismissed = false;
+    chrome.storage.local.set({ a11ylens_show_pill_on_close: true });
+    if (typeof count === "number") lastKnownCount = count;
+    updateDockBadge(lastKnownCount);
+    const edgePill = dockShadow.getElementById("edgePill");
+    if (edgePill) edgePill.classList.add("visible");
+  }
+
+  function hideCollapsedEdgePill() {
+    if (!dockShadow) return;
+    const edgePill = dockShadow.getElementById("edgePill");
+    if (edgePill) edgePill.classList.remove("visible");
+  }
+
+  function openInPageDrawer() {
+    ensureDockHost();
+    hideCollapsedEdgePill();
+    const drawerWrap = dockShadow.getElementById("drawerWrap");
+    const frame = dockShadow.getElementById("drawerFrame");
+    const handleChevron = dockShadow.getElementById("handleChevron");
+    if (frame && !frame.getAttribute("src")) {
+      frame.setAttribute("src", frame.getAttribute("data-src"));
+    }
+    drawerOpen = true;
+    drawerCollapsed = false;
+    drawerWrap.style.width = `${drawerWidth}px`;
+    drawerWrap.classList.add("open");
+    drawerWrap.classList.remove("collapsed");
+    if (handleChevron) handleChevron.textContent = "▶";
+    applyPagePushMargin();
+  }
+
+  function closeInPageDrawer(showPillAfter) {
+    if (!dockShadow) return;
+    const drawerWrap = dockShadow.getElementById("drawerWrap");
+    drawerOpen = false;
+    drawerCollapsed = false;
+    setInspectMode(false, inspectBlockClick);
+    if (drawerWrap) drawerWrap.classList.remove("open", "collapsed");
+    applyPagePushMargin();
+    if (showPillAfter && !pillDismissed) {
+      showCollapsedEdgePill(lastKnownCount);
+    }
+  }
+
+  window.addEventListener("message", (ev) => {
+    if (!ev.data || ev.data.source !== "a11ylens-panel") return;
+    if (ev.data.type === "TOGGLE_DRAWER_COLLAPSE" && dockShadow) {
+      const drawerWrap = dockShadow.getElementById("drawerWrap");
+      const handleChevron = dockShadow.getElementById("handleChevron");
+      drawerCollapsed = !drawerCollapsed;
+      if (drawerWrap) drawerWrap.classList.toggle("collapsed", drawerCollapsed);
+      if (handleChevron) handleChevron.textContent = drawerCollapsed ? "◀" : "▶";
+      applyPagePushMargin();
+    } else if (ev.data.type === "CLOSE_INPAGE_DRAWER") {
+      closeInPageDrawer(true);
+    }
+  });
+
+
+  // --- v15.0: LIVE CLICK-TO-INSPECT ENGINE WITH ANNOTATED VISUAL INDICATOR, SCREENSHOT PATH & COPY-FOR-DOC ---
+  const CONTENT_WCAG_REF = {
+    "1.1.1": { name: "Non-text Content", url: "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html" },
+    "1.3.1": { name: "Info and Relationships", url: "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html" },
+    "1.3.2": { name: "Meaningful Sequence", url: "https://www.w3.org/WAI/WCAG22/Understanding/meaningful-sequence.html" },
+    "1.3.3": { name: "Sensory Characteristics", url: "https://www.w3.org/WAI/WCAG22/Understanding/sensory-characteristics.html" },
+    "1.3.5": { name: "Identify Input Purpose", url: "https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html" },
+    "1.4.1": { name: "Use of Color", url: "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html" },
+    "1.4.3": { name: "Contrast (Minimum)", url: "https://webaim.org/resources/contrastchecker/" },
+    "1.4.11": { name: "Non-text Contrast", url: "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html" },
+    "1.4.12": { name: "Text Spacing", url: "https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html" },
+    "2.1.1": { name: "Keyboard", url: "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html" },
+    "2.1.2": { name: "No Keyboard Trap", url: "https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html" },
+    "2.4.1": { name: "Bypass Blocks", url: "https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html" },
+    "2.4.2": { name: "Page Titled", url: "https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html" },
+    "2.4.3": { name: "Focus Order", url: "https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html" },
+    "2.4.4": { name: "Link Purpose (In Context)", url: "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html" },
+    "2.4.6": { name: "Headings and Labels", url: "https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html" },
+    "2.4.7": { name: "Focus Visible", url: "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html" },
+    "2.5.8": { name: "Target Size (Minimum)", url: "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html" },
+    "3.1.1": { name: "Language of Page", url: "https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html" },
+    "3.3.1": { name: "Error Identification", url: "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html" },
+    "3.3.2": { name: "Labels or Instructions", url: "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html" },
+    "3.3.3": { name: "Error Suggestion", url: "https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html" },
+    "4.1.2": { name: "Name, Role, Value", url: "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html" },
+    "4.1.3": { name: "Status Messages", url: "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html" }
+  };
+
+  function escapeInspectHtml(s) {
+    return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function buildScreenshotPaths(metrics, isIssue) {
+    const now = new Date();
+    const pad2 = (n) => String(n).padStart(2, "0");
+    const ts = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}_${pad2(now.getHours())}${pad2(now.getMinutes())}${pad2(now.getSeconds())}`;
+    const routeSlug = String(metrics.routePath || "page")
+      .replace(/^\/+|\/+$/g, "")
+      .replace(/[^a-zA-Z0-9]+/g, "-")
+      .slice(0, 28) || "home";
+    const selSlug = String(metrics.uniqueSelector || metrics.tagName || "element")
+      .replace(/[^a-zA-Z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 30) || "el";
+    const statusTag = isIssue ? "ISSUE" : "PASSED";
+    const fname = `a11ylens_${ts}_${routeSlug}_${selSlug}_${statusTag}.png`;
+    return {
+      fileName: fname,
+      subPath: `A11yLens_Shots/${fname}`,
+      displayPath: `Downloads/A11yLens_Shots/${fname}`
+    };
+  }
+
+  function drawRoundedRectPath(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function annotateScreenshotWithIndicator(rawDataUrl, targetRect, opts) {
+    return new Promise((resolve) => {
+      if (!rawDataUrl) {
+        resolve(null);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const scale = img.width / Math.max(1, window.innerWidth);
+          const footerH = Math.round(46 * scale);
+          const canvas = document.createElement("canvas");
+          canvas.width = img.width;
+          canvas.height = img.height + footerH;
+          const ctx = canvas.getContext("2d");
+
+          // 1. Draw clean base screenshot
+          ctx.drawImage(img, 0, 0);
+
+          const isIssue = Boolean(opts.isIssue);
+          const accent = isIssue ? "#dc2626" : "#16a34a";
+          const accentDark = isIssue ? "#991b1b" : "#166534";
+
+          const pad = Math.round(5 * scale);
+          const bx = Math.max(2, Math.round(targetRect.left * scale) - pad);
+          const by = Math.max(2, Math.round(targetRect.top * scale) - pad);
+          const bw = Math.min(img.width - bx - 2, Math.max(Math.round(18 * scale), Math.round(targetRect.width * scale) + pad * 2));
+          const bh = Math.min(img.height - by - 2, Math.max(Math.round(18 * scale), Math.round(targetRect.height * scale) + pad * 2));
+
+          // 2. Subtle peripheral spotlight dim around non-target area (keeps target 100% true-color!)
+          ctx.fillStyle = "rgba(15, 23, 42, 0.16)";
+          ctx.fillRect(0, 0, img.width, by);
+          ctx.fillRect(0, by + bh, img.width, Math.max(0, img.height - (by + bh)));
+          ctx.fillRect(0, by, bx, bh);
+          ctx.fillRect(bx + bw, by, Math.max(0, img.width - (bx + bw)), bh);
+
+          // 3. White outer contrast halo + crisp status bounding box
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = Math.max(2, Math.round(6 * scale));
+          ctx.strokeRect(bx, by, bw, bh);
+
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = Math.max(2, Math.round(3.5 * scale));
+          ctx.strokeRect(bx, by, bw, bh);
+
+          // 4. Extra-bold L-shaped corner target reticle brackets
+          const cLen = Math.min(Math.round(18 * scale), Math.max(Math.round(8 * scale), Math.floor(Math.min(bw, bh) * 0.42)));
+          ctx.strokeStyle = accentDark;
+          ctx.lineWidth = Math.max(3, Math.round(5.5 * scale));
+          ctx.beginPath();
+          // Top-left
+          ctx.moveTo(bx - 1, by + cLen); ctx.lineTo(bx - 1, by - 1); ctx.lineTo(bx + cLen, by - 1);
+          // Top-right
+          ctx.moveTo(bx + bw - cLen, by - 1); ctx.lineTo(bx + bw + 1, by - 1); ctx.lineTo(bx + bw + 1, by + cLen);
+          // Bottom-left
+          ctx.moveTo(bx - 1, by + bh - cLen); ctx.lineTo(bx - 1, by + bh + 1); ctx.lineTo(bx + cLen, by + bh + 1);
+          // Bottom-right
+          ctx.moveTo(bx + bw - cLen, by + bh + 1); ctx.lineTo(bx + bw + 1, by + bh + 1); ctx.lineTo(bx + bw + 1, by + bh - cLen);
+          ctx.stroke();
+
+          // 5. Directional Callout Pointer Arrow + Visual Status Indicator Pill Badge
+          const badgeLabel = opts.badgeText || (isIssue ? "⚠ ISSUE FOUND" : "✓ PASSED");
+          const fontPx = Math.max(11, Math.round(12.5 * scale));
+          ctx.font = `800 ${fontPx}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+          const textW = ctx.measureText(badgeLabel).width;
+          const pillPadX = Math.round(12 * scale);
+          const pillH = Math.round(28 * scale);
+          const pillW = Math.min(img.width - Math.round(20 * scale), Math.round(textW + pillPadX * 2));
+          const gap = Math.round(18 * scale);
+
+          // Decide whether callout sits above or below target box
+          const placeAbove = by >= (pillH + gap + Math.round(10 * scale));
+          const pillY = placeAbove
+            ? Math.max(Math.round(6 * scale), by - gap - pillH)
+            : Math.min(img.height - pillH - Math.round(6 * scale), by + bh + gap);
+          const targetCenterX = bx + bw / 2;
+          const pillX = Math.max(
+            Math.round(10 * scale),
+            Math.min(img.width - pillW - Math.round(10 * scale), Math.round(targetCenterX - pillW / 2))
+          );
+
+          // Pointer stem + arrowhead pointing at target box edge
+          const arrowTipX = Math.max(bx + Math.round(8 * scale), Math.min(bx + bw - Math.round(8 * scale), Math.round(targetCenterX)));
+          const arrowTipY = placeAbove ? by - Math.round(3 * scale) : by + bh + Math.round(3 * scale);
+          const arrowBaseY = placeAbove ? pillY + pillH : pillY;
+          const headSz = Math.round(8 * scale);
+
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = Math.max(2, Math.round(5 * scale));
+          ctx.beginPath();
+          ctx.moveTo(arrowTipX, arrowBaseY);
+          ctx.lineTo(arrowTipX, arrowTipY);
+          ctx.stroke();
+
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = Math.max(2, Math.round(3 * scale));
+          ctx.beginPath();
+          ctx.moveTo(arrowTipX, arrowBaseY);
+          ctx.lineTo(arrowTipX, arrowTipY);
+          ctx.stroke();
+
+          ctx.fillStyle = accent;
+          ctx.beginPath();
+          if (placeAbove) {
+            ctx.moveTo(arrowTipX, arrowTipY);
+            ctx.lineTo(arrowTipX - headSz, arrowTipY - headSz);
+            ctx.lineTo(arrowTipX + headSz, arrowTipY - headSz);
+          } else {
+            ctx.moveTo(arrowTipX, arrowTipY);
+            ctx.lineTo(arrowTipX - headSz, arrowTipY + headSz);
+            ctx.lineTo(arrowTipX + headSz, arrowTipY + headSz);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          // Pill badge background + white border
+          ctx.save();
+          ctx.shadowColor = "rgba(15, 23, 42, 0.38)";
+          ctx.shadowBlur = Math.round(10 * scale);
+          drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, Math.round(7 * scale));
+          ctx.fillStyle = accentDark;
+          ctx.fill();
+          ctx.lineWidth = Math.max(1.5, Math.round(2 * scale));
+          ctx.strokeStyle = "#ffffff";
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.textBaseline = "middle";
+          ctx.fillText(badgeLabel, pillX + pillPadX, pillY + pillH / 2, pillW - pillPadX * 2);
+
+          // 6. Bottom Evidence Metadata Ribbon (Status Indicator + Element Path + Screenshot File Path)
+          const fy = img.height;
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(0, fy, canvas.width, footerH);
+          ctx.fillStyle = accent;
+          ctx.fillRect(0, fy, Math.round(8 * scale), footerH);
+
+          const metaFont1 = Math.max(10, Math.round(11.5 * scale));
+          const metaFont2 = Math.max(9, Math.round(10 * scale));
+          const padLeft = Math.round(16 * scale);
+
+          ctx.font = `700 ${metaFont1}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+          ctx.fillStyle = "#f8fafc";
+          const line1 = `${isIssue ? "🔴 [ISSUE FOUND]" : "🟢 [PASSED]"}  Element Path: ${opts.routePath || "/"}  →  ${opts.uniqueSelector || ""}`;
+          ctx.fillText(line1, padLeft, fy + Math.round(15 * scale), canvas.width - padLeft * 2);
+
+          ctx.font = `600 ${metaFont2}px ui-monospace, SFMono-Regular, Consolas, monospace`;
+          ctx.fillStyle = "#7dd3fc";
+          const line2 = `Screenshot Path: ${opts.screenshotPath || ""}  |  UI Region: ${opts.uiLocation || ""}`;
+          ctx.fillText(line2, padLeft, fy + Math.round(32 * scale), canvas.width - padLeft * 2);
+
+          resolve(canvas.toDataURL("image/png"));
+        } catch (err) {
+          resolve(rawDataUrl);
+        }
+      };
+      img.onerror = () => resolve(rawDataUrl);
+      img.src = rawDataUrl;
+    });
+  }
+
+  async function captureAnnotatedElementScreenshot(targetEl, validIssues, metrics, paths) {
+    const prevInspectVis = inspectHost ? inspectHost.style.visibility : "";
+    const prevDockVis = dockHost ? dockHost.style.visibility : "";
+    const prevSrVis = srBar ? srBar.style.visibility : "";
+    const prevOverlayVis = overlayContainer ? overlayContainer.style.visibility : "";
+
+    if (inspectHost) inspectHost.style.visibility = "hidden";
+    if (dockHost) dockHost.style.visibility = "hidden";
+    if (srBar) srBar.style.visibility = "hidden";
+    if (overlayContainer) overlayContainer.style.visibility = "hidden";
+
+    // Wait one paint cycle so overlays disappear cleanly before captureVisibleTab
+    await new Promise(r => requestAnimationFrame(() => setTimeout(r, 45)));
+
+    let rawDataUrl = null;
+    try {
+      const res = await new Promise((resolve) => {
+        chrome.runtime.sendMessage({ type: "CAPTURE_TAB_SCREENSHOT" }, (resp) => {
+          if (chrome.runtime.lastError || !resp || !resp.ok) resolve(null);
+          else resolve(resp.dataUrl);
+        });
+      });
+      rawDataUrl = res;
+    } catch (e) {}
+
+    if (inspectHost) inspectHost.style.visibility = prevInspectVis || "visible";
+    if (dockHost) dockHost.style.visibility = prevDockVis || "visible";
+    if (srBar) srBar.style.visibility = prevSrVis || "visible";
+    if (overlayContainer) overlayContainer.style.visibility = prevOverlayVis || "visible";
+
+    if (!rawDataUrl) return null;
+
+    const r = targetEl.getBoundingClientRect();
+    const isIssue = validIssues && validIssues.length > 0;
+    const shortSel = String(metrics.uniqueSelector || metrics.tagName).slice(0, 38);
+    let badgeText = `✓ PASSED (WCAG 2.2 AA • ${metrics.contrastRatio}:1) — ${shortSel}`;
+    if (isIssue) {
+      const top = validIssues[0];
+      badgeText = `⚠ ISSUE (${top.severity.toUpperCase()} • WCAG ${top.wcag}) — ${shortSel}`;
+    }
+
+    return await annotateScreenshotWithIndicator(rawDataUrl, r, {
+      isIssue,
+      badgeText,
+      routePath: metrics.routePath,
+      uniqueSelector: metrics.uniqueSelector,
+      uiLocation: metrics.uiLocation,
+      screenshotPath: paths.displayPath
+    });
+  }
+
+  function buildLiveInspectDocumentationBundle(payload) {
+    const m = payload.metrics || {};
+    const validIssues = payload.validIssues || [];
+    const advisoryIssues = payload.advisoryIssues || [];
+    const isIssue = payload.status === "ISSUE_FOUND" && validIssues.length > 0;
+    const shotPath = payload.screenshotPath || "Not captured";
+    const shotUrl = payload.screenshotUrl || "";
+
+    const indicatorBg = isIssue ? "#991b1b" : "#166534";
+    const indicatorBorder = isIssue ? "#dc2626" : "#16a34a";
+    const indicatorPillBg = isIssue ? "#fee2e2" : "#dcfce7";
+    const indicatorPillFg = isIssue ? "#991b1b" : "#166534";
+    const topSeverity = isIssue ? validIssues[0].severity.toUpperCase() : "COMPLIANT";
+    const indicatorText = isIssue
+      ? `🔴 ISSUE FOUND — ${validIssues.length} Valid WCAG 2.2 Defect${validIssues.length > 1 ? "s" : ""} (Highest Severity: ${topSeverity})`
+      : `🟢 PASSED — 0 Valid WCAG 2.2 Defects (Verified Compliant Element)`;
+
+    let findingsHtml = "";
+    let findingsPlain = "";
+
+    if (isIssue) {
+      findingsHtml = validIssues.map((iss, i) => {
+        const ref = CONTENT_WCAG_REF[iss.wcag] || { name: "WCAG 2.2 Criterion", url: "https://www.w3.org/TR/WCAG22/" };
+        return `
+          <div style="border:1px solid #fecaca;border-left:4px solid #dc2626;background:#fffafa;padding:10px 12px;border-radius:5px;margin:8px 0;">
+            <div style="font-size:12px;font-weight:bold;color:#991b1b;margin-bottom:4px;">
+              Finding ${i + 1}: [${escapeInspectHtml(iss.severity.toUpperCase())}] ${escapeInspectHtml(iss.summary)}
+            </div>
+            <div style="font-size:12px;margin-bottom:4px;">
+              <strong>Category:</strong> ${escapeInspectHtml(iss.category)} (${escapeInspectHtml(iss.pour)}) &nbsp;|&nbsp;
+              <strong>WCAG 2.2:</strong> <a href="${escapeInspectHtml(ref.url)}">${escapeInspectHtml(iss.wcag)} ${escapeInspectHtml(ref.name)} (Level ${escapeInspectHtml(iss.level)})</a> &nbsp;|&nbsp;
+              <strong>Verdict:</strong> ${escapeInspectHtml(iss.verdict)}
+            </div>
+            <div style="font-size:12px;margin-bottom:4px;"><strong>Root Cause:</strong> ${escapeInspectHtml(iss.rootCause)}</div>
+            <div style="font-size:12px;margin-bottom:4px;"><strong>User Impact:</strong> ${escapeInspectHtml(iss.explanation)}</div>
+            <div style="font-size:12px;margin-bottom:3px;"><strong>Recommended Fix (HTML / ARIA / CSS):</strong></div>
+            <pre style="background:#1e293b;color:#f8fafc;padding:8px 10px;border-radius:4px;font-size:11.5px;white-space:pre-wrap;margin:0;">${escapeInspectHtml(iss.ariaFix)}</pre>
+          </div>
+        `;
+      }).join("");
+
+      findingsPlain = validIssues.map((iss, i) => {
+        const ref = CONTENT_WCAG_REF[iss.wcag] || { name: "WCAG 2.2", url: "https://www.w3.org/TR/WCAG22/" };
+        return [
+          `FINDING ${i + 1}: [${iss.severity.toUpperCase()}] ${iss.summary}`,
+          `  Category: ${iss.category} (${iss.pour}) | Verdict: ${iss.verdict}`,
+          `  WCAG 2.2: ${iss.wcag} ${ref.name} (Level ${iss.level}) — ${ref.url}`,
+          `  Root Cause: ${iss.rootCause}`,
+          `  User Impact: ${iss.explanation}`,
+          `  Suggested Fix:\n${iss.ariaFix}`
+        ].join("\n");
+      }).join("\n\n");
+    } else {
+      const advNote = advisoryIssues.length > 0
+        ? `<p style="font-size:12px;color:#92400e;background:#fef3c7;padding:6px 8px;border-radius:4px;"><strong>Advisory Note:</strong> 0 normative WCAG failures (${advisoryIssues.length} optional review item: ${escapeInspectHtml(advisoryIssues[0].summary)}).</p>`
+        : "";
+      findingsHtml = `
+        <div style="border:1px solid #bbf7d0;border-left:4px solid #16a34a;background:#f0fdf4;padding:10px 12px;border-radius:5px;margin:8px 0;font-size:12.5px;color:#14532d;">
+          <strong>✓ Verified Compliance Metrics:</strong>
+          Role: <code>${escapeInspectHtml(m.role)}</code> &nbsp;|&nbsp;
+          Accessible Name: <strong>"${escapeInspectHtml(m.accessibleName)}"</strong> &nbsp;|&nbsp;
+          Contrast Ratio: <strong>${m.contrastRatio}:1</strong> (Required &ge; ${m.contrastMinReq}:1) &nbsp;|&nbsp;
+          Target Size: <strong>${m.width}&times;${m.height}px</strong> &nbsp;|&nbsp;
+          Keyboard Focus: <strong>${m.focusable ? "Focusable" : "Static / Non-Tab"}</strong>
+        </div>
+        ${advNote}
+      `;
+      findingsPlain = [
+        `VERIFIED COMPLIANCE METRICS:`,
+        `  Role: ${m.role} | Accessible Name: "${m.accessibleName}"`,
+        `  Contrast Ratio: ${m.contrastRatio}:1 (Required >= ${m.contrastMinReq}:1)`,
+        `  Target Size: ${m.width}x${m.height}px | Keyboard Focus: ${m.focusable ? "Focusable" : "Static"}`
+      ].join("\n");
+    }
+
+    const shotHtml = shotUrl
+      ? `<div style="margin-top:10px;">
+          <p style="margin:0 0 5px 0;font-size:12.5px;"><strong>Annotated Screenshot Evidence (with Visual Target Indicator):</strong><br/>
+          <span style="font-size:11.5px;color:#475569;">File Path: <code>${escapeInspectHtml(shotPath)}</code></span></p>
+          <img src="${shotUrl}" style="max-width:680px;width:100%;border:2px solid ${indicatorBorder};border-radius:6px;display:block;" alt="Annotated accessibility inspection screenshot with indicator" />
+        </div>`
+      : "";
+
+    const richHtml = `
+      <div style="font-family:Calibri,Arial,sans-serif;border:2px solid ${indicatorBorder};border-radius:8px;overflow:hidden;margin-bottom:16px;background:#ffffff;color:#0f172a;">
+        <div style="background:${indicatorBg};color:#ffffff;padding:10px 14px;font-size:14px;font-weight:bold;">
+          ${escapeInspectHtml(indicatorText)}
+        </div>
+        <div style="padding:12px 16px;">
+          <table style="border-collapse:collapse;width:100%;font-size:12.5px;margin-bottom:10px;">
+            <tr>
+              <td style="padding:5px 8px;border:1px solid #cbd5e1;background:#f8fafc;width:185px;"><strong>Status Indicator</strong></td>
+              <td style="padding:5px 8px;border:1px solid #cbd5e1;background:${indicatorPillBg};color:${indicatorPillFg};font-weight:bold;">${escapeInspectHtml(indicatorText)}</td>
+            </tr>
+            <tr>
+              <td style="padding:5px 8px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Page URL &amp; Route Path</strong></td>
+              <td style="padding:5px 8px;border:1px solid #cbd5e1;"><a href="${escapeInspectHtml(m.pageUrl)}">${escapeInspectHtml(m.pageUrl)}</a><br/><code>Route: ${escapeInspectHtml(m.routePath)}</code></td>
+            </tr>
+            <tr>
+              <td style="padding:5px 8px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>UI Region &amp; Position</strong></td>
+              <td style="padding:5px 8px;border:1px solid #cbd5e1;"><strong>${escapeInspectHtml(m.uiRegion)}</strong> &bull; ${escapeInspectHtml(m.uiLocation)}</td>
+            </tr>
+            <tr>
+              <td style="padding:5px 8px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Element CSS Selector Path</strong></td>
+              <td style="padding:5px 8px;border:1px solid #cbd5e1;"><code>&lt;${escapeInspectHtml(m.tagName)}&gt;</code> &rarr; <code>${escapeInspectHtml(m.uniqueSelector)}</code></td>
+            </tr>
+            <tr>
+              <td style="padding:5px 8px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>XPath &amp; DOM Path</strong></td>
+              <td style="padding:5px 8px;border:1px solid #cbd5e1;"><strong>XPath:</strong> <code>${escapeInspectHtml(m.xpath)}</code><br/><strong>DOM:</strong> <code>${escapeInspectHtml(m.domPath)}</code></td>
+            </tr>
+            <tr>
+              <td style="padding:5px 8px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Screenshot File Path</strong></td>
+              <td style="padding:5px 8px;border:1px solid #cbd5e1;"><code>${escapeInspectHtml(shotPath)}</code></td>
+            </tr>
+            <tr>
+              <td style="padding:5px 8px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Screen Reader (NVDA/JAWS)</strong></td>
+              <td style="padding:5px 8px;border:1px solid #cbd5e1;font-family:Consolas,monospace;">"${escapeInspectHtml(m.srScript)}"</td>
+            </tr>
+          </table>
+          ${findingsHtml}
+          ${shotHtml}
+        </div>
+      </div>
+    `.trim();
+
+    const plainText = [
+      `============================================================`,
+      `A11YLENS LIVE ELEMENT INSPECTION — ${indicatorText}`,
+      `============================================================`,
+      `STATUS INDICATOR : ${isIssue ? "ISSUE FOUND (" + topSeverity + ")" : "PASSED (WCAG 2.2 COMPLIANT)"}`,
+      `PAGE URL         : ${m.pageUrl}`,
+      `ROUTE PATH       : ${m.routePath}`,
+      `UI REGION & POS  : ${m.uiRegion} | ${m.uiLocation}`,
+      `CSS SELECTOR PATH: ${m.uniqueSelector}`,
+      `XPATH LOCATOR    : ${m.xpath}`,
+      `DOM BREADCRUMB   : ${m.domPath}`,
+      `SCREENSHOT PATH  : ${shotPath}`,
+      `SR ANNOUNCEMENT  : "${m.srScript}"`,
+      `------------------------------------------------------------`,
+      findingsPlain,
+      `============================================================`
+    ].join("\n");
+
+    return { richHtml, plainText };
+  }
+
+  async function copyRichBundleToClipboard(richHtml, plainText) {
+    // 1. Primary modern ClipboardItem API (works on HTTPS & localhost)
+    if (navigator.clipboard && typeof ClipboardItem !== "undefined") {
+      try {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            "text/html": new Blob([richHtml], { type: "text/html" }),
+            "text/plain": new Blob([plainText], { type: "text/plain" })
+          })
+        ]);
+        return { ok: true, mode: "rich-clipboard-api" };
+      } catch (e) {}
+    }
+
+    // 2. Rich-HTML contenteditable selection fallback (works on HTTP internal dev/QA servers too!)
+    try {
+      const host = document.createElement("div");
+      host.contentEditable = "true";
+      host.setAttribute("aria-hidden", "true");
+      host.style.cssText = "position:fixed;left:-99999px;top:0;width:680px;opacity:0;pointer-events:none;z-index:-1;";
+      host.innerHTML = richHtml;
+      document.body.appendChild(host);
+
+      const range = document.createRange();
+      range.selectNodeContents(host);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      const copied = document.execCommand("copy");
+      sel.removeAllRanges();
+      host.remove();
+      if (copied) return { ok: true, mode: "rich-exec-command" };
+    } catch (e2) {}
+
+    // 3. Plain-text fallback
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(plainText);
+      return { ok: true, mode: "plain-text" };
+    }
+    return { ok: false, mode: "failed" };
+  }
+
+  function triggerScreenshotDownload(payload, saveAsDialog, cb) {
+    if (!payload || !payload.screenshotUrl) {
+      if (cb) cb({ ok: false });
+      return;
+    }
+    chrome.runtime.sendMessage(
+      {
+        type: "DOWNLOAD_SCREENSHOT",
+        dataUrl: payload.screenshotUrl,
+        subPath: payload.screenshotSubPath,
+        saveAs: Boolean(saveAsDialog)
+      },
+      (res) => {
+        if (chrome.runtime.lastError) {
+          if (cb) cb({ ok: false });
+        } else if (cb) {
+          cb(res || { ok: false });
+        }
+      }
+    );
+  }
+
+  function ensureInspectHost() {
+    if (inspectHost && document.body.contains(inspectHost)) return inspectShadow;
+    inspectHost = document.createElement("div");
+    inspectHost.id = "__a11ylens_inspect_host__";
+    inspectHost.setAttribute("aria-hidden", "true");
+    inspectHost.style.cssText = "position:absolute;top:0;left:0;width:0;height:0;z-index:2147483647;pointer-events:none;";
+    inspectShadow = inspectHost.attachShadow({ mode: "open" });
+
+    inspectShadow.innerHTML = `
+      <style>
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .hover-box {
+          position: absolute;
+          border: 2px dashed #0284c7;
+          background: rgba(2, 132, 199, 0.08);
+          border-radius: 4px;
+          pointer-events: none;
+          display: none;
+          transition: top 0.04s linear, left 0.04s linear, width 0.04s linear, height 0.04s linear;
+        }
+        .hover-tag {
+          position: absolute;
+          top: -22px;
+          left: -2px;
+          background: #0f172a;
+          color: #38bdf8;
+          font: 700 10.5px/16px ui-monospace, SFMono-Regular, Consolas, monospace;
+          padding: 2px 7px;
+          border-radius: 4px;
+          white-space: nowrap;
+          box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        .select-box {
+          position: absolute;
+          border: 3px solid #16a34a;
+          background: rgba(22, 163, 74, 0.10);
+          border-radius: 5px;
+          pointer-events: none;
+          display: none;
+          box-shadow: 0 0 0 2px #fff;
+        }
+        .select-box.is-issue {
+          border-color: #dc2626;
+          background: rgba(220, 38, 38, 0.12);
+        }
+        .select-badge {
+          position: absolute;
+          top: -24px;
+          left: -3px;
+          background: #166534;
+          color: #fff;
+          font-size: 10.5px;
+          font-weight: 800;
+          padding: 2px 8px;
+          border-radius: 4px;
+          white-space: nowrap;
+          border: 1.5px solid #fff;
+          box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        .select-box.is-issue .select-badge { background: #991b1b; }
+        .inspect-card {
+          position: fixed;
+          width: 420px;
+          max-width: calc(100vw - 24px);
+          max-height: 80vh;
+          overflow-y: auto;
+          background: #ffffff;
+          color: #0f172a;
+          border-radius: 10px;
+          border: 2px solid #cbd5e1;
+          box-shadow: 0 18px 40px rgba(15, 23, 42, 0.42);
+          pointer-events: auto;
+          display: none;
+          z-index: 10;
+          font-size: 12px;
+          line-height: 1.45;
+        }
+        .inspect-card.is-issue { border-color: #dc2626; }
+        .inspect-card.is-pass { border-color: #16a34a; }
+        .ic-hdr {
+          padding: 8px 10px;
+          color: #fff;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 6px;
+          position: sticky;
+          top: 0;
+          z-index: 2;
+        }
+        .ic-hdr.hdr-issue { background: linear-gradient(135deg, #991b1b 0%, #dc2626 100%); }
+        .ic-hdr.hdr-pass { background: linear-gradient(135deg, #166534 0%, #16a34a 100%); }
+        .ic-hdr-title { font-weight: 800; font-size: 12px; display: flex; align-items: center; gap: 5px; }
+        .ic-hdr-btns { display: flex; align-items: center; gap: 4px; }
+        .ic-top-btn {
+          background: #0f172a;
+          border: 1px solid rgba(255,255,255,0.45);
+          color: #fff;
+          border-radius: 5px;
+          padding: 3px 8px;
+          font-size: 10.5px;
+          font-weight: 700;
+          cursor: pointer;
+          white-space: nowrap;
+        }
+        .ic-top-btn:hover { background: #0284c7; border-color: #fff; }
+        .ic-close {
+          background: rgba(255,255,255,0.18);
+          border: 1px solid rgba(255,255,255,0.35);
+          color: #fff;
+          border-radius: 5px;
+          padding: 3px 7px;
+          font-size: 10.5px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+        .ic-close:hover { background: rgba(255,255,255,0.32); }
+        .ic-body { padding: 10px 12px; }
+        .ic-path-box {
+          font-size: 10.5px;
+          background: #f0f9ff;
+          color: #0c4a6e;
+          padding: 6px 8px;
+          border-radius: 6px;
+          border: 1px solid #bae6fd;
+          border-left: 3px solid #0284c7;
+          margin-bottom: 7px;
+          word-break: break-all;
+        }
+        .ic-path-box code {
+          font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+          background: rgba(255,255,255,0.85);
+          padding: 1px 4px;
+          border-radius: 3px;
+          color: #0369a1;
+        }
+        .ic-shot-path {
+          font-size: 10.5px;
+          background: #f8fafc;
+          color: #334155;
+          padding: 5px 8px;
+          border-radius: 5px;
+          border: 1px solid #cbd5e1;
+          margin-bottom: 7px;
+          word-break: break-all;
+        }
+        .ic-shot-path code {
+          font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+          color: #0f172a;
+          font-weight: 700;
+        }
+        .ic-shot-img {
+          width: 100%;
+          border-radius: 6px;
+          border: 1.5px solid #cbd5e1;
+          margin: 6px 0;
+          display: block;
+        }
+        .ic-sr {
+          font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+          font-size: 10.8px;
+          background: #0f172a;
+          color: #38bdf8;
+          padding: 5px 8px;
+          border-radius: 5px;
+          margin: 6px 0;
+          word-break: break-word;
+        }
+        .ic-issue-item {
+          border: 1px solid #fecaca;
+          border-left: 4px solid #dc2626;
+          background: #fff;
+          border-radius: 6px;
+          padding: 8px 9px;
+          margin-bottom: 8px;
+        }
+        .ic-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
+        .ic-pill {
+          font-size: 9.5px;
+          font-weight: 800;
+          padding: 1px 6px;
+          border-radius: 999px;
+          text-transform: uppercase;
+        }
+        .p-crit { background: #fee2e2; color: #991b1b; }
+        .p-ser { background: #ffedd5; color: #9a3412; }
+        .p-mod { background: #fef9c3; color: #854d0e; }
+        .p-min { background: #e0f2fe; color: #075985; }
+        .p-cat { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; text-transform: none; }
+        .ic-sum { font-weight: 800; font-size: 12px; color: #0f172a; margin-bottom: 4px; }
+        .ic-root {
+          font-size: 11px;
+          background: #fffbeb;
+          border: 1px solid #fde68a;
+          border-left: 3px solid #d97706;
+          padding: 5px 7px;
+          border-radius: 4px;
+          color: #334155;
+          margin-bottom: 5px;
+        }
+        .ic-fix {
+          font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+          font-size: 10px;
+          background: #1e293b;
+          color: #e2e8f0;
+          padding: 6px 8px;
+          border-radius: 4px;
+          white-space: pre-wrap;
+          word-break: break-word;
+          margin: 5px 0;
+        }
+        .ic-actions { display: flex; gap: 5px; justify-content: flex-end; margin-top: 6px; flex-wrap: wrap; }
+        .ic-btn {
+          background: #0f172a;
+          color: #fff;
+          border: none;
+          border-radius: 4px;
+          padding: 4px 9px;
+          font-size: 10.5px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+        .ic-btn:hover { background: #0284c7; }
+        .ic-btn-primary { background: #0284c7; }
+        .ic-btn-primary:hover { background: #0369a1; }
+        .ic-btn-green { background: #15803d; }
+        .ic-btn-green:hover { background: #166534; }
+        .pass-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 5px 8px;
+          background: #f0fdf4;
+          border: 1px solid #bbf7d0;
+          padding: 7px 9px;
+          border-radius: 6px;
+          font-size: 11px;
+          color: #14532d;
+        }
+      </style>
+      <div class="hover-box" id="hoverBox"><div class="hover-tag" id="hoverTag"></div></div>
+      <div class="select-box" id="selectBox"><div class="select-badge" id="selectBadge"></div></div>
+      <div class="inspect-card" id="inspectCard"></div>
+    `;
+
+    document.body.appendChild(inspectHost);
+    return inspectShadow;
+  }
+
+  function isOurExtensionNode(node) {
+    if (!node) return true;
+    const el = node.nodeType === 1 ? node : node.parentElement;
+    if (!el) return true;
+    if (el.id && el.id.startsWith("__a11ylens")) return true;
+    if (dockHost && (el === dockHost || dockHost.contains(el))) return true;
+    if (inspectHost && (el === inspectHost || inspectHost.contains(el))) return true;
+    if (srBar && (el === srBar || srBar.contains(el))) return true;
+    if (overlayContainer && (el === overlayContainer || overlayContainer.contains(el))) return true;
+    return false;
+  }
+
+  function resolveInspectTarget(rawEl) {
+    if (!rawEl || rawEl.nodeType !== 1) return document.body;
+    const ctrl = rawEl.closest("button, a[href], input, select, textarea, summary, [role='button'], [role='link'], [role='combobox'], [role='checkbox'], [role='radio'], [role='tab'], [role='switch']");
+    if (ctrl && ctrl !== rawEl) {
+      const tag = rawEl.tagName.toLowerCase();
+      if (["svg", "path", "g", "rect", "circle", "polygon", "use", "i", "span", "strong", "em", "b", "img"].includes(tag)) {
+        return ctrl;
+      }
+    }
+    if (rawEl.tagName === "LABEL" && rawEl.htmlFor) {
+      const linked = document.getElementById(rawEl.htmlFor);
+      if (linked) return linked;
+    }
+    return rawEl;
+  }
+
+  function computeElementLiveMetrics(el) {
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    const rawFg = parseRgb(cs.color) || { r: 0, g: 0, b: 0, a: 1 };
+    const bg = getEffectiveBg(el);
+    const elOp = parseFloat(cs.opacity);
+    const effA = rawFg.a * (isNaN(elOp) ? 1 : elOp);
+    const fg = effA < 0.99 ? blendColors({ ...rawFg, a: effA }, bg) : rawFg;
+    const ratio = +contrastRatio(fg, bg).toFixed(2);
+    const fontSize = parseFloat(cs.fontSize) || 16;
+    const fontWeight = parseInt(cs.fontWeight, 10) || (cs.fontWeight === "bold" ? 700 : 400);
+    const isLarge = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700);
+    const minReq = isLarge ? 3.0 : 4.5;
+
+    const nameInfo = getAccessibleNameInfo(el);
+    const role = getEffectiveRole(el);
+    const sr = generateSrScript(el, srStyle) || `${(el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 60) || "<" + el.tagName.toLowerCase() + ">"}  •  ${role}`;
+    const focusable = el.matches('a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])');
+
+    return {
+      tagName: el.tagName.toLowerCase(),
+      role,
+      accessibleName: nameInfo.name || "(none)",
+      nameSource: nameInfo.source,
+      srScript: sr,
+      fgHex: rgbToHex(fg),
+      bgHex: rgbToHex(bg),
+      contrastRatio: ratio,
+      contrastMinReq: minReq,
+      contrastPasses: ratio >= minReq - 0.02,
+      width: Math.round(r.width),
+      height: Math.round(r.height),
+      focusable,
+      pageUrl: location.href,
+      routePath: (location.pathname || "/") + (location.search || "") + (location.hash || ""),
+      uiRegion: getUiRegion(el),
+      uiLocation: getUiLocation(el),
+      uniqueSelector: getUniqueSelector(el),
+      xpath: getXPath(el),
+      domPath: getDomPath(el)
+    };
+  }
+
+  function positionInspectPopover(card, targetRect) {
+    card.style.display = "block";
+    const cardW = Math.min(420, window.innerWidth - 24);
+    const cardH = Math.min(card.offsetHeight || 320, window.innerHeight * 0.80);
+    let top = targetRect.bottom + 12;
+    if (top + cardH > window.innerHeight - 12) {
+      top = Math.max(12, targetRect.top - cardH - 12);
+    }
+    let left = targetRect.left;
+    if (left + cardW > window.innerWidth - 12) {
+      left = Math.max(12, window.innerWidth - cardW - 12);
+    }
+    left = Math.max(12, left);
+    card.style.top = `${Math.round(top)}px`;
+    card.style.left = `${Math.round(left)}px`;
+  }
+
+  function renderOnPageInspectionCard(targetEl, payload) {
+    ensureInspectHost();
+    const hoverBox = inspectShadow.getElementById("hoverBox");
+    const selectBox = inspectShadow.getElementById("selectBox");
+    const selectBadge = inspectShadow.getElementById("selectBadge");
+    const card = inspectShadow.getElementById("inspectCard");
+    if (hoverBox) hoverBox.style.display = "none";
+
+    const validIssues = payload.validIssues || [];
+    const advisoryIssues = payload.advisoryIssues || [];
+    const metrics = payload.metrics || {};
+    const r = targetEl.getBoundingClientRect();
+    const hasValidIssue = validIssues.length > 0;
+
+    selectBox.className = "select-box" + (hasValidIssue ? " is-issue" : "");
+    selectBox.style.display = "block";
+    selectBox.style.top = `${r.top + window.scrollY - 3}px`;
+    selectBox.style.left = `${r.left + window.scrollX - 3}px`;
+    selectBox.style.width = `${Math.max(14, r.width + 6)}px`;
+    selectBox.style.height = `${Math.max(14, r.height + 6)}px`;
+    if (selectBadge) {
+      selectBadge.textContent = hasValidIssue
+        ? `⚠ ISSUE (${validIssues[0].severity.toUpperCase()} • WCAG ${validIssues[0].wcag})`
+        : `✓ PASSED (WCAG 2.2)`;
+    }
+
+    card.className = "inspect-card " + (hasValidIssue ? "is-issue" : "is-pass");
+
+    const pathBlockHtml = `
+      <div class="ic-path-box">
+        <div><strong>📍 Route &amp; Region:</strong> <code>${escapeInspectHtml(metrics.routePath)}</code> &bull; ${escapeInspectHtml(metrics.uiRegion)}</div>
+        <div><strong>CSS Path:</strong> <code>${escapeInspectHtml(metrics.uniqueSelector)}</code></div>
+        <div><strong>XPath:</strong> <code>${escapeInspectHtml(metrics.xpath)}</code></div>
+      </div>
+      <div class="ic-shot-path">
+        <strong>🖼️ Screenshot Path:</strong> <code>${escapeInspectHtml(payload.screenshotPath || "Capturing...")}</code>
+      </div>
+    `;
+
+    const shotPreviewHtml = payload.screenshotUrl
+      ? `<img src="${payload.screenshotUrl}" class="ic-shot-img" alt="Annotated screenshot with target indicator" />`
+      : "";
+
+    const bottomActionsHtml = `
+      <div class="ic-actions">
+        <button type="button" class="ic-btn ic-copy-paths-btn" title="Copy URL, CSS Selector, XPath, and Screenshot Path">Copy Paths</button>
+        <button type="button" class="ic-btn ic-btn-green ic-save-png-btn" title="Download annotated indicator PNG to Downloads/A11yLens_Shots/">💾 Save PNG</button>
+        <button type="button" class="ic-btn ic-btn-primary ic-copy-doc-btn" title="Copy organized documentation card with embedded indicator screenshot, paths &amp; verdict">📋 Copy for Doc</button>
+      </div>
+    `;
+
+    if (hasValidIssue) {
+      const sevClass = (s) => s === "critical" ? "p-crit" : s === "serious" ? "p-ser" : s === "moderate" ? "p-mod" : "p-min";
+      const itemsHtml = validIssues.map((iss, idx) => `
+        <div class="ic-issue-item">
+          <div class="ic-pills">
+            <span class="ic-pill ${sevClass(iss.severity)}">${escapeInspectHtml(iss.severity)}</span>
+            <span class="ic-pill p-cat">${escapeInspectHtml(iss.category)}</span>
+            <span class="ic-pill p-cat">WCAG ${escapeInspectHtml(iss.wcag)} (${escapeInspectHtml(iss.level)})</span>
+          </div>
+          <div class="ic-sum">${idx + 1}. ${escapeInspectHtml(iss.summary)}</div>
+          <div class="ic-root"><strong>Root Cause:</strong> ${escapeInspectHtml(iss.rootCause)}</div>
+          <div class="ic-fix">${escapeInspectHtml(iss.ariaFix)}</div>
+          <div class="ic-actions">
+            <button type="button" class="ic-btn ic-copy-fix" data-fix="${escapeInspectHtml(iss.ariaFix)}">Copy Fix</button>
+          </div>
+        </div>
+      `).join("");
+
+      card.innerHTML = `
+        <div class="ic-hdr hdr-issue">
+          <div class="ic-hdr-title">🔴 ISSUE FOUND (${validIssues.length})</div>
+          <div class="ic-hdr-btns">
+            <button type="button" class="ic-top-btn ic-copy-doc-btn" title="Copy full issue card + annotated screenshot + paths for Docs/Word">📋 Copy for Doc</button>
+            <button type="button" class="ic-top-btn ic-save-png-btn" title="Save annotated PNG">💾 PNG</button>
+            <button type="button" class="ic-close" id="icCloseBtn" title="Close (Esc)">✕</button>
+          </div>
+        </div>
+        <div class="ic-body">
+          ${pathBlockHtml}
+          <div class="ic-sr">SR: "${escapeInspectHtml(metrics.srScript)}"</div>
+          ${itemsHtml}
+          ${shotPreviewHtml}
+          ${bottomActionsHtml}
+        </div>
+      `;
+    } else {
+      const advNote = advisoryIssues.length > 0
+        ? `<div style="margin-top:6px;font-size:10.5px;color:#92400e;background:#fef3c7;padding:4px 7px;border-radius:4px;">ℹ Note: 0 normative WCAG failures (${advisoryIssues.length} advisory/review item: ${escapeInspectHtml(advisoryIssues[0].summary)}).</div>`
+        : "";
+
+      card.innerHTML = `
+        <div class="ic-hdr hdr-pass">
+          <div class="ic-hdr-title">🟢 PASSED — WCAG 2.2</div>
+          <div class="ic-hdr-btns">
+            <button type="button" class="ic-top-btn ic-copy-doc-btn" title="Copy verification proof + annotated screenshot + paths for Docs/Word">📋 Copy for Doc</button>
+            <button type="button" class="ic-top-btn ic-save-png-btn" title="Save annotated PNG">💾 PNG</button>
+            <button type="button" class="ic-close" id="icCloseBtn" title="Close (Esc)">✕</button>
+          </div>
+        </div>
+        <div class="ic-body">
+          ${pathBlockHtml}
+          <div class="pass-grid">
+            <div><strong>Role:</strong> ${escapeInspectHtml(metrics.role)}</div>
+            <div><strong>Contrast:</strong> ${metrics.contrastRatio}:1 (≥${metrics.contrastMinReq}:1)</div>
+            <div><strong>Size:</strong> ${metrics.width}×${metrics.height}px</div>
+            <div><strong>Tab Focus:</strong> ${metrics.focusable ? "Focusable" : "Static / Non-Tab"}</div>
+            <div style="grid-column:1/-1;"><strong>Accessible Name:</strong> ${escapeInspectHtml(metrics.accessibleName)}</div>
+          </div>
+          <div class="ic-sr">SR: "${escapeInspectHtml(metrics.srScript)}"</div>
+          ${advNote}
+          ${shotPreviewHtml}
+          ${bottomActionsHtml}
+        </div>
+      `;
+    }
+
+    positionInspectPopover(card, r);
+
+    const closeBtn = card.querySelector("#icCloseBtn");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        hideInspectOverlays();
+      });
+    }
+
+    card.querySelectorAll(".ic-copy-fix").forEach(btn => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const fixText = btn.getAttribute("data-fix") || "";
+        navigator.clipboard.writeText(fixText).catch(() => {});
+        btn.textContent = "✓ Copied!";
+        setTimeout(() => (btn.textContent = "Copy Fix"), 1200);
+      });
+    });
+
+    card.querySelectorAll(".ic-copy-paths-btn").forEach(btn => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const txt = [
+          `Indicator: ${hasValidIssue ? "ISSUE FOUND" : "PASSED"}`,
+          `Page URL: ${metrics.pageUrl}`,
+          `Route Path: ${metrics.routePath}`,
+          `UI Region & Position: ${metrics.uiRegion} | ${metrics.uiLocation}`,
+          `CSS Selector Path: ${metrics.uniqueSelector}`,
+          `XPath: ${metrics.xpath}`,
+          `DOM Path: ${metrics.domPath}`,
+          `Screenshot Path: ${payload.screenshotPath}`
+        ].join("\n");
+        navigator.clipboard.writeText(txt).catch(() => {});
+        btn.textContent = "✓ Paths Copied!";
+        setTimeout(() => (btn.textContent = "Copy Paths"), 1300);
+      });
+    });
+
+    card.querySelectorAll(".ic-save-png-btn").forEach(btn => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const orig = btn.textContent;
+        triggerScreenshotDownload(payload, false, (res) => {
+          btn.textContent = res && res.ok ? "✓ Saved!" : "⚠ Retry";
+          setTimeout(() => (btn.textContent = orig), 1500);
+        });
+      });
+    });
+
+    card.querySelectorAll(".ic-copy-doc-btn").forEach(btn => {
+      btn.addEventListener("click", async (ev) => {
+        ev.stopPropagation();
+        const orig = btn.textContent;
+        const bundle = buildLiveInspectDocumentationBundle(payload);
+        const res = await copyRichBundleToClipboard(bundle.richHtml, bundle.plainText);
+        if (inspectAutoSavePng && payload.screenshotUrl) {
+          triggerScreenshotDownload(payload, false);
+        }
+        btn.textContent = res.ok ? "✓ Copied for Doc!" : "⚠ Copy Failed";
+        setTimeout(() => (btn.textContent = orig), 1600);
+      });
+    });
+  }
+
+  function hideInspectOverlays() {
+    if (!inspectShadow) return;
+    const hb = inspectShadow.getElementById("hoverBox");
+    const sb = inspectShadow.getElementById("selectBox");
+    const ic = inspectShadow.getElementById("inspectCard");
+    if (hb) hb.style.display = "none";
+    if (sb) sb.style.display = "none";
+    if (ic) ic.style.display = "none";
+  }
+
+  function onInspectMouseMove(e) {
+    if (!inspectModeActive) return;
+    const path = e.composedPath ? e.composedPath() : [e.target];
+    if (path.some(n => n === inspectHost || n === dockHost || n === srBar)) return;
+    const raw = e.target;
+    if (isOurExtensionNode(raw)) return;
+    const target = resolveInspectTarget(raw);
+    if (!target || target === document.documentElement || target === document.body) return;
+
+    ensureInspectHost();
+    const hb = inspectShadow.getElementById("hoverBox");
+    const ht = inspectShadow.getElementById("hoverTag");
+    const r = target.getBoundingClientRect();
+    hb.style.display = "block";
+    hb.style.top = `${r.top + window.scrollY - 2}px`;
+    hb.style.left = `${r.left + window.scrollX - 2}px`;
+    hb.style.width = `${Math.max(10, r.width + 4)}px`;
+    hb.style.height = `${Math.max(10, r.height + 4)}px`;
+    ht.textContent = `<${target.tagName.toLowerCase()}> ${getCssSelector(target)} • Click to inspect`;
+  }
+
+  async function inspectSpecificElement(rawEl) {
+    const target = resolveInspectTarget(rawEl);
+    const freshAudit = runAudit(true);
+    const els = window.__a11yLensElements || [];
+
+    const matchedIssues = freshAudit.issues.filter((iss) => {
+      const issueEl = els[iss.idx];
+      if (!issueEl) return false;
+      if (issueEl === target || issueEl === rawEl) return true;
+      if (issueEl === document.body || issueEl === document.documentElement) return false;
+      if (target !== document.body && target !== document.documentElement && target.children.length <= 6 && target.contains(issueEl)) {
+        return true;
+      }
+      if (issueEl.matches("button, a[href], label") && issueEl.contains(rawEl)) {
+        return true;
+      }
+      return false;
+    });
+
+    const validIssues = matchedIssues.filter(i => i.verdict && i.verdict.includes("Valid"));
+    const advisoryIssues = matchedIssues.filter(i => !i.verdict || !i.verdict.includes("Valid"));
+    const metrics = computeElementLiveMetrics(target);
+    const paths = buildScreenshotPaths(metrics, validIssues.length > 0);
+
+    // Capture clean viewport & composite high-contrast Visual Target Indicator + Path Strip onto screenshot
+    const annotatedScreenshotUrl = await captureAnnotatedElementScreenshot(target, validIssues, metrics, paths);
+
+    // Attach annotated screenshot & file path onto matched audit issues too so exports include them!
+    if (annotatedScreenshotUrl) {
+      matchedIssues.forEach(iss => {
+        iss.screenshotUrl = annotatedScreenshotUrl;
+        iss.screenshotPath = paths.displayPath;
+        iss.screenshotSubPath = paths.subPath;
+      });
+    }
+
+    const payload = {
+      status: validIssues.length > 0 ? "ISSUE_FOUND" : "PASSED",
+      validIssues,
+      advisoryIssues,
+      matchedIdxs: validIssues.map(i => i.idx),
+      metrics,
+      screenshotUrl: annotatedScreenshotUrl,
+      screenshotPath: paths.displayPath,
+      screenshotSubPath: paths.subPath,
+      inspectedAt: new Date().toLocaleTimeString()
+    };
+
+    lastInspectionPayload = payload;
+    renderOnPageInspectionCard(target, payload);
+    if (srListenerActive) announceToSrViewer(target);
+
+    if (inspectAutoSavePng && annotatedScreenshotUrl) {
+      triggerScreenshotDownload(payload, false);
+    }
+
+    try {
+      chrome.runtime.sendMessage({
+        type: "ELEMENT_INSPECTED",
+        audit: freshAudit,
+        inspection: payload
+      }, () => { void chrome.runtime.lastError; });
+    } catch (err) {}
+
+    if (drawerOpen && dockShadow) {
+      const frame = dockShadow.getElementById("drawerFrame");
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage({
+          source: "a11ylens-content",
+          type: "ELEMENT_INSPECTED",
+          audit: freshAudit,
+          inspection: payload
+        }, "*");
+      }
+    }
+    return payload;
+  }
+
+  function onInspectClickCapture(e) {
+    if (!inspectModeActive) return;
+    const path = e.composedPath ? e.composedPath() : [e.target];
+    if (path.some(n => n === inspectHost || n === dockHost || n === srBar)) return;
+    if (isOurExtensionNode(e.target)) return;
+
+    if (inspectBlockClick && !e.altKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+    }
+
+    inspectSpecificElement(e.target);
+  }
+
+  function onInspectKeyDown(e) {
+    if (!inspectModeActive) return;
+    if (e.key === "Escape") {
+      hideInspectOverlays();
+    }
+  }
+
+  function setInspectMode(enable, blockClick, autoSavePng) {
+    inspectModeActive = Boolean(enable);
+    if (typeof blockClick === "boolean") inspectBlockClick = blockClick;
+    if (typeof autoSavePng === "boolean") inspectAutoSavePng = autoSavePng;
+
+    if (inspectModeActive) {
+      ensureInspectHost();
+      document.addEventListener("mousemove", onInspectMouseMove, true);
+      document.addEventListener("click", onInspectClickCapture, true);
+      document.addEventListener("keydown", onInspectKeyDown, true);
+    } else {
+      document.removeEventListener("mousemove", onInspectMouseMove, true);
+      document.removeEventListener("click", onInspectClickCapture, true);
+      document.removeEventListener("keydown", onInspectKeyDown, true);
+      hideInspectOverlays();
+    }
+    return { active: inspectModeActive, blockClick: inspectBlockClick, autoSavePng: inspectAutoSavePng };
+  }
+
+  chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    ensureHelperStyles();
+    if (msg.type === "RUN_AUDIT") sendResponse(runAudit());
+    else if (msg.type === "HIGHLIGHT") {
+      clearOverlays();
+      const el = (window.__a11yLensElements || [])[msg.idx];
+      if (el) {
+        el.scrollIntoView({ behavior: "instant", block: "center" });
+        drawFocusBox(el, "#dc2626", "rgba(220,38,38,0.14)", `Issue #${msg.idx + 1}`);
+      }
+      if (msg.hideUiForShot) {
+        if (dockHost) dockHost.style.visibility = "hidden";
+        if (srBar) srBar.style.visibility = "hidden";
+        if (inspectHost) inspectHost.style.visibility = "hidden";
+      }
+      sendResponse({ ok: true });
+    } else if (msg.type === "RESTORE_UI_AFTER_SHOT") {
+      if (dockHost) dockHost.style.visibility = "visible";
+      if (srBar) srBar.style.visibility = "visible";
+      if (inspectHost) inspectHost.style.visibility = "visible";
+      sendResponse({ ok: true });
+    } else if (msg.type === "SET_INSPECT_MODE") {
+      sendResponse(setInspectMode(msg.enable, msg.blockClick, msg.autoSavePng));
+    } else if (msg.type === "CAPTURE_ANNOTATED_ISSUE_SHOT") {
+      const el = (window.__a11yLensElements || [])[msg.idx];
+      if (!el) {
+        sendResponse({ ok: false });
+      } else {
+        el.scrollIntoView({ behavior: "instant", block: "center" });
+        const metrics = computeElementLiveMetrics(el);
+        const paths = buildScreenshotPaths(metrics, true);
+        const fakeIssues = [msg.issue || { severity: "serious", wcag: "4.1.2" }];
+        captureAnnotatedElementScreenshot(el, fakeIssues, metrics, paths).then((annotatedUrl) => {
+          drawFocusBox(el, "#dc2626", "rgba(220,38,38,0.14)", `Issue #${msg.idx + 1}`);
+          sendResponse({
+            ok: Boolean(annotatedUrl),
+            screenshotUrl: annotatedUrl,
+            screenshotPath: paths.displayPath,
+            screenshotSubPath: paths.subPath
+          });
+        });
+        return true;
+      }
+    } else if (msg.type === "GET_INSPECT_MODE") {
+      sendResponse({ active: inspectModeActive, blockClick: inspectBlockClick });
+    } else if (msg.type === "NATIVE_PANEL_CLOSED") {
+      if (!drawerOpen) setInspectMode(false, inspectBlockClick);
+      if (msg.showPill) showCollapsedEdgePill(msg.count);
+      sendResponse({ ok: true });
+    } else if (msg.type === "SHOW_COLLAPSED_PILL") {
+      showCollapsedEdgePill(msg.count);
+      sendResponse({ ok: true });
+    } else if (msg.type === "NATIVE_PANEL_OPENED") {
+      hideCollapsedEdgePill();
+      if (drawerOpen) closeInPageDrawer(false);
+      sendResponse({ ok: true });
+    } else if (msg.type === "OPEN_INPAGE_DRAWER") {
+      openInPageDrawer();
+      sendResponse({ ok: true });
+    } else if (msg.type === "COLLAPSE_INPAGE_DRAWER") {
+      if (drawerOpen && dockShadow) {
+        drawerCollapsed = true;
+        dockShadow.getElementById("drawerWrap").classList.add("collapsed");
+        dockShadow.getElementById("handleChevron").textContent = "◀";
+        applyPagePushMargin();
+      }
+      sendResponse({ ok: true });
+    } else if (msg.type === "SHOW_NAV_FLOW") sendResponse(showNavigationFlow());
+    else if (msg.type === "FOCUS_TRAVERSE") sendResponse(focusTraverseItem(msg.orderIdx));
+    else if (msg.type === "SHOW_HEADINGS") sendResponse(showHeadingsOverlay());
+    else if (msg.type === "HIGHLIGHT_HEADING") {
+      clearOverlays();
+      const h = (window.__a11yLensHeadings || [])[msg.idx];
+      if (h) {
+        h.scrollIntoView({ behavior: "instant", block: "center" });
+        drawFocusBox(h, "#1b365d", "rgba(27,54,93,0.12)", h.tagName);
+      }
+      sendResponse({ ok: true });
+    } else if (msg.type === "SHOW_ACTION_TAGS") sendResponse(showActionTagsOverlay());
+    else if (msg.type === "TOGGLE_GRAYSCALE") {
+      const on = document.documentElement.classList.toggle("__a11ylens_grayscale__");
+      sendResponse({ on });
+    } else if (msg.type === "TOGGLE_SPACING") {
+      const on = document.documentElement.classList.toggle("__a11ylens_spacing__");
+      sendResponse({ on });
+    } else if (msg.type === "TOGGLE_SR_VIEWER") {
+      sendResponse(toggleSrViewer(msg.enable, msg.style, msg.speak));
+    } else if (msg.type === "GENERATE_PAGE_SR_TRANSCRIPT") {
+      sendResponse(generateFullPageTranscript(msg.style));
+    } else if (msg.type === "CLEAR_OVERLAYS") {
+      clearOverlays();
+      hideInspectOverlays();
+      sendResponse({ ok: true });
+    }
+    return true;
+  });
+})();

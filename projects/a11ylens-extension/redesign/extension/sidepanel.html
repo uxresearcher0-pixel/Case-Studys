@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>A11yLens — Accessibility side panel</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-top">
+      <div class="brand">
+        <img src="icons/icon32.png" alt="" class="logo" width="28" height="28" />
+        <div class="brand-text">
+          <h1>A11yLens <span class="edition">Live inspect</span></h1>
+          <p class="sub">WCAG 2.2 AA · WAI-ARIA 1.2</p>
+        </div>
+      </div>
+      <div class="header-ctrls">
+        <button id="toggleDeckBtn" class="hdr-btn" type="button" aria-expanded="true" aria-controls="controlDeck" title="Show or hide the audit controls and scores">Hide controls</button>
+        <button id="dockModeBtn" class="hdr-btn" type="button" title="Open A11yLens as a drawer inside the page">In-page</button>
+        <button id="collapsePanelBtn" class="hdr-btn hdr-btn-accent" type="button" title="Collapse the panel to a tab on the page edge">Collapse</button>
+      </div>
+    </div>
+    <div class="target-strip" id="targetStrip">
+      <span class="target-route" id="targetRoute" title="Page being audited">🌐 Ready to inspect active tab</span>
+      <span class="badge-version">v15.0</span>
+    </div>
+  </header>
+
+  <main class="main">
+    <div id="controlDeck" class="control-deck">
+      <section class="deck-card" aria-labelledby="runHeading">
+        <h2 id="runHeading" class="deck-title">Audit this page</h2>
+        <button id="scanBtn" class="btn btn-primary btn-run" type="button"><span aria-hidden="true">⚡</span> Run deep audit</button>
+        <div class="tool-grid" role="group" aria-label="Page overlays and simulations">
+          <button id="navFlowBtn" class="btn btn-secondary" type="button" title="Number every keyboard tab stop on the page">Tab order</button>
+          <button id="headingsBtn" class="btn btn-secondary" type="button" title="Label every heading (H1–H6) on the page">Headings</button>
+          <button id="actionsBtn" class="btn btn-secondary" type="button" title="Label interactive roles and landmarks">Roles</button>
+          <button id="grayBtn" class="btn btn-secondary" type="button" title="Show the page in grayscale (WCAG 1.4.1 Use of Color)">Grayscale</button>
+          <button id="spacingBtn" class="btn btn-secondary" type="button" title="Apply WCAG 1.4.12 text spacing to the page">Text spacing</button>
+          <button id="clearBtn" class="btn btn-secondary" type="button" title="Remove all overlays and simulations">Clear</button>
+        </div>
+      </section>
+
+      <section class="deck-card" aria-labelledby="inspectHeading">
+        <h2 id="inspectHeading" class="deck-title">Click to inspect</h2>
+        <div class="inspect-bar">
+          <label class="sr-toggle switch" title="Click any element on the page to inspect it, capture an annotated screenshot and copy it for documentation">
+            <input type="checkbox" id="inspectEnableChk" checked /> <span>Live inspect</span>
+          </label>
+          <label class="sr-toggle switch" title="Stop links and buttons from navigating while you inspect. Hold Alt and click to use them.">
+            <input type="checkbox" id="inspectLockChk" checked /> <span>Lock clicks</span>
+          </label>
+          <label class="sr-toggle switch" title="Save the annotated PNG to Downloads/A11yLens_Shots/ when copying for docs">
+            <input type="checkbox" id="inspectAutoPngChk" /> <span>Auto-save PNG</span>
+          </label>
+        </div>
+        <div class="sr-bar">
+          <label class="sr-toggle switch"><input type="checkbox" id="srEnableChk" /> <span>Live screen reader bar</span></label>
+          <div class="sr-bar-opts">
+            <select id="srStyleSel" aria-label="Screen reader style">
+              <option value="NVDA">NVDA style</option>
+              <option value="JAWS">JAWS style</option>
+            </select>
+            <label class="sr-toggle switch"><input type="checkbox" id="srSpeakChk" /> <span>Speak</span></label>
+          </div>
+        </div>
+      </section>
+
+      <div id="kpiStrip" class="kpi-strip" hidden>
+        <div class="kpi-box kpi-health"><span class="kpi-lbl">Health</span><strong id="kpiHealth">--</strong></div>
+        <div class="kpi-box kpi-crit"><span class="kpi-lbl">Critical / serious</span><strong id="kpiCritSer">0 / 0</strong></div>
+        <div class="kpi-box kpi-mod"><span class="kpi-lbl">Moderate / minor</span><strong id="kpiModMin">0 / 0</strong></div>
+        <div class="kpi-box kpi-sr"><span class="kpi-lbl">Screen reader impact</span><strong id="kpiSr">0</strong></div>
+        <div class="kpi-box kpi-cats"><span class="kpi-lbl">Categories</span><strong id="kpiCats">0</strong></div>
+      </div>
+    </div>
+
+    <div class="summary-bar" id="summaryBar" role="status" aria-live="polite">
+      Select <strong>Run deep audit</strong> to group WCAG 2.2 findings by category, or click any element on the page to inspect it.
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Inspector views">
+      <button class="tab active" role="tab" id="tab-issues" aria-controls="view-issues" aria-selected="true" data-tab="issues">Issues</button>
+      <button class="tab" role="tab" id="tab-clusters" aria-controls="view-clusters" aria-selected="false" tabindex="-1" data-tab="clusters">Matrix &amp; VPAT</button>
+      <button class="tab" role="tab" id="tab-srlog" aria-controls="view-srlog" aria-selected="false" tabindex="-1" data-tab="srlog">SR log</button>
+      <button class="tab" role="tab" id="tab-traverse" aria-controls="view-traverse" aria-selected="false" tabindex="-1" data-tab="traverse">Keyboard</button>
+      <button class="tab" role="tab" id="tab-headings" aria-controls="view-headings" aria-selected="false" tabindex="-1" data-tab="headings">Headings</button>
+      <button class="tab" role="tab" id="tab-assessment" aria-controls="view-assessment" aria-selected="false" tabindex="-1" data-tab="assessment">Checklist</button>
+    </div>
+
+    <!-- Issues -->
+    <section id="view-issues" class="tab-view active" role="tabpanel" aria-labelledby="tab-issues">
+      <div class="filters">
+        <div class="filter-row">
+          <input id="searchInput" type="search" class="search-input" placeholder="Search selector, WCAG, region, URL…" aria-label="Search issues" />
+          <select id="sevFilter" aria-label="Filter issues">
+            <option value="ALL">All findings</option>
+            <option value="VALID_ONLY">Valid WCAG only</option>
+            <option value="SR_ONLY">Screen reader impact</option>
+            <option value="critical">Critical</option>
+            <option value="serious">Serious</option>
+            <option value="moderate">Moderate</option>
+            <option value="minor">Minor</option>
+          </select>
+        </div>
+        <div class="filter-row">
+          <select id="groupBySel" aria-label="Group findings by" title="Choose how findings and exported reports are grouped">
+            <option value="category" selected>Group: defect category</option>
+            <option value="severity">Group: severity</option>
+            <option value="wcag">Group: WCAG criterion</option>
+            <option value="pour">Group: POUR principle</option>
+            <option value="uiRegion">Group: page region</option>
+            <option value="verdict">Group: verdict</option>
+            <option value="flat">No grouping</option>
+          </select>
+          <button id="toggleGroupsBtn" class="btn btn-secondary btn-icon" type="button" title="Collapse or expand all groups">⊟ Groups</button>
+          <button id="toggleCardsBtn" class="btn btn-secondary btn-icon" type="button" title="Collapse or expand all issue cards">⊟ Cards</button>
+        </div>
+        <div class="export-row" role="group" aria-label="Export report">
+          <span class="export-lbl">Export</span>
+          <div class="export-group">
+            <button id="exportExcelBtn" class="btn btn-secondary" type="button" disabled title="Categorized Excel report (.xls)">Excel</button>
+            <button id="exportCsvBtn" class="btn btn-secondary" type="button" disabled title="Categorized CSV (UTF-8)">CSV</button>
+            <button id="exportHtmlBtn" class="btn btn-secondary" type="button" disabled title="Categorized HTML report with embedded screenshots">HTML</button>
+          </div>
+        </div>
+        <div id="categoryChipsBar" class="chips-bar" hidden role="group" aria-label="Filter by category"></div>
+      </div>
+      <div id="liveInspectPanel" class="live-inspect-panel" hidden aria-live="polite"></div>
+      <ul id="issueList" class="list" aria-label="Accessibility issues"></ul>
+    </section>
+
+    <!-- Matrix & VPAT -->
+    <section id="view-clusters" class="tab-view" role="tabpanel" aria-labelledby="tab-clusters" hidden>
+      <div id="clustersContainer" class="list">
+        <div class="card empty-card"><div class="title">Run a deep audit first to see the category matrix, component clusters and VPAT 2.5 readiness.</div></div>
+      </div>
+    </section>
+
+    <!-- Screen reader log -->
+    <section id="view-srlog" class="tab-view" role="tabpanel" aria-labelledby="tab-srlog" hidden>
+      <div class="sr-log-actions">
+        <button id="fullPageSrBtn" class="btn btn-primary" type="button" title="Walk the whole page in NVDA/JAWS browse mode">Full-page transcript</button>
+        <select id="srCatFilter" aria-label="Filter screen reader log by category">
+          <option value="ALL">All categories</option>
+          <option value="Warnings (Clickable / Unlabeled)">Warnings only</option>
+          <option value="Document & Landmarks">Landmarks &amp; title</option>
+          <option value="Headings (H1–H6)">Headings (H1–H6)</option>
+          <option value="Forms & Inputs">Forms &amp; inputs</option>
+          <option value="Buttons & Links">Buttons &amp; links</option>
+          <option value="Lists & Tables">Lists &amp; tables</option>
+        </select>
+        <label class="sr-group-chk"><input type="checkbox" id="srGroupChk" /> Group</label>
+        <div class="btn-row" role="group" aria-label="Screen reader log actions">
+          <button id="copyAllSrBtn" class="btn btn-secondary" type="button">Copy</button>
+          <button id="saveSrTxtBtn" class="btn btn-secondary" type="button" title="Save as text file">.txt</button>
+          <button id="saveSrCsvBtn" class="btn btn-secondary" type="button" title="Save as CSV file">.csv</button>
+          <button id="clearSrLogBtn" class="btn btn-secondary" type="button">Clear</button>
+        </div>
+      </div>
+      <ul id="srLogList" class="list" aria-label="Saved screen reader transcript"></ul>
+    </section>
+
+    <!-- Keyboard -->
+    <section id="view-traverse" class="tab-view" role="tabpanel" aria-labelledby="tab-traverse" hidden>
+      <div class="traverse-controls">
+        <button id="prevStopBtn" class="btn btn-secondary" type="button"><span aria-hidden="true">←</span> Previous</button>
+        <span id="stopStatus" class="stop-status" aria-live="polite">Step 0 / 0</span>
+        <button id="nextStopBtn" class="btn btn-primary" type="button">Next <span aria-hidden="true">→</span></button>
+      </div>
+      <ul id="traverseList" class="list" aria-label="Keyboard tab stop sequence"></ul>
+    </section>
+
+    <!-- Headings -->
+    <section id="view-headings" class="tab-view" role="tabpanel" aria-labelledby="tab-headings" hidden>
+      <ul id="headingList" class="list" aria-label="Page heading outline"></ul>
+    </section>
+
+    <!-- Checklist -->
+    <section id="view-assessment" class="tab-view" role="tabpanel" aria-labelledby="tab-assessment" hidden>
+      <p class="exp">Manual WCAG 2.2 AA checks, modelled on Microsoft Accessibility Insights and IBM Equal Access. Your ticks are saved automatically.</p>
+      <ul id="assessmentList" class="list" aria-label="Manual WCAG checklist"></ul>
+    </section>
+  </main>
+
+  <script src="sidepanel.js"></script>
+  <script src="sidepanel-a11y.js"></script>
+</body>
+</html>

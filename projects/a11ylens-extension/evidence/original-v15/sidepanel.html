@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A11yLens v15 — Categorized Side Panel</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <img src="icons/icon32.png" alt="A11yLens Logo" class="logo" />
+      <div class="brand-text">
+        <h1>A11yLens <span class="edition">Live Inspect</span></h1>
+        <p class="sub">WCAG 2.2 AA • WAI-ARIA 1.2 • VPAT • Categorized Audit</p>
+      </div>
+    </div>
+    <div class="header-ctrls">
+      <button id="toggleDeckBtn" class="hdr-btn" type="button" aria-expanded="true" title="Collapse or expand top controls &amp; KPI deck">▴ Deck</button>
+      <button id="dockModeBtn" class="hdr-btn" type="button" title="Switch to slide-out In-Page Collapsible Side Drawer">⧉ In-Page</button>
+      <button id="collapsePanelBtn" class="hdr-btn hdr-btn-accent" type="button" title="Collapse side panel to on-page edge tab">⇥ Collapse</button>
+    </div>
+  </header>
+
+  <div class="target-strip" id="targetStrip">
+    <span class="target-route" id="targetRoute" title="Active audited tab">🌐 Ready to inspect active tab</span>
+    <span class="badge-version">v15.0</span>
+  </div>
+
+  <main class="main">
+    <div id="controlDeck" class="control-deck">
+      <div class="actions">
+        <button id="scanBtn" class="btn btn-primary span-2" type="button">⚡ Deep Audit</button>
+        <button id="navFlowBtn" class="btn btn-secondary" type="button">Nav Flow</button>
+        <button id="headingsBtn" class="btn btn-secondary" type="button">H-Tags</button>
+        <button id="actionsBtn" class="btn btn-secondary" type="button">Actions</button>
+        <button id="grayBtn" class="btn btn-secondary" type="button" title="Toggle Grayscale (WCAG 1.4.1)">Grayscale</button>
+        <button id="spacingBtn" class="btn btn-secondary" type="button" title="Toggle Text Spacing (WCAG 1.4.12)">Spacing</button>
+        <button id="clearBtn" class="btn btn-secondary" type="button">Clear</button>
+      </div>
+
+      <div class="inspect-bar">
+        <label class="sr-toggle" title="Click any element on the webpage to inspect, capture indicator screenshot, and copy for documentation">
+          <input type="checkbox" id="inspectEnableChk" checked /> 🎯 Live Inspect
+        </label>
+        <label class="sr-toggle" title="Prevent links/buttons from navigating while inspecting (hold Alt+Click to bypass)">
+          <input type="checkbox" id="inspectLockChk" checked /> 🔒 Lock Click
+        </label>
+        <label class="sr-toggle" title="Automatically save annotated PNG to Downloads/A11yLens_Shots/ when copying for docs">
+          <input type="checkbox" id="inspectAutoPngChk" /> 💾 Auto-PNG
+        </label>
+      </div>
+      <div class="sr-bar">
+        <label class="sr-toggle"><input type="checkbox" id="srEnableChk" /> Live SR Bar</label>
+        <select id="srStyleSel" aria-label="Screen Reader style">
+          <option value="NVDA">NVDA Style</option>
+          <option value="JAWS">JAWS Style</option>
+        </select>
+        <label class="sr-toggle"><input type="checkbox" id="srSpeakChk" /> Speak</label>
+      </div>
+
+      <div id="kpiStrip" class="kpi-strip" hidden>
+        <div class="kpi-box"><span class="kpi-lbl">Health</span><strong id="kpiHealth">--</strong></div>
+        <div class="kpi-box kpi-crit"><span class="kpi-lbl">Crit / Ser</span><strong id="kpiCritSer">0 / 0</strong></div>
+        <div class="kpi-box kpi-mod"><span class="kpi-lbl">Mod / Min</span><strong id="kpiModMin">0 / 0</strong></div>
+        <div class="kpi-box kpi-sr"><span class="kpi-lbl">SR Impact</span><strong id="kpiSr">0</strong></div>
+        <div class="kpi-box"><span class="kpi-lbl">Categories</span><strong id="kpiCats">0</strong></div>
+      </div>
+    </div>
+
+    <div class="summary-bar" id="summaryBar" role="status" aria-live="polite">
+      Click <strong>⚡ Deep Audit</strong> to generate categorized WCAG 2.2 findings, or <strong>⇥ Collapse</strong> to dock to the edge.
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Inspector Views">
+      <button class="tab active" role="tab" aria-selected="true" data-tab="issues">Categorized Issues</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="clusters">Matrix &amp; VPAT</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="srlog">SR Log</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="traverse">Keyboard</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="headings">Headings</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="assessment">Checklist</button>
+    </nav>
+
+    <!-- TAB 1: CATEGORIZED ISSUES VIEW -->
+    <section id="view-issues" class="tab-view active">
+      <div class="filters">
+        <div class="filter-row">
+          <input id="searchInput" type="search" class="search-input" placeholder="Search URL, UI section, selector, WCAG..." aria-label="Search issues" />
+          <select id="sevFilter" aria-label="Filter issues">
+            <option value="ALL">All Findings</option>
+            <option value="VALID_ONLY">Valid WCAG Only</option>
+            <option value="SR_ONLY">SR Impact Only</option>
+            <option value="critical">Critical</option>
+            <option value="serious">Serious</option>
+            <option value="moderate">Moderate</option>
+            <option value="minor">Minor</option>
+          </select>
+        </div>
+        <div class="filter-row">
+          <select id="groupBySel" aria-label="Categorize output by" title="Choose how findings and exported reports are categorized">
+            <option value="category" selected>📂 Group: Defect Category</option>
+            <option value="severity">🚨 Group: Severity Tier</option>
+            <option value="wcag">📘 Group: WCAG 2.2 Criterion</option>
+            <option value="pour">🧭 Group: POUR Principle</option>
+            <option value="uiRegion">🗺️ Group: UI Page Region</option>
+            <option value="verdict">⚖️ Group: Validation Verdict</option>
+            <option value="flat">📄 Flat List (Ungrouped)</option>
+          </select>
+          <button id="toggleGroupsBtn" class="btn btn-secondary" type="button" title="Collapse or expand all category groups">⊟ Groups</button>
+          <button id="toggleCardsBtn" class="btn btn-secondary" type="button" title="Collapse or expand individual issue cards">⊟ Cards</button>
+          <div class="export-group">
+            <button id="exportExcelBtn" class="btn btn-export" type="button" disabled title="Categorized Executive KPI Excel (.xls)">Excel</button>
+            <button id="exportCsvBtn" class="btn btn-secondary" type="button" disabled title="Categorized UTF-8 BOM Executive CSV">CSV</button>
+            <button id="exportHtmlBtn" class="btn btn-primary" type="button" disabled title="Categorized Executive HTML Report + Embedded Screenshots">HTML</button>
+          </div>
+        </div>
+        <div id="categoryChipsBar" class="chips-bar" hidden aria-label="Quick category filter chips"></div>
+      </div>
+      <div id="liveInspectPanel" class="live-inspect-panel" hidden aria-live="polite"></div>
+      <ul id="issueList" class="list" aria-label="Categorized accessibility issues"></ul>
+    </section>
+
+    <!-- TAB 2: CATEGORY MATRIX, CLUSTERS & VPAT VIEW -->
+    <section id="view-clusters" class="tab-view" hidden>
+      <div id="clustersContainer" class="list">
+        <div class="card"><div class="title">Run a Deep Audit first to view the Functional Category Matrix, Component Clusters &amp; VPAT 2.5Rev Readiness.</div></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CATEGORIZED SR SCRIPT LOG VIEW -->
+    <section id="view-srlog" class="tab-view" hidden>
+      <div class="sr-log-actions">
+        <button id="fullPageSrBtn" class="btn btn-primary" type="button" title="Walks entire page DOM in NVDA/JAWS Browse Mode">⚡ Full-Page SR</button>
+        <select id="srCatFilter" aria-label="Filter SR log by category">
+          <option value="ALL">All SR Categories</option>
+          <option value="Warnings (Clickable / Unlabeled)">⚠️ Warnings Only</option>
+          <option value="Document & Landmarks">🏛️ Landmarks &amp; Title</option>
+          <option value="Headings (H1–H6)">📑 Headings (H1–H6)</option>
+          <option value="Forms & Inputs">📝 Forms &amp; Inputs</option>
+          <option value="Buttons & Links">🔘 Buttons &amp; Links</option>
+          <option value="Lists & Tables">📋 Lists &amp; Tables</option>
+        </select>
+        <label class="sr-group-chk"><input type="checkbox" id="srGroupChk" /> Group</label>
+        <button id="copyAllSrBtn" class="btn btn-secondary" type="button">Copy</button>
+        <button id="saveSrTxtBtn" class="btn btn-export" type="button">.TXT</button>
+        <button id="saveSrCsvBtn" class="btn btn-secondary" type="button">.CSV</button>
+        <button id="clearSrLogBtn" class="btn btn-secondary" type="button">Clear</button>
+      </div>
+      <ul id="srLogList" class="list" aria-label="Saved screen reader script history"></ul>
+    </section>
+
+    <!-- TAB 4: KEYBOARD TRAVERSE VIEW -->
+    <section id="view-traverse" class="tab-view" hidden>
+      <div class="traverse-controls">
+        <button id="prevStopBtn" class="btn btn-secondary" type="button">← Prev</button>
+        <span id="stopStatus" class="stop-status">Step 0 / 0</span>
+        <button id="nextStopBtn" class="btn btn-primary" type="button">Next →</button>
+      </div>
+      <ul id="traverseList" class="list" aria-label="Keyboard tab stop sequence"></ul>
+    </section>
+
+    <!-- TAB 5: HEADINGS VIEW -->
+    <section id="view-headings" class="tab-view" hidden>
+      <ul id="headingList" class="list" aria-label="Page heading outline"></ul>
+    </section>
+
+    <!-- TAB 6: ASSESSMENT CHECKLIST VIEW -->
+    <section id="view-assessment" class="tab-view" hidden>
+      <div class="exp" style="margin-bottom:8px;">
+        Manual WCAG 2.2 AA verification checklist (modeled after <strong>Microsoft Accessibility Insights</strong> &amp; <strong>IBM Equal Access</strong>). Saved automatically.
+      </div>
+      <ul id="assessmentList" class="list" aria-label="Manual WCAG assessment checklist"></ul>
+    </section>
+  </main>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
