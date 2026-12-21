@@ -774,6 +774,6 @@ Prototype: the "Accessibility" tab was added to 16 exam tab bars (E2, E4, E5–E
 - The lobby message wording.
 - Locking for the whole exam rather than per section.
 
-Turning off transcripts conflicts with the approved "transcripts always available". WCAG allows an exception only where giving a text alternative would make the test invalid, so this lock should be limited to listening tests. Needs an owner decision.
+**Approved by the owner (2026-12-21):** examiners may turn off captions and transcripts for listening tests only, where a text version would invalidate the test. Everywhere else, transcripts stay always available. The lock still needs a rule for which exams count as listening tests (for example, an exam or section marked "Listening"). That is not designed yet.
 
 Checks run: a screenshot of E59 and of E4's tab bar. Not done: a Present-view click-test, an axe re-check (the colour pairs are ones already checked: primary-ink on primary-soft, muted-foreground on muted and white).
