@@ -6,3 +6,43 @@
 | R-02 | EduVerse — Social Learning Exam Preparation App (Dribbble 27675811) | — | — | **Not viewed** (Dribbble unreachable) |
 | R-03 | Owner's quiz-app packs (Brilliant, Duolingo, Duolingo ABC, Coursera) | see Bdjobs `research/REFERENCE_PATTERNS_QUIZ_APPS.md` | Honor code, question map, time's-up patterns | Viewed |
 | R-04 | Aced, Minimal MCQ, EdTech dashboard (P1–P3) | Figma Source 3 `98:191` | Stat tiles, question map, answer sheet | Viewed |
+
+# Claims register for the case-study showcase (2026-12-21)
+
+| Claim in showcase | Class | Source |
+|---|---|---|
+| Concept product, not shipped, not user-tested | Verified | Owner brief; no research or testing exists |
+| Owner is sole product and UX designer | Verified | Owner instruction (credit the owner only) |
+| 11 question types in brief; coding added later | Verified | `product/PRODUCT_BRIEF.md`, `FULL_SYSTEM_PLAN.md` (Coding question) |
+| Plans and features; "Price to be confirmed" | Proposed | `PRODUCT_BRIEF.md` |
+| Passwordless sign-in, 10 min expiry, 30 s resend | Verified (owner approval 2026-12-20) | `FULL_SYSTEM_PLAN.md` Sign-in screens |
+| Monitoring disclosure; honest save states | Proposed (product brief principle) | `PRODUCT_BRIEF.md` |
+| Soft style outside exam, calm exam mode | Verified (owner approved redesign of 9 screens) | `FULL_SYSTEM_PLAN.md` Soft style |
+| Saved answers carry over between devices | Verified (owner approval 2026-12-21) | `FULL_SYSTEM_PLAN.md` CM33 |
+| Phone coding (CM34) vs notice (CM33); run limits; sample org | Proposed | `FULL_SYSTEM_PLAN.md` |
+| One filled action; Review & submit outline on 22 screens | Observed (Figma change) | `ACCESSIBILITY_AUDIT_CODING.md` |
+| 36 colour pairs checked with axe-core 4.10.2; 7 failed; fixed; ratios | Observed (tool output) | `ACCESSIBILITY_AUDIT_CODING.md` |
+| Muted token #52525B reached 2,884 text fills | Observed (Figma script count) | `FULL_SYSTEM_PLAN.md` |
+| Widget on 123 screens (89 web, 34 mobile) | Observed (Figma layer scan) | `ACCESSIBILITY_AUDIT_CODING.md` |
+| Drawer contents; owner review outcomes; settings saved to account | Verified (owner decisions 2026-12-21) | `FULL_SYSTEM_PLAN.md` Accessibility side drawer |
+| Listening-test caption lock exception | Verified (owner approval 2026-12-21) | `FULL_SYSTEM_PLAN.md` E59 |
+| Adjustments override locks | Proposed | `FULL_SYSTEM_PLAN.md` E59 |
+| WCAG 2.2 AA | Target only, no conformance claim | `PRODUCT_BRIEF.md` |
+| Screens shown | Observed (Figma exports via get_screenshot, page Final Design, 2026-12-21) | `showcase/assets/img/` |
+| Third-party references | Patterns only; no images or names reproduced | R-01–R-04 above |
+
+All people, organisations and emails in screenshots are fictional samples (`.example` domain).
+
+## Showcase validation log (2026-12-21)
+
+| Test | Tool / environment | Expected | Observed | Result |
+|---|---|---|---|---|
+| Automated accessibility, full rule set (wcag2a, 2aa, 21a, 21aa, 22aa, best-practice) | axe-core 4.10.2, Playwright Chromium, `file://` | 0 violations | 0 violations at 1440, 390 and 320 px; with settings panel open; at 200% text + high contrast + wide spacing; on each gallery tab; with lightbox open | Pass |
+| axe "incomplete" colour-contrast on hero gradient (title, lead, caption) and brand mark | Manual WCAG formula | ≥ 4.5:1 | Worst case #52525B on #E9E5FF = 6.30:1; white on #7C3AED = 5.70:1 | Pass |
+| Reflow / horizontal scroll | Playwright, document scrollWidth | 0 px | 0 px at 1440, 390, 320 px and at 200% text (data tables scroll inside their own labelled regions) | Pass |
+| Keyboard: skip link, settings panel (Esc closes, focus returns), tabs (Arrow/Home/End), lightbox (Enter opens, focus on Close, Esc closes, focus returns) | Scripted keyboard in Playwright | As described | As described | Pass |
+| Reduced motion | Playwright `reducedMotion: reduce` | No transitions | transition-duration 0s | Pass |
+| Without JavaScript | Playwright, JS disabled | All screen groups visible; settings button hidden | As expected | Pass |
+| Assets and links | Script | 21 local images present; 0 external URLs | 21 present, 0 missing, 0 external | Pass |
+| Screen reader (NVDA / VoiceOver) | — | — | — | Not tested |
+| Real-device mobile testing, browser matrix beyond Chromium | — | — | — | Not tested |

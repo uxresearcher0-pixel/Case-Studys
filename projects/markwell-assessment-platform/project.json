@@ -1,10 +1,10 @@
 {
   "slug": "markwell-assessment-platform",
   "title": "Markwell (working name) — Subscription Assessment Platform",
-  "description": "Concept product: a multi-tenant exam platform for tutors, coaching centres, schools, universities and recruiters, with five question types, imports/exports and plan-gated proctoring. Original concept design; not a shipped product.",
-  "track": "UX",
-  "status": "in-progress",
+  "description": "Concept product: a subscription exam platform for tutors, schools, universities and recruiters. UX, product and accessibility case study. Original concept design; not a shipped product and not user-tested.",
+  "track": "HYBRID",
+  "status": "ready",
   "redesign": "none",
-  "publishable": false,
+  "publishable": true,
   "portfolioPath": "/case-studies/markwell-assessment-platform"
 }
