@@ -686,3 +686,27 @@ Checks run: one screenshot per frame after building (all 16 code lines visible i
 **Still proposed:** the "Email me the exam link" action; letting the rest of a coding test be answered on a phone. Not yet designed: what happens if the exam is open on two devices at once, and how the timer behaves during the switch.
 
 Checks run: one screenshot after building and one after raising the question prompt from 12 to 14 px. Not done: Present-view click-test (no prototype links added), accessibility-tool audit.
+
+## Mobile coding screen and accessibility widget (2026-12-21)
+
+The owner asked for a mobile version of the coding screen and an accessibility widget on it.
+
+| Frame | Node | What it shows |
+|---|---|---|
+| CM34 · Coding question (mobile) | 307:2618 | Q5 of the Kestrel hiring test on a phone. Tabs: Question / Code (selected) / Tests · 3/3. The editor shows solution.py, a Python 3 select and an accessibility button; long lines wrap, with a blank line number on each wrapped row. A row of code keys sits above the keyboard (Tab, ( ) [ ] : =; 44 px targets). Actions: Flag, "Run tests" (outline) and "Next" (primary). |
+| CM35 · Coding · accessibility settings (mobile) | 307:2740 | Bottom sheet based on CM25: text and code size; wrap long lines (on); high contrast (includes code colours); reduce motion; dyslexia-friendly spacing; extra time (label only); Done. |
+| WC33 · Coding question · accessibility panel (web) | 307:2906 | WC32 with the new header accessibility button pressed, and a 400 px panel with the same settings plus "Tab key moves focus" and "Read aloud". "Done" is secondary, so the screen keeps its existing filled actions. |
+
+WC32 now has the accessibility button in its header (closed state).
+
+Prototype links:
+- WC32 accessibility button → WC33; WC33 Close or Done → WC32.
+- CM34 accessibility button → CM35; CM35 Close or Done → CM34.
+
+**Proposed, not approved:**
+- Coding on phones (CM34) and the "needs a larger screen" notice (CM33) would both exist. The examiner would choose with a setting, such as "Allow coding on phones", which is not designed yet.
+- The code keys row.
+- Wrap on by default on mobile.
+- The Tab-key setting and the "Esc, then Tab" escape.
+
+Accessibility audit: see `ACCESSIBILITY_AUDIT_CODING.md`. The line-number colour was changed to #475569 after it failed contrast. The muted-on-grey token failure is waiting for owner approval.
