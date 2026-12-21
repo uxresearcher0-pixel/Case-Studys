@@ -84,3 +84,13 @@ Owner asked where the mobile view was shown (it sat behind a tab) and approved a
 | Full `check2.js` suite (tabs test now uses the Examiner tab) | Playwright Chromium | As in the restyle log | 0 violations in all states; 0 px overflow; keyboard, no-JS, reduced motion, assets all as expected. New incomplete items are the added nav link only (same text on the dark band as the other nav links, reviewed manually) | Pass |
 | Lightbox from the mobile section | Playwright | Opens with the phone's caption, focus on Close | As expected at 1440 and 390 px | Pass |
 | Layout | Screenshots, 1440 light/dark and 390 light | 5 phones in a row on desktop, 2 per row on phone | As expected | Pass |
+
+### Hero buttons touching the chapter nav (owner report, 2026-12-21)
+
+On wide screens the hero text column was taller than the device mockup, and the hero had no bottom padding, so the buttons ended on the nav's top border (gap 0 px at 1905 px). Fix: bottom padding on the hero text column at ≥ 1000 px.
+
+| Test | Tool / environment | Expected | Observed | Result |
+|---|---|---|---|---|
+| Gap between buttons and nav | Playwright, widths 1905, 1440, 1280, 1024, 1000 px | > 0, visibly separated | 70–88 px | Pass |
+| Stacked layout below 1000 px | Playwright, 999, 768, 390, 320 px | Mockup keeps its own bottom space | As before | Pass |
+| Full `check2.js` suite | axe-core 4.10.2, Playwright Chromium | 0 violations, 0 px overflow | 0 and 0 in all states, including 200% text | Pass |
