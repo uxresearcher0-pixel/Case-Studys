@@ -710,3 +710,11 @@ Prototype links:
 - The Tab-key setting and the "Esc, then Tab" escape.
 
 Accessibility audit: see `ACCESSIBILITY_AUDIT_CODING.md`. The line-number colour was changed to #475569 after it failed contrast. **Approved by the owner (2026-12-21):** the muted-foreground token on the Indigo mode is now #52525B (was #71717A, 4.39:1 on grey). It changes all 2,884 bound text fills on Final Design, plus icons bound to the same token. The Concept and Thumbnail pages (Light mode) are unchanged.
+
+## Accessibility widget everywhere (2026-12-21)
+
+The owner asked for the accessibility widget on every screen. A shared component, "Accessibility widget" (312:2681), is placed on 123 screens on the right edge, vertically centred: a 24×56 tab on web and 44×44 on mobile. It opens an overlay with text size, high contrast, reduce motion, dyslexia-friendly spacing and read aloud. The overlays are 312:2682 (web) and 312:2745 (mobile). The coding screens keep their in-editor button.
+
+The remaining audit items are also fixed: mobile question counters are 44 px tall, mobile switches have 44×44 hit areas, and the header "Review & submit" is outlined on 22 web exam screens. Details are in `ACCESSIBILITY_AUDIT_CODING.md`.
+
+**Proposed, not approved:** the right-edge position; the tab overlapping content on mobile; the panel contents being the same for candidates and examiners.

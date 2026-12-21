@@ -37,9 +37,9 @@ All code colours pass AA. The docstring on the active line (4.64) and the E58 co
 | Line numbers #94A3B8 | WC32, WC33, E58, CM34, CM35 | 2.34–2.56 : 1 (fail) | **Fixed**: now #475569 (6.91–7.57 : 1, re-checked with axe) |
 | Muted text #71717A on grey #F4F4F5 | segmented options, extra-time note, sign-in note, E58 sidebar, CM34 tabs | 4.39 : 1 (fail) | **Fixed (owner approved 2026-12-21)**: muted-foreground token, Indigo mode, now #52525B. Re-checked with axe: 7.72 on #FFFFFF, 7.38 on #F8FAFC, 7.03 on #F4F4F5, 7.05 on #F1F5F9. |
 | Language select 32 px tall on mobile | CM34, CM35 | below the 44 px mobile rule | **Fixed**: 44 px |
-| Question counter 37 px tall | mobile exam header (all CM exam screens, pre-existing) | below the 44 px rule; meets WCAG 2.5.8 (24 px) | Not fixed (shared header) |
-| Switches 44×24 | CM35 (and CM25 pattern) | below 44 px unless the whole row is the tap target | Not fixed: spec the whole row as the target |
-| Two filled buttons (Review & submit, Next question) | WC32, WC33 header + footer | breaks the one-filled-action rule (not a WCAG rule) | Not fixed (pre-existing on WC32) |
+| Question counter 37 px tall | mobile exam header (all CM exam screens) | below the 44 px rule; meets WCAG 2.5.8 (24 px) | **Fixed 2026-12-21**: 44 px on all 27 counters; header height unchanged |
+| Switches 44×24 | all mobile switches | below 44 px | **Fixed 2026-12-21**: all 12 mobile switches sit in a 44×44 "Switch hit area" frame |
+| Two filled buttons (Review & submit, Next question) | 22 web exam screens (WC1–WC6, WC8–WC12, WC17–WC20, WC23, WC24, WC26–WC28, WC32, WC33) | breaks the one-filled-action rule (not a WCAG rule) | **Fixed 2026-12-21**: header "Review & submit" is Outline wherever another filled button is on screen. WC13 Poll, CM4 and CM12 keep it filled, because it is their only main action |
 
 All other pairs passed (29 of 36 on the first run). After the two fixes, no contrast failures remain among the checked pairs.
 
@@ -62,3 +62,25 @@ WC33 (web panel) and CM35 (mobile sheet) are opened from an accessibility button
 - No keyboard or focus-order test.
 - No check of white text on the gradient hero screens.
 - No high-contrast code palette.
+
+## Follow-up (2026-12-21): accessibility widget across the system
+
+The owner asked for the accessibility widget on every screen.
+
+- **Component:** "Accessibility widget" (component set 312:2681). Its accessible name is "Accessibility options".
+  - Platform=Web: 24×56 px tab on the right edge, vertically centred.
+  - Platform=Mobile: 44×44 px.
+  - Indigo #4338CA with a white icon. Its contrast is 7.9:1 against the white page, and the same 7.9:1 for the icon against the indigo (the same colour pair axe checked as text).
+- **Overlays:** clicking the widget opens an overlay in prototype mode, and Close, Done or tapping the dim background closes it. It holds text size, high contrast, reduce motion, dyslexia-friendly spacing and read aloud.
+  - Web: Overlay · Accessibility options (web), 312:2682.
+  - Mobile: Overlay · Accessibility options (mobile), 312:2745.
+- **Placement:** 123 screens, made up of 89 web and 34 mobile.
+  - On screens with a sheet or dialog open, the widget sits underneath the dim background.
+  - The coding screens WC32, WC33, CM34 and CM35 keep their own accessibility button in the editor instead.
+  - Not placed: 136:4219, a second "Web · E2 · Question builder" frame outside the sections; it is unclear whether it is a duplicate.
+- **Known trade-off on mobile:** the 44 px tab covers about 24 px of the right edge of content. On CM20, for example, it hides a list chevron, though the row stays tappable. A web tab of the same size covered row actions, so the web tab was made 24 px wide to sit inside the page margin. Possible fixes for mobile, none approved:
+  - let the user drag the tab up or down;
+  - put it in the exam header instead;
+  - add a "hide this button" setting.
+
+Checks run: one screenshot after placing the widget on WC1, WC6, E17, E30 and CM5. A second screenshot of E17 and E30 after slimming the web tab. A third of CM20, CM25 and CM21. A layer scan confirmed 0 question counters under 44 px, 12 switch hit areas at 44×44, and 123 widget instances. Not done: Present-view click-test of the overlays, NVDA, axe on a built UI.
