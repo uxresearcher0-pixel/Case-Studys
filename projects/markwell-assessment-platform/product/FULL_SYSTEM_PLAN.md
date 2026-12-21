@@ -753,3 +753,27 @@ Full-length spec frames show every row: "Spec · Accessibility drawer · web · 
 Built-in product settings like these are not a substitute for an accessible base design.
 
 Checks run: a screenshot of both spec frames, both overlays, WC33 and CM35. The colours reuse pairs already checked with axe: foreground, muted-foreground #52525B, and primary on white and muted. The icon (#4338CA) on the primary-soft tile was not tool-checked. Not done: a Present-view click-test, testing that the drawer body scrolls in the prototype, NVDA.
+
+## Examiner accessibility locks (2026-12-21)
+
+New screen: **E59 · Exam settings · accessibility** (wrapper 320:3471, screen 320:3720). It is a new "Accessibility" tab in each exam's settings, between "Settings & proctoring" and "Candidates".
+
+- **Settings you can turn off:** only the two that can change what an exam measures.
+  - Read aloud, for reading tests. Shown set to "Off for this exam".
+  - Captions and transcripts, for listening tests. Shown as "Allowed".
+  - Each uses an Allowed / Off for this exam control.
+- **Candidates with an adjustment always keep it.** The note gives a count ("2 candidates have read aloud as an adjustment"), with a link to Candidates. No names or reasons are shown.
+- **Always available:** the settings that can't be turned off (text size and spacing, readable font, align left, high contrast, colour overlay, highlight links, reading guide, focus outline, reduce motion, sound alerts and vibrate, code editor settings).
+- **What candidates see:** the drawer row "Read aloud · Turned off by your organiser for this exam", greyed out, and a lobby message.
+
+Prototype: the "Accessibility" tab was added to 16 exam tab bars (E2, E4, E5–E16, E18, and the second E2 frame) and links to E59. On E59, "Settings & proctoring" links to E4.
+
+**Proposed, not approved:**
+- That only these two settings can be locked.
+- That adjustments always override a lock.
+- The lobby message wording.
+- Locking for the whole exam rather than per section.
+
+Turning off transcripts conflicts with the approved "transcripts always available". WCAG allows an exception only where giving a text alternative would make the test invalid, so this lock should be limited to listening tests. Needs an owner decision.
+
+Checks run: a screenshot of E59 and of E4's tab bar. Not done: a Present-view click-test, an axe re-check (the colour pairs are ones already checked: primary-ink on primary-soft, muted-foreground on muted and white).
