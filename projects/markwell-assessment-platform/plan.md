@@ -23,6 +23,7 @@ Request: "as like my project works style, - https://www.shahriarshanto.online/wo
 - Same fonts as the portfolio, bundled locally (Bricolage Grotesque, Atkinson Hyperlegible Next, JetBrains Mono; SIL OFL 1.1, licences in `showcase/assets/fonts/`).
 - Credit by name, as on the portfolio ("Shahriar Shanto, UX Engineer"); still no mention of AI assistance. Only external references are two links back to the portfolio's Work page.
 - Reading settings kept: text size, wider spacing, reduce motion.
+- Dedicated "Mobile" section added after Screens (owner request): the five-step candidate phone flow, always visible.
 
 ## Not in scope
 Publishing to the live portfolio or any deployment (needs separate approval).

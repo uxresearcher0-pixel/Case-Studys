@@ -73,3 +73,14 @@ The page was rebuilt in the a11ypilot case-study style; the log above covers the
 | Square grey corners behind the phone in the expanded view | Made the grey surround of the 6 mobile exports transparent; clipped the rectangular scrim in the notice and drawer exports to the bezel's corner shape | Zoomed corner review on a dark background | Pass |
 | Page behind the expanded view scrolled | Page scrolling locked while the dialog is open (`overflow: hidden` on `html`, `overscroll-behavior: contain` on the dialog) | Playwright: mouse wheel over backdrop and image while open; page position unchanged (11066 → 11066) in light and dark; scrolling works again after Escape | Pass |
 | Regression | — | Full `check2.js` suite: axe 0 violations in all states, 0 px overflow, keyboard, no-JS, reduced motion, assets | Pass |
+
+### Dedicated mobile section (requested by the owner, 2026-12-21)
+
+Owner asked where the mobile view was shown (it sat behind a tab) and approved a dedicated section. Added `#mobile` ("Built for the phone, not shrunk to it") after Screens: four facts (402 px frame, 44 px targets, 12 px text, 34 screens with the drawer) and the five-step candidate flow (Join ✓ Approved, Answer ◇ Designed, Code ○ Proposed, Switch ✓ Approved, Adjust ✓ Approved), always visible. Screens tabs now cover candidate web and examiner; chapter nav gained "Mobile". All figures restate values already in this register; no new claims.
+
+| Test | Tool / environment | Expected | Observed | Result |
+|---|---|---|---|---|
+| axe-core on `#mobile` only | axe-core 4.10.2, light and dark, 1440 and 390 px | 0 violations, 0 incomplete | 0 and 0 | Pass |
+| Full `check2.js` suite (tabs test now uses the Examiner tab) | Playwright Chromium | As in the restyle log | 0 violations in all states; 0 px overflow; keyboard, no-JS, reduced motion, assets all as expected. New incomplete items are the added nav link only (same text on the dark band as the other nav links, reviewed manually) | Pass |
+| Lightbox from the mobile section | Playwright | Opens with the phone's caption, focus on Close | As expected at 1440 and 390 px | Pass |
+| Layout | Screenshots, 1440 light/dark and 390 light | 5 phones in a row on desktop, 2 per row on phone | As expected | Pass |

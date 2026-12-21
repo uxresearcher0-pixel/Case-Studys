@@ -76,6 +76,7 @@
         <li><a href="#flows"><span class="t">Design</span><span class="n">Flows</span></a></li>
         <li><a href="#decisions"><span class="t">Decide</span><span class="n">Decisions</span></a></li>
         <li><a href="#screens"><span class="t">Design</span><span class="n">Screens</span></a></li>
+        <li><a href="#mobile"><span class="t">Design</span><span class="n">Mobile</span></a></li>
         <li><a href="#accessibility"><span class="t">Include</span><span class="n">Accessibility</span></a></li>
         <li><a href="#audit"><span class="t">Include</span><span class="n">Audit</span></a></li>
         <li><a href="#evidence"><span class="t">Check</span><span class="n">Evidence</span></a></li>
@@ -327,12 +328,11 @@
   <div class="col">
     <div class="chapter">
       <p class="stage-tag">Design · Screens</p>
-      <h2 id="screens-h">Web first, then mobile.<br>Same exam on every size.</h2>
-      <p class="lede">Built from Figma variables and components. Select a screen to expand it; press Escape to close.</p>
+      <h2 id="screens-h">One system for candidates<br>and examiners.</h2>
+      <p class="lede">Candidate web and examiner screens, built from Figma variables and components. The phone flow has its own section next. Select a screen to expand it; press Escape to close.</p>
     </div>
     <div class="tabs" role="tablist" aria-label="Screen groups" hidden>
       <button type="button" role="tab" id="tab-web" aria-controls="panel-web" aria-selected="true">Candidate web <span class="mono">1440</span></button>
-      <button type="button" role="tab" id="tab-mobile" aria-controls="panel-mobile" aria-selected="false" tabindex="-1">Candidate mobile <span class="mono">402</span></button>
       <button type="button" role="tab" id="tab-exam" aria-controls="panel-exam" aria-selected="false" tabindex="-1">Examiner</button>
     </div>
     <div class="panel" role="tabpanel" id="panel-web" aria-labelledby="tab-web" tabindex="0">
@@ -342,16 +342,6 @@
         <figure><div class="browser"><img src="assets/img/web-working-out.webp" width="1440" height="900" loading="lazy" alt="A maths question with a built-in calculator and a working-out panel beside the answer."></div><figcaption><b>Calculator and working out.</b> Built in, so nothing else needs to open.</figcaption></figure>
         <figure><div class="browser"><img src="assets/img/web-results.webp" width="1440" height="900" loading="lazy" alt="Results: a score card with a bar against the pass mark, a per-section table, who marked it, and the receipt reference."></div><figcaption><b>Results.</b> Shown only if the examiner releases them.</figcaption></figure>
         <figure><div class="browser"><img src="assets/img/web-a11y-drawer.webp" width="1440" height="900" loading="lazy" alt="A coding question with the accessibility drawer open on the right over a dimmed page. The drawer shows quick profiles, text size, spacing, readable font, contrast and colour overlay settings, and Read aloud turned off by the organiser."></div><figcaption><b>Accessibility drawer.</b> Opened from a tab on the right edge of every screen.</figcaption></figure>
-      </div>
-    </div>
-    <div class="panel" role="tabpanel" id="panel-mobile" aria-labelledby="tab-mobile" tabindex="0">
-      <h3 class="panel-h">Candidate mobile</h3>
-      <div class="devices">
-        <figure><div class="phone"><img src="assets/img/mobile-join.webp" width="450" height="920" loading="lazy" alt="Phone screen to join an exam with large fields and buttons."></div><figcaption><b>Join exam.</b> 48 px fields, 52 px buttons.</figcaption></figure>
-        <figure><div class="phone"><img src="assets/img/mobile-mcq.webp" width="450" height="920" loading="lazy" alt="Phone multiple-choice question with timer, a 44 pixel question counter, large answer rows and a Next button."></div><figcaption><b>Multiple choice.</b> 44 px counter and rows.</figcaption></figure>
-        <figure><div class="phone"><img src="assets/img/mobile-coding.webp" width="450" height="920" loading="lazy" alt="Phone code editor with Question, Code and Tests tabs, wrapped long lines, and a row of code keys such as Tab and brackets above the keyboard."></div><figcaption><b>Coding.</b> Wrapped lines, code keys. Proposed.</figcaption></figure>
-        <figure><div class="phone"><img src="assets/img/mobile-notice.webp" width="450" height="920" loading="lazy" alt="Bottom sheet explaining that this coding question needs a laptop, offering to skip to the next question, and saying saved answers carry over when signing in on a computer."></div><figcaption><b>Or switch device.</b> Saved answers carry over.</figcaption></figure>
-        <figure><div class="phone"><img src="assets/img/mobile-a11y-drawer.webp" width="450" height="938" loading="lazy" alt="Phone accessibility drawer sliding in from the right with text, contrast and reading settings."></div><figcaption><b>Accessibility drawer.</b> 362 px wide, body scrolls.</figcaption></figure>
       </div>
     </div>
     <div class="panel" role="tabpanel" id="panel-exam" aria-labelledby="tab-exam" tabindex="0">
@@ -364,6 +354,64 @@
         <figure><div class="browser"><img src="assets/img/exam-live-monitor.webp" width="1440" height="900" loading="lazy" alt="Live monitoring of candidates in progress with status, proctoring flags and time adjustments."></div><figcaption><b>Live monitoring.</b> Flags and time adjustments.</figcaption></figure>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="band paper" id="mobile" aria-labelledby="mobile-h">
+  <div class="col">
+    <div class="chapter">
+      <p class="stage-tag">Design · Mobile</p>
+      <h2 id="mobile-h">Built for the phone,<br>not shrunk to it.</h2>
+      <p class="lede">Many candidates sit a quiz or a hiring test on a phone. The mobile flow keeps the same exam, save states and rules as the web, with thumb-sized targets and an honest way out when a question needs a bigger screen. Select a phone to expand it.</p>
+    </div>
+    <dl class="facts mfacts">
+      <div><dt>Frame</dt><dd>402 px wide, from the same tokens and components as the web</dd></div>
+      <div><dt>Targets</dt><dd>At least 44 px; 27 counters and 12 switch hit areas fixed</dd></div>
+      <div><dt>Text</dt><dd>At least 12 px, on the 12 / 14 / 16 / 20 / 24 / 30 scale</dd></div>
+      <div><dt>Coverage</dt><dd>34 mobile screens carry the accessibility drawer</dd></div>
+    </dl>
+    <ol class="mflow" aria-label="Candidate mobile flow, in order">
+      <li>
+        <figure>
+          <p class="mstep"><span>01</span> Join</p>
+          <div class="phone"><img src="assets/img/mobile-join.webp" width="450" height="920" loading="lazy" alt="Phone screen to join an exam: an exam card, an email field filled from the invite, a full-name field, and two large buttons to email a sign-in code or use an exam code."></div>
+          <figcaption><b>No password.</b> Join from the invite with a six-digit email code; 48 px fields and 52 px buttons.</figcaption>
+          <span class="chip ev impl">✓ Approved</span>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <p class="mstep"><span>02</span> Answer</p>
+          <div class="phone"><img src="assets/img/mobile-mcq.webp" width="450" height="920" loading="lazy" alt="Phone multiple-choice question with the timer and save state at the top, large answer rows with the selected answer marked, and flag, calculator and Next question buttons at the bottom."></div>
+          <figcaption><b>One question, one thumb.</b> Timer and “Saved” stay in view; every answer row is a full-width target of 44 px or more.</figcaption>
+          <span class="chip ev concept">◇ Designed</span>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <p class="mstep"><span>03</span> Code</p>
+          <div class="phone"><img src="assets/img/mobile-coding.webp" width="450" height="920" loading="lazy" alt="Phone code editor with Question, Code and Tests tabs, wrapped long lines, and a row of code keys such as Tab and brackets above Run tests and Next."></div>
+          <figcaption><b>Code on a phone, if allowed.</b> Long lines wrap instead of scrolling sideways; a key row adds Tab and brackets.</figcaption>
+          <span class="chip ev plan">○ Proposed</span>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <p class="mstep"><span>04</span> Switch</p>
+          <div class="phone"><img src="assets/img/mobile-notice.webp" width="450" height="920" loading="lazy" alt="Bottom sheet over a coding question saying it needs a larger screen, with a Skip to question 6 button and an Email me the exam link button, and a note that saved answers carry over on a computer."></div>
+          <figcaption><b>An honest way out.</b> When a question needs a laptop, skip it and finish it there; saved answers carry over.</figcaption>
+          <span class="chip ev impl">✓ Approved</span>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <p class="mstep"><span>05</span> Adjust</p>
+          <div class="phone"><img src="assets/img/mobile-a11y-drawer.webp" width="450" height="938" loading="lazy" alt="Phone accessibility drawer open from the right with quick profiles, text size, text spacing, readable font and text alignment settings, and Reset all and Done buttons."></div>
+          <figcaption><b>Settings in reach.</b> The same accessibility drawer as on the web: 362 px wide, fixed header and footer, scrolling body.</figcaption>
+          <span class="chip ev impl">✓ Approved</span>
+        </figure>
+      </li>
+    </ol>
   </div>
 </section>
 
