@@ -92,3 +92,38 @@ This covered the inspect card (issue and pass states), the drawer, the edge tab 
 - **`manifest.json`:** the new files were added to `web_accessible_resources`.
 - **`icons/*.png`:** recoloured from navy to dusty blue.
 - `background.js`, the audit logic, the export builders and the canvas annotation are unchanged. (Observed by `diff`)
+
+## 7. Live-site audit: pu.edu.bd (2026-12-22)
+The owner asked to use https://pu.edu.bd/ (Presidency University) as a live test target. Outputs are in `live-audit-pu-edu-bd-2026-12-22/`. The script is `tests/pu-audit.js`.
+
+**Method:**
+- The redesigned extension audited the live home page in headless Chromium, at desktop (1280×800) and phone (390×844) widths.
+- The page's HTML, images and fonts loaded from the live site.
+- Three libraries (Bootstrap 5.3.2, Font Awesome 6.5.0, Swiper 11.0.5) are hosted on CDNs this environment can't reach. They were served from the identical npm versions instead. The screenshots confirm the page rendered normally.
+- axe-core 4.10.2 was run separately on the same page as a cross-check.
+
+| Measure | Desktop | Phone | Class |
+|---|---|---|---|
+| A11yLens summary | 2,199 nodes, 139 findings, 7 categories, 64 with SR impact | 140 findings, 65 with SR impact | Observed |
+| Severity (critical / serious / moderate / minor) | 6 / 31 / 76 / 26 | 7 / 31 / 76 / 26 | Observed |
+| Tab stops | 190 | 177 | Observed |
+| axe-core violations | color-contrast ×31, target-size ×28, link-name ×5, select-name ×1 | the same, plus button-name ×1 (unnamed menu button) | Observed |
+
+**Top A11yLens rules (desktop):**
+- Low contrast ×53.
+- Ambiguous link text ×24.
+- Small targets ×20 (slider dots).
+- New window without warning ×17.
+- Placeholder-only form labels ×8.
+- Skipped heading levels ×7.
+- Links with no name ×5 (icon-only social links).
+- Missing autocomplete ×2.
+- No skip link, no `main` landmark, and an unlabelled `select` (1 each).
+
+**Agreement:** A11yLens and axe-core agree on contrast, small targets, unnamed links, the unlabelled select and, on phones, the unnamed menu toggle. Both tools flagged it as critical. (Observed)
+
+**Limits:**
+- Home page only, captured on one date. The live site may change.
+- No manual or screen reader checks, and no conformance claim.
+- The counts are different measures: A11yLens groups its findings differently from axe-core, so the two sets of numbers don't map one to one.
+- Publishing this audit of a third-party site, and its screenshots, needs owner approval.
