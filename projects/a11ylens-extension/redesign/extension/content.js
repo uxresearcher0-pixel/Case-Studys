@@ -82,6 +82,107 @@
     return r.width > 0 && r.height > 0;
   }
 
+  // --- LIVE DIALOG & POPOVER FOCUS WATCHER (feeds rule 21) ---
+  const OVERLAY_SELECTOR = "dialog, [role='dialog'], [role='alertdialog'], [aria-modal='true'], [popover]";
+  const overlayWatch = { events: [], shown: new Map(), lastFocus: null, lastPointer: null, lastPointerAt: 0, opened: 0, started: false, focusHistory: [] };
+
+  function isOwnUiNode(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if ((el.id || "").startsWith("__a11ylens")) return true;
+    return Boolean((dockHost && (el === dockHost || dockHost.contains(el))) ||
+      (inspectHost && (el === inspectHost || inspectHost.contains(el))) ||
+      (overlayContainer && overlayContainer.contains(el)) ||
+      (srBar && srBar.contains(el)));
+  }
+  function isOverlayShown(el) {
+    if (el.tagName === "DIALOG" && !el.open) return false;
+    if (el.hasAttribute("popover")) { try { if (!el.matches(":popover-open")) return false; } catch (e) {} }
+    if (el.getAttribute("aria-hidden") === "true") return false;
+    return isVisible(el);
+  }
+  function overlayKind(el) {
+    const role = (el.getAttribute("role") || "").toLowerCase();
+    if (el.hasAttribute("popover") && !role) return "popover";
+    let modal = el.getAttribute("aria-modal") === "true";
+    try { modal = modal || (el.tagName === "DIALOG" && el.matches(":modal")); } catch (e) {}
+    if (role === "alertdialog") return "alert dialog";
+    return modal ? "modal dialog" : "dialog";
+  }
+  function describeNode(el) {
+    if (!el || el.nodeType !== 1) return "<body>";
+    const name = (getAccessibleName(el) || "").slice(0, 40);
+    return `<${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}>${name ? ` "${name}"` : ""}`;
+  }
+  function recordOverlayEvent(ev) {
+    ev.at = Date.now();
+    ev.desc = describeNode(ev.el);
+    if (ev.trigger) ev.triggerDesc = describeNode(ev.trigger);
+    overlayWatch.events.push(ev);
+    if (overlayWatch.events.length > 40) overlayWatch.events.shift();
+  }
+  function checkOverlayOpened(el) {
+    if (!isOverlayShown(el)) return;
+    const kind = overlayKind(el);
+    if (kind === "popover") return;
+    const ae = document.activeElement;
+    if (!(ae && el.contains(ae))) recordOverlayEvent({ type: "focus-not-moved", el, kind });
+  }
+  function checkOverlayClosed(el, rec) {
+    if (!rec.hadFocus) return;
+    const ae = document.activeElement;
+    const kind = rec.kind || overlayKind(el);
+    const onBody = !ae || ae === document.body || ae === document.documentElement;
+    const trig = rec.trigger;
+    if (trig && trig.isConnected && ae && (ae === trig || trig.contains(ae))) return;
+    if (onBody) { recordOverlayEvent({ type: "focus-not-returned", el, kind, trigger: trig, landed: "the top of the page (<body>)" }); return; }
+    if (Date.now() - overlayWatch.lastPointerAt < 800 && !el.contains(overlayWatch.lastPointer)) return;
+    recordOverlayEvent({ type: "focus-moved-elsewhere", el, kind, trigger: trig, landed: describeNode(ae) });
+  }
+  function scanOverlays() {
+    const now = new Set();
+    document.querySelectorAll(OVERLAY_SELECTOR).forEach(el => { if (!isOwnUiNode(el) && isOverlayShown(el)) now.add(el); });
+    now.forEach(el => {
+      if (overlayWatch.shown.has(el)) return;
+      const before = overlayWatch.focusHistory.slice().reverse().find(n => n && n.isConnected && !el.contains(n) && n !== document.body);
+      const trigger = before || (overlayWatch.lastPointer && !el.contains(overlayWatch.lastPointer) ? overlayWatch.lastPointer : null);
+      overlayWatch.shown.set(el, { trigger, hadFocus: el.contains(document.activeElement), kind: overlayKind(el) });
+      overlayWatch.opened++;
+      setTimeout(() => {
+        const rec = overlayWatch.shown.get(el);
+        if (rec && el.contains(document.activeElement)) rec.hadFocus = true;
+        checkOverlayOpened(el);
+      }, 400);
+    });
+    [...overlayWatch.shown.keys()].forEach(el => {
+      if (now.has(el)) return;
+      const rec = overlayWatch.shown.get(el);
+      overlayWatch.shown.delete(el);
+      setTimeout(() => checkOverlayClosed(el, rec), 400);
+    });
+  }
+  function startOverlayWatch() {
+    if (overlayWatch.started || !document.documentElement) return;
+    overlayWatch.started = true;
+    let pending = null;
+    const queue = () => { if (pending) return; pending = setTimeout(() => { pending = null; try { scanOverlays(); } catch (e) {} }, 120); };
+    document.addEventListener("focusin", e => {
+      const t = e.target;
+      if (isOwnUiNode(t)) return;
+      let inside = false;
+      overlayWatch.shown.forEach((rec, el) => { if (el.contains(t)) { rec.hadFocus = true; inside = true; } });
+      if (!inside) overlayWatch.lastFocus = t;
+      overlayWatch.focusHistory.push(t);
+      if (overlayWatch.focusHistory.length > 6) overlayWatch.focusHistory.shift();
+    }, true);
+    document.addEventListener("pointerdown", e => {
+      const t = e.target && e.target.closest ? e.target.closest("a[href], button, [role='button'], input, select, textarea, [tabindex]") : null;
+      if (t && !isOwnUiNode(t)) { overlayWatch.lastPointer = t; overlayWatch.lastPointerAt = Date.now(); }
+    }, true);
+    document.addEventListener("toggle", queue, true);
+    new MutationObserver(queue).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["open", "class", "style", "hidden", "aria-hidden", "aria-modal", "role", "popover"] });
+    scanOverlays();
+  }
+
   function getCssSelector(el) {
     if (!el || el.nodeType !== 1) return "";
     if (el.id) return "#" + el.id;
@@ -765,7 +866,7 @@
         layers.unshift(bg);
         if (bg.a >= 0.99) break;
       }
-      cur = cur.parentElement;
+      cur = cur.parentElement || (cur.getRootNode && cur.getRootNode().host) || null;
     }
     let base = { r: 255, g: 255, b: 255, a: 1 };
     for (const layer of layers) {
@@ -794,7 +895,7 @@
     return rgbToHex(best);
   }
 
-  // --- DEEP DIAGNOSTIC AUDIT ENGINE (26 RULES) ---
+  // --- DEEP DIAGNOSTIC AUDIT ENGINE ---
   function runAudit(preserveOverlays) {
     if (!preserveOverlays) clearOverlays();
     const issues = [];
@@ -834,7 +935,8 @@
         uniqueSelector: getUniqueSelector(targetEl),
         xpath: getXPath(targetEl),
         domPath: getDomPath(targetEl),
-        snippet: (targetEl.outerHTML || "").slice(0, 240)
+        snippet: (targetEl.outerHTML || "").slice(0, 240),
+        shadowHost: data.shadowHost || null
       });
     }
 
@@ -1683,6 +1785,388 @@
       }
     }
 
+
+    // 17. Non-text Contrast (1.4.11 AA): form field boundaries and icon-only controls
+    const ntcClusters = new Map();
+    let ntcReported = 0;
+    const composedParent = n => n.parentElement || (n.getRootNode && n.getRootNode().host) || null;
+    const outerBgOf = n => { const p = composedParent(n); return p ? getEffectiveBg(p) : { r: 255, g: 255, b: 255, a: 1 }; };
+    // True when the computed colour walk can't see the real backdrop: a background
+    // image or gradient on the way up, or a positioned control with no solid
+    // background beneath it (often sitting over a photo or slider).
+    function backdropUncertain(n) {
+      if (!n) return false;
+      let cur = n, positioned = false;
+      while (cur && cur.nodeType === 1) {
+        const cs = getComputedStyle(cur);
+        if (cs.backgroundImage && cs.backgroundImage !== "none") return true;
+        const bg = parseRgb(cs.backgroundColor);
+        // A solid layer under a positioned box may not be what is painted behind it.
+        if (bg && bg.a >= 0.99) return positioned;
+        if (/absolute|fixed|sticky/.test(cs.position)) positioned = true;
+        cur = composedParent(cur);
+      }
+      return positioned;
+    }
+    function reportNtc(el, sig, data) {
+      const seen = (ntcClusters.get(sig) || 0) + 1;
+      ntcClusters.set(sig, seen);
+      if (seen > 6 || ntcReported >= 30) return;
+      ntcReported++;
+      addIssue(el, data);
+    }
+    const fieldSel = "input:not([type='hidden']):not([type='checkbox']):not([type='radio']):not([type='button']):not([type='submit']):not([type='reset']):not([type='image']):not([type='range']):not([type='color']):not([type='file']), select, textarea";
+    for (const el of document.querySelectorAll(fieldSel)) {
+      if (!isVisible(el) || el.disabled || el.readOnly) continue;
+      const cs = getComputedStyle(el);
+      const outer = outerBgOf(el);
+      const own = getEffectiveBg(el);
+      let best = contrastRatio(own, outer);
+      let source = `field fill ${rgbToHex(own)}`;
+      ["Top", "Right", "Bottom", "Left"].forEach(side => {
+        const w = parseFloat(cs[`border${side}Width`]) || 0;
+        const st = cs[`border${side}Style`];
+        const c = parseRgb(cs[`border${side}Color`]);
+        if (w >= 1 && st !== "none" && st !== "hidden" && c && c.a > 0) {
+          const bc = c.a < 0.99 ? blendColors(c, outer) : c;
+          const r = contrastRatio(bc, outer);
+          if (r > best) { best = r; source = `${side.toLowerCase()} border ${rgbToHex(bc)}`; }
+        }
+      });
+      if (best >= 2.98) continue;
+      const hasShadow = cs.boxShadow && cs.boxShadow !== "none";
+      const fieldUnsure = hasShadow || backdropUncertain(composedParent(el));
+      const outerHex = rgbToHex(outer);
+      reportNtc(el, `field::${source}::${outerHex}`, {
+        ruleId: "non-text-contrast",
+        standard: "WCAG 2.2 SC 1.4.11",
+        pour: "Perceivable",
+        category: "Color & Visual Contrast",
+        summary: `Low Field Boundary Contrast ${best.toFixed(2)}:1 < 3.0:1 (<${el.tagName.toLowerCase()}> on ${outerHex})`,
+        description: "The visual edge that shows where this form field is has less than 3:1 contrast with its surroundings.",
+        wcag: "1.4.11", level: "AA", severity: "moderate",
+        verdict: fieldUnsure ? "Needs Review" : "Valid (WCAG Confirmed)",
+        srImpact: false,
+        colorMeta: { fgHex: source.split(" ").pop(), bgHex: outerHex, fixAA: suggestAccessibleColor(parseRgb(cs.borderBottomColor) || own, outer, 3.1), fixAAA: null, ratio: +best.toFixed(2), minReq: 3.0 },
+        rootCause: `Strongest boundary is the ${source}, at ${best.toFixed(2)}:1 against ${outerHex}.${hasShadow ? " A box-shadow is also set; check whether it draws a visible edge." : ""}${fieldUnsure && !hasShadow ? " The backdrop includes an image or overlay that computed colours can't measure; check it visually." : ""}`,
+        explanation: "Low-vision users cannot find where to click or type when a field's edge blends into the page.",
+        ariaFix: `/* Give the field a boundary of at least 3:1 against ${outerHex} */\nborder: 1px solid ${suggestAccessibleColor(parseRgb(cs.borderBottomColor) || own, outer, 3.1)};`
+      });
+    }
+    for (const el of interactiveEls) {
+      if ((el.innerText || "").trim()) continue;
+      const icon = el.querySelector("svg, i, [class*='icon']");
+      if (!icon || !isVisible(icon)) continue;
+      let col = null, how = "icon colour";
+      if (icon.tagName.toLowerCase() === "svg") {
+        const shape = icon.querySelector("path, circle, rect, polygon, ellipse, line, polyline, use") || icon;
+        const scs = getComputedStyle(shape);
+        col = scs.fill && scs.fill !== "none" ? parseRgb(scs.fill) : parseRgb(scs.stroke);
+        how = scs.fill && scs.fill !== "none" ? "SVG fill" : "SVG stroke";
+      } else {
+        col = parseRgb(getComputedStyle(icon).color);
+      }
+      if (!col || col.a === 0) continue;
+      const bg = getEffectiveBg(icon);
+      const fg = col.a < 0.99 ? blendColors(col, bg) : col;
+      const r = contrastRatio(fg, bg);
+      if (r >= 2.98) continue;
+      const fgHex = rgbToHex(fg), bgHex = rgbToHex(bg);
+      const iconUnsure = backdropUncertain(icon);
+      reportNtc(el, `icon::${fgHex}::${bgHex}`, {
+        ruleId: "non-text-contrast",
+        standard: "WCAG 2.2 SC 1.4.11",
+        pour: "Perceivable",
+        category: "Color & Visual Contrast",
+        summary: `Low Icon Contrast ${r.toFixed(2)}:1 < 3.0:1 (${fgHex} on ${bgHex})`,
+        description: "This control is shown only as an icon, and the icon has less than 3:1 contrast with its background.",
+        wcag: "1.4.11", level: "AA", severity: iconUnsure ? "moderate" : (r < 2 ? "serious" : "moderate"), verdict: iconUnsure ? "Needs Review" : "Valid (WCAG Confirmed)", srImpact: false,
+        colorMeta: { fgHex, bgHex, fixAA: suggestAccessibleColor(fg, bg, 3.1), fixAAA: suggestAccessibleColor(fg, bg, 4.6), ratio: +r.toFixed(2), minReq: 3.0 },
+        rootCause: `Computed ${how} ${fgHex} on ${bgHex} yields ${r.toFixed(2)}:1. Icon-only controls need 3:1 so people can see what to press.${iconUnsure ? " The control sits on a background image, gradient or overlaid content that computed colours can't measure, so the real backdrop may differ; check it visually." : ""}`,
+        explanation: "When the icon is the only way to identify a control, low contrast hides the control from low-vision users.",
+        ariaFix: `/* Icon colour that reaches 3:1 on ${bgHex} */\ncolor: ${suggestAccessibleColor(fg, bg, 3.1)}; fill: currentColor;`
+      });
+    }
+
+    // 18. Focus indicator styles in CSS (2.4.7 AA / 1.4.11 AA)
+    let cssSheetsSkipped = 0, focusRulesChecked = 0;
+    const focusSeen = new Set();
+    const colorProbe = document.createElement("span");
+    colorProbe.id = "__a11ylens_color_probe";
+    colorProbe.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;";
+    document.documentElement.appendChild(colorProbe);
+    const cssColorToRgb = v => { colorProbe.style.color = ""; colorProbe.style.color = v; return colorProbe.style.color ? parseRgb(getComputedStyle(colorProbe).color) : null; };
+    const firstVisibleFocusable = () => [...document.querySelectorAll("a[href], button, input, select, textarea, [tabindex]")].find(n => isVisible(n) && n.tabIndex >= 0);
+    function walkCssRules(list) {
+      for (const rule of list) {
+        if (focusSeen.size >= 8) return;
+        if (rule.cssRules && !rule.selectorText) { try { walkCssRules(rule.cssRules); } catch (e) {} continue; }
+        const selText = rule.selectorText || "";
+        if (!/:focus/.test(selText)) continue;
+        focusRulesChecked++;
+        if (/:focus:not\(:focus-visible\)/.test(selText)) continue;
+        const st = rule.style;
+        const outlineGone = /^(none|hidden)$/.test(st.outlineStyle) || /^(none|0|0px)(\s|$)/.test(st.outline || "") || st.outlineWidth === "0px" || st.outlineWidth === "0";
+        const replaced = (st.boxShadow && st.boxShadow !== "none") || st.borderColor || st.borderBottomColor || st.borderTopColor || st.backgroundColor || st.background || st.textDecorationLine || st.textDecoration || st.color || st.outlineColor && !outlineGone;
+        let target = null;
+        for (const s of selText.split(",")) {
+          const base = s.replace(/:focus(-visible|-within)?/g, "").trim();
+          if (!base || base === "*") { target = firstVisibleFocusable(); break; }
+          try { target = [...document.querySelectorAll(base)].find(isVisible) || null; } catch (e) { target = null; }
+          if (target) break;
+        }
+        if (!target) continue;
+        if (outlineGone && !replaced) {
+          if (focusSeen.has(selText)) continue;
+          focusSeen.add(selText);
+          addIssue(target, {
+            ruleId: "focus-outline-removed",
+            standard: "WCAG 2.2 SC 2.4.7",
+            pour: "Operable",
+            category: "Keyboard & Focus",
+            summary: `CSS Removes the Focus Outline (${selText.slice(0, 60)})`,
+            description: "A stylesheet rule turns off the focus outline and sets nothing visible in its place.",
+            wcag: "2.4.7", level: "AA", severity: "serious", verdict: "Needs Review", srImpact: false,
+            rootCause: `Rule "${selText.slice(0, 120)}" sets outline to none/0 without a box-shadow, border, background or text change. Another rule may still add a visible style, so confirm by tabbing to the element.`,
+            explanation: "Keyboard users lose track of where they are on the page when focus is invisible.",
+            ariaFix: `${selText.split(",")[0].trim()} {\n  outline: 2px solid #1F4E79;\n  outline-offset: 2px;\n}`
+          });
+        } else if (st.outlineColor && !outlineGone) {
+          const oc = cssColorToRgb(st.outlineColor);
+          if (!oc || oc.a === 0) continue;
+          const outer = outerBgOf(target);
+          const r = contrastRatio(oc.a < 0.99 ? blendColors(oc, outer) : oc, outer);
+          if (r >= 2.98 || focusSeen.has("c::" + selText)) continue;
+          focusSeen.add("c::" + selText);
+          const ocHex = rgbToHex(oc), bgHex = rgbToHex(outer);
+          addIssue(target, {
+            ruleId: "non-text-contrast",
+            standard: "WCAG 2.2 SC 1.4.11 / 2.4.7",
+            pour: "Perceivable",
+            category: "Color & Visual Contrast",
+            summary: `Low Focus Ring Contrast ${r.toFixed(2)}:1 < 3.0:1 (${ocHex} on ${bgHex})`,
+            description: "The focus outline colour set in CSS has less than 3:1 contrast with the background around the element.",
+            wcag: "1.4.11", level: "AA", severity: "moderate", verdict: "Valid (WCAG Confirmed)", srImpact: false,
+            colorMeta: { fgHex: ocHex, bgHex, fixAA: suggestAccessibleColor(oc, outer, 3.1), fixAAA: null, ratio: +r.toFixed(2), minReq: 3.0 },
+            rootCause: `Rule "${selText.slice(0, 120)}" sets outline-color ${ocHex}; against ${bgHex} that is ${r.toFixed(2)}:1.`,
+            explanation: "A faint focus ring is almost as hard to follow as no ring at all.",
+            ariaFix: `${selText.split(",")[0].trim()} {\n  outline-color: ${suggestAccessibleColor(oc, outer, 3.1)};\n}`
+          });
+        }
+      }
+    }
+    for (const sheet of document.styleSheets) {
+      let rules = null;
+      try { rules = sheet.cssRules; } catch (e) { cssSheetsSkipped++; continue; }
+      if (rules) walkCssRules(rules);
+    }
+    colorProbe.remove();
+
+    // 19. Links told apart by colour alone (1.4.1 A)
+    const linkClusters = new Map();
+    let linkReported = 0;
+    for (const a of document.querySelectorAll("a[href]")) {
+      if (linkReported >= 15) break;
+      if (!isVisible(a)) continue;
+      const linkText = (a.innerText || "").trim();
+      if (linkText.length < 2) continue;
+      if (a.closest("nav, [role='navigation'], header, footer, [role='menubar'], [role='menu'], [role='tablist']")) continue;
+      const block = a.parentElement;
+      if (!block) continue;
+      const around = [...block.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(" ").replace(/\s+/g, " ").trim();
+      if (around.replace(/[|•·,\-–—\s]/g, "").length < 15) continue;
+      const acs = getComputedStyle(a), pcs = getComputedStyle(block);
+      if (!/inline/.test(acs.display)) continue;
+      const decorated = n => /underline/.test(getComputedStyle(n).textDecorationLine);
+      const underline = decorated(a) || [...a.querySelectorAll("*")].some(decorated);
+      const bottomBorder = (parseFloat(acs.borderBottomWidth) || 0) > 0 && acs.borderBottomStyle !== "none";
+      const weightDiff = Math.abs((parseInt(acs.fontWeight, 10) || 400) - (parseInt(pcs.fontWeight, 10) || 400)) >= 300;
+      const styleDiff = acs.fontStyle !== pcs.fontStyle;
+      const abg = parseRgb(acs.backgroundColor);
+      const bgDiff = abg && abg.a > 0 && acs.backgroundColor !== pcs.backgroundColor;
+      if (underline || bottomBorder || weightDiff || styleDiff || bgDiff) continue;
+      const lc = parseRgb(acs.color), tc = parseRgb(pcs.color);
+      if (!lc || !tc) continue;
+      const r = contrastRatio(lc, tc);
+      if (r >= 2.98) continue;
+      const lHex = rgbToHex(lc), tHex = rgbToHex(tc);
+      const sig = `${lHex}::${tHex}`;
+      const seen = (linkClusters.get(sig) || 0) + 1;
+      linkClusters.set(sig, seen);
+      if (seen > 3) continue;
+      linkReported++;
+      addIssue(a, {
+        ruleId: "link-color-only",
+        standard: "WCAG 2.2 SC 1.4.1 (F73)",
+        pour: "Perceivable",
+        category: "Color & Visual Contrast",
+        summary: `Inline Link Relies on Colour Alone (${lHex} vs text ${tHex}, ${r.toFixed(2)}:1)`,
+        description: `The link "${linkText.slice(0, 36)}" sits in a sentence with no underline or other non-colour cue, and its colour is less than 3:1 from the surrounding text.`,
+        wcag: "1.4.1", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: false,
+        colorMeta: { fgHex: lHex, bgHex: tHex, fixAA: null, fixAAA: null, ratio: +r.toFixed(2), minReq: 3.0 },
+        rootCause: `No underline, border, weight or style difference; link colour ${lHex} vs body text ${tHex} is ${r.toFixed(2)}:1 (needs 3:1 plus a cue on hover and focus, or an underline).`,
+        explanation: "People who cannot tell the two colours apart cannot see that the words are a link.",
+        ariaFix: `/* Simplest fix: keep links underlined inside text */\np a, li a { text-decoration: underline; }`
+      });
+    }
+
+    // 20. Open shadow DOM: names, image alt and text contrast inside web components
+    const shadowRoots = [];
+    const isOwnHost = h => h === dockHost || h === inspectHost || (srBar && h === srBar) || (overlayContainer && h === overlayContainer) || (h.id || "").startsWith("__a11ylens");
+    (function collectRoots(root) {
+      root.querySelectorAll("*").forEach(h => {
+        if (shadowRoots.length >= 50) return;
+        if (h.shadowRoot && !isOwnHost(h)) { shadowRoots.push(h.shadowRoot); collectRoots(h.shadowRoot); }
+      });
+    })(document);
+    const flatText = el => {
+      let out = "";
+      (function walk(n) {
+        if (n.nodeType === 3) { out += n.textContent; return; }
+        if (n.nodeType !== 1) return;
+        if (n.tagName === "SLOT") { n.assignedNodes({ flatten: true }).forEach(walk); return; }
+        if (n.tagName === "STYLE" || n.tagName === "SCRIPT") return;
+        if (n.shadowRoot) n.shadowRoot.childNodes.forEach(walk); else n.childNodes.forEach(walk);
+      })(el);
+      return out.replace(/\s+/g, " ").trim();
+    };
+    const shadowName = el => {
+      const root = el.getRootNode();
+      const al = (el.getAttribute("aria-label") || "").trim();
+      if (al) return al;
+      const lb = el.getAttribute("aria-labelledby");
+      if (lb) { const t = lb.split(/\s+/).map(id => { const r = root.getElementById && root.getElementById(id); return r ? flatText(r) : ""; }).join(" ").trim(); if (t) return t; }
+      if (el.id && root.querySelector) { const l = root.querySelector(`label[for="${CSS.escape(el.id)}"]`); if (l && flatText(l)) return flatText(l); }
+      const wrap = el.closest("label"); if (wrap && flatText(wrap)) return flatText(wrap);
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) {
+        if (["button", "submit", "reset"].includes((el.type || "").toLowerCase()) && (el.value || "").trim()) return el.value.trim();
+        const host = root.host; if (host && (host.getAttribute("aria-label") || "").trim()) return host.getAttribute("aria-label").trim();
+        return (el.getAttribute("title") || "").trim();
+      }
+      const svgT = el.querySelector("svg title"); if (svgT && svgT.textContent.trim()) return svgT.textContent.trim();
+      const img = el.querySelector("img[alt]"); if (img && img.alt.trim()) return img.alt.trim();
+      return flatText(el) || (el.getAttribute("title") || "").trim();
+    };
+    let shadowReported = 0;
+    const addShadowIssue = (el, data) => {
+      if (shadowReported >= 40) return;
+      shadowReported++;
+      const host = el.getRootNode().host;
+      const hostSel = host ? getCssSelector(host) : "";
+      addIssue(el, Object.assign({}, data, {
+        summary: `Shadow DOM: ${data.summary}`,
+        rootCause: `Inside the open shadow root of <${host ? host.tagName.toLowerCase() : "?"}> (${hostSel}). ${data.rootCause}`
+      }));
+      const last = issues[issues.length - 1];
+      last.shadowHost = hostSel;
+      last.selector = `${hostSel} >>> ${last.selector}`;
+      last.uniqueSelector = `${hostSel} >>> ${last.uniqueSelector}`;
+    };
+    for (const root of shadowRoots) {
+      root.querySelectorAll("button, a[href], [role='button'], [role='link'], [role='checkbox'], [role='switch'], [role='tab'], [role='menuitem']").forEach(el => {
+        if (!isVisible(el) || shadowName(el)) return;
+        addShadowIssue(el, {
+          ruleId: "empty-control-name", pour: "Robust", category: "Links & Controls",
+          summary: `Unnamed <${el.tagName.toLowerCase()}> Control`, description: "This control has no accessible name, so a screen reader announces only its role.",
+          wcag: "4.1.2", level: "A", severity: "critical", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+          rootCause: "No aria-label, aria-labelledby, text, slotted text, <title> or alt was found.",
+          explanation: "Screen reader users hear 'button' with no purpose and cannot tell what it does.",
+          ariaFix: `<${el.tagName.toLowerCase()} aria-label="Describe the action">…</${el.tagName.toLowerCase()}>`
+        });
+      });
+      root.querySelectorAll("input:not([type='hidden']), select, textarea").forEach(el => {
+        if (!isVisible(el) || shadowName(el)) return;
+        addShadowIssue(el, {
+          ruleId: "missing-label", pour: "Understandable", category: "Forms & Validation",
+          summary: `Unlabelled <${el.tagName.toLowerCase()}> Field`, description: "This form field has no label inside its shadow root or on its host element.",
+          wcag: "1.3.1", level: "A", severity: "serious", verdict: "Needs Review", srImpact: true,
+          rootCause: "No <label>, aria-label or aria-labelledby resolves inside the shadow root. ElementInternals or slotted labels may still name it; confirm with a screen reader.",
+          explanation: "Without a label, screen reader users don't know what to type.",
+          ariaFix: `<label for="field">Field name</label>\n<input id="field">`
+        });
+      });
+      root.querySelectorAll("img:not([alt])").forEach(el => {
+        if (!isVisible(el)) return;
+        addShadowIssue(el, {
+          ruleId: "img-alt-missing", pour: "Perceivable", category: "Images & Media",
+          summary: "Image Missing alt Attribute", description: "An image inside a web component has no alt attribute.",
+          wcag: "1.1.1", level: "A", severity: "critical", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+          rootCause: "<img> has no alt; screen readers may read the file name.",
+          explanation: "Blind users miss the image's meaning, or hear a meaningless file name.",
+          ariaFix: `<img src="…" alt="Describe the image">  <!-- or alt="" if decorative -->`
+        });
+      });
+      let rootContrast = 0;
+      root.querySelectorAll("h1, h2, h3, h4, h5, h6, p, a, button, label, span, li, td, th, div, strong, small").forEach(el => {
+        if (rootContrast >= 8 || !isVisible(el)) return;
+        const txt = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join(" ").trim();
+        if (txt.length < 2) return;
+        const cs = getComputedStyle(el);
+        const raw = parseRgb(cs.color); if (!raw) return;
+        const bg = getEffectiveBg(el);
+        const fg = raw.a < 0.99 ? blendColors(raw, bg) : raw;
+        const ratio = contrastRatio(fg, bg);
+        const size = parseFloat(cs.fontSize) || 16, weight = parseInt(cs.fontWeight, 10) || 400;
+        const minReq = (size >= 24 || (size >= 18.66 && weight >= 700)) ? 3.0 : 4.5;
+        if (ratio >= minReq - 0.02) return;
+        rootContrast++;
+        const fgHex = rgbToHex(fg), bgHex = rgbToHex(bg);
+        addShadowIssue(el, {
+          ruleId: "color-contrast", standard: "WebAIM Contrast / WCAG 1.4.3", pour: "Perceivable", category: "Color & Visual Contrast",
+          summary: `Low Text Contrast ${ratio.toFixed(2)}:1 < ${minReq.toFixed(1)}:1 (${fgHex} on ${bgHex})`,
+          description: `Text "${txt.slice(0, 36)}" fails WCAG 1.4.3 minimum contrast.`,
+          wcag: "1.4.3", level: "AA", severity: ratio < 3 ? "serious" : "moderate", verdict: "Valid (WCAG Confirmed)", srImpact: false,
+          colorMeta: { fgHex, bgHex, fixAA: suggestAccessibleColor(fg, bg, minReq + 0.08), fixAAA: suggestAccessibleColor(fg, bg, minReq === 3 ? 4.55 : 7.05), ratio: +ratio.toFixed(2), minReq },
+          rootCause: `Computed ${fgHex} on ${bgHex} yields ${ratio.toFixed(2)}:1 (${size.toFixed(1)}px).`,
+          explanation: "Insufficient contrast makes text unreadable for low-vision users.",
+          ariaFix: `color: ${suggestAccessibleColor(fg, bg, minReq + 0.08)};`
+        });
+      });
+    }
+
+    // 21. Dialogs and popovers: focus moved in on open, returned on close (2.4.3 A)
+    const openModalNow = [...document.querySelectorAll("dialog[open], [role='dialog'], [role='alertdialog'], [aria-modal='true']")]
+      .find(d => !isOwnUiNode(d) && isOverlayShown(d) && (d.getAttribute("aria-modal") === "true" || (d.tagName === "DIALOG" && d.matches(":modal"))));
+    if (openModalNow && !openModalNow.contains(document.activeElement) && !overlayWatch.events.some(e => e.el === openModalNow)) {
+      overlayWatch.events.push({ type: "focus-not-in-open-modal", el: openModalNow, kind: overlayKind(openModalNow), at: Date.now(), desc: describeNode(openModalNow) });
+    }
+    const overlayRuleText = {
+      "focus-not-moved": { s: "Focus Did Not Move Into the Opened {k}", d: "When this {k} opened, keyboard focus stayed behind it on the page.", f: "Move focus to the first control or the heading inside the {k} when it opens (dialog.showModal() does this for you).", v: "Valid (WCAG Confirmed)", sev: "serious" },
+      "focus-not-in-open-modal": { s: "Focus Is Outside the Open {k}", d: "A modal is open but keyboard focus is on the page behind it.", f: "Move focus into the modal when it opens, and keep it there until it closes.", v: "Needs Review", sev: "serious" },
+      "focus-not-returned": { s: "Focus Not Returned After the {k} Closed", d: "When this {k} closed, focus went to {landed} instead of back to the control that opened it.", f: "On close, call trigger.focus() on the button that opened the {k}.", v: "Valid (WCAG Confirmed)", sev: "serious" },
+      "focus-moved-elsewhere": { s: "Focus Moved Somewhere Unexpected After the {k} Closed", d: "When this {k} closed, focus went to {landed} rather than the control that opened it.", f: "Return focus to the opening control unless the next step clearly needs focus elsewhere.", v: "Needs Review", sev: "moderate" }
+    };
+    const overlaySeen = new Set();
+    for (const ev of overlayWatch.events) {
+      const t = overlayRuleText[ev.type];
+      if (!t) continue;
+      const key = ev.type + "::" + ev.desc;
+      if (overlaySeen.has(key)) continue;
+      overlaySeen.add(key);
+      const k = ev.kind || "dialog";
+      const fill = s => s.replace(/\{k\}/g, k).replace(/\{landed\}/g, ev.landed || "the page");
+      const when = new Date(ev.at).toLocaleTimeString();
+      addIssue(ev.el && ev.el.isConnected ? ev.el : (ev.trigger && ev.trigger.isConnected ? ev.trigger : document.body), {
+        ruleId: "dialog-focus-management",
+        standard: "WCAG 2.2 SC 2.4.3 / WAI-ARIA APG Dialog",
+        pour: "Operable",
+        category: "Keyboard & Focus",
+        summary: fill(t.s),
+        description: fill(t.d),
+        wcag: "2.4.3", level: "A", severity: t.sev, verdict: t.v, srImpact: true,
+        rootCause: `Observed at ${when} on ${ev.desc}${ev.triggerDesc ? `, opened from ${ev.triggerDesc}` : ""}. A11yLens watches dialogs and popovers while the page is open and checks focus 400 ms after each change.`,
+        explanation: "Keyboard and screen reader users get lost when focus stays behind an open dialog or drops to the top of the page after it closes.",
+        ariaFix: fill(`// ${t.f}\nconst trigger = document.activeElement;\ndialog.showModal();\n// …on close:\ndialog.close();\ntrigger.focus();`)
+      });
+    }
+    const extraChecks = {
+      shadowRootsScanned: shadowRoots.length,
+      cssSheetsSkipped,
+      focusRulesChecked,
+      overlaysObserved: overlayWatch.opened,
+      overlayIssues: overlaySeen.size
+    };
+
     // --- COMPUTE EXECUTIVE ANALYTICS, HEALTH SCORE & RULE CLUSTERS ---
     const sevWeights = { critical: 12, serious: 6, moderate: 3, minor: 1 };
     let penalty = 0;
@@ -1736,7 +2220,8 @@
         healthScore,
         grade,
         pourCounts,
-        ruleClusters
+        ruleClusters,
+        extraChecks
       },
       issues
     };
@@ -3274,6 +3759,8 @@
     }
     return { active: inspectModeActive, blockClick: inspectBlockClick, autoSavePng: inspectAutoSavePng };
   }
+
+  startOverlayWatch();
 
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     ensureHelperStyles();

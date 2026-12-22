@@ -125,8 +125,20 @@
             <button id="exportExcelBtn" class="btn btn-secondary" type="button" disabled title="Categorized Excel report (.xls)">Excel</button>
             <button id="exportCsvBtn" class="btn btn-secondary" type="button" disabled title="Categorized CSV (UTF-8)">CSV</button>
             <button id="exportHtmlBtn" class="btn btn-secondary" type="button" disabled title="Categorized HTML report with embedded screenshots">HTML</button>
+            <button id="exportJsonBtn" class="btn btn-secondary" type="button" disabled title="Raw findings, guided test results and retest diff as JSON">JSON</button>
           </div>
         </div>
+        <details id="retestPanel" class="retest-panel">
+          <summary class="retest-title">Retest <span id="retestBadge" class="retest-badge">no baseline</span></summary>
+          <div class="retest-head">
+            <p class="retest-note">Save a scan as the baseline, fix issues, then scan again to see what changed.</p>
+            <div class="btn-row">
+              <button id="saveBaselineBtn" class="btn btn-secondary" type="button" disabled>Save baseline</button>
+              <button id="clearBaselineBtn" class="btn btn-secondary" type="button" disabled>Clear</button>
+            </div>
+          </div>
+          <div id="retestResult"></div>
+        </details>
         <div id="categoryChipsBar" class="chips-bar" hidden role="group" aria-label="Filter by category"></div>
       </div>
       <div id="liveInspectPanel" class="live-inspect-panel" hidden aria-live="polite"></div>
@@ -181,12 +193,14 @@
 
     <!-- Checklist -->
     <section id="view-assessment" class="tab-view" role="tabpanel" aria-labelledby="tab-assessment" hidden>
-      <p class="exp">Manual WCAG 2.2 AA checks, modelled on Microsoft Accessibility Insights and IBM Equal Access. Your ticks are saved automatically.</p>
-      <ul id="assessmentList" class="list" aria-label="Manual WCAG checklist"></ul>
+      <p class="exp">Guided manual tests for what automated checks can't confirm. Open the steps, record Pass, Fail or N/A, and add notes. Results are saved for <code id="guidedPage">this page</code> and included in every export.</p>
+      <p id="guidedSummary" class="guided-summary" role="status"></p>
+      <ul id="assessmentList" class="list" aria-label="Guided manual tests"></ul>
     </section>
   </main>
 
   <script src="sidepanel.js"></script>
+  <script src="sidepanel-extras.js"></script>
   <script src="sidepanel-a11y.js"></script>
 </body>
 </html>

@@ -9,6 +9,23 @@ This build keeps every v15 feature and changes only the interface:
 
 Load it from `chrome://extensions`: turn on Developer mode, choose Load unpacked, and select this folder.
 
+## Added checks and tools (2026-12-22)
+These came out of a side-by-side review against a colleague's extension. They are written from scratch for A11yLens.
+
+**New automated checks** (`content.js`, rules 17–21):
+- **Non-text contrast (1.4.11):** form field edges, icon-only buttons and links, and focus outline colours under 3:1. When the backdrop is an image, a gradient or content under a positioned control, the finding is marked Needs Review, because computed colours can't measure it.
+- **Focus outline removed (2.4.7):** `:focus` rules that set `outline: none` with nothing visible in its place. These are marked Needs Review, because another rule may still style focus. The `:focus:not(:focus-visible)` pattern is skipped. Cross-origin stylesheets can't be read, and the number skipped is reported in `analytics.extraChecks`.
+- **Links told apart by colour alone (1.4.1):** links inside sentences with no underline or other cue, whose colour is under 3:1 from the surrounding text.
+- **Open shadow DOM:** unnamed controls, unlabelled fields, images without alt, and text contrast inside web components. Selectors read `host >>> inner`.
+- **Dialog and popover focus (2.4.3):** while the page is open, A11yLens watches dialogs, `aria-modal` regions and popovers. It records when focus doesn't move into a dialog that opens, or doesn't return to the trigger when it closes. Open and close dialogs with the keyboard, then run the scan to see what was recorded.
+
+**New panel tools** (`sidepanel-extras.js`):
+- **Retest:** save a scan as the baseline for a page, then scan again to see what's fixed, new and still open.
+- **Guided manual tests:** the Checklist tab now has 9 tests with steps, Pass/Fail/N/A and notes, saved per page.
+- **JSON export:** raw findings, guided test results and the retest diff. The CSV, Excel and HTML exports also include the guided tests and the retest diff.
+
+Automated checks find likely problems; they don't establish WCAG conformance.
+
 ---
 
 # A11yLens v15.0 — Live Inspect Copy-for-Documentation (Annotated Indicator Screenshot + Path Edition)

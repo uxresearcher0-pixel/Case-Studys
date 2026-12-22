@@ -21,6 +21,7 @@ This project redesigns the extension's interface **without changing what it does
 
 - The side panel, in-page drawer, edge tab, on-page inspect card, page overlays and screen reader bar are all redesigned.
 - The redesign is built and passes automated regression and accessibility checks (see the evidence register).
+- **Added later at the owner's request:** five new automated checks (non-text contrast, focus outline removed, colour-only links, open shadow DOM, dialog focus), plus retest against a saved baseline, guided manual tests and JSON export. See `redesign/extension/README.md` and section 9 of the evidence register. The original features are unchanged.
 - **Not yet:** testing with real users or with assistive technology such as NVDA or VoiceOver. Nothing here claims WCAG conformance.
 - **Case study:** `showcase/index.html` is built in the portfolio case-study style. It is packaged as `dist/a11ylens-extension-case-study.zip` and **not published**; publishing it needs approval.
 

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>New rules test page</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; background: #fff; color: #222; margin: 24px; }
+  main { max-width: 720px; }
+  .flat { border: 1px solid #f0f0f0; background: #fff; padding: 8px; }          /* FAIL 1.4.11: boundary ~1.1:1 */
+  .ok-field { border: 1px solid #767676; padding: 8px; }                          /* pass */
+  .ghost svg { fill: #d8d8d8; } .ghost { background: #fff; border: 0; width: 32px; height: 32px; } /* FAIL icon */
+  .solid svg { fill: #444; } .solid { background: #fff; border: 0; width: 32px; height: 32px; }     /* pass */
+  .no-ring:focus { outline: none; }                                               /* FAIL 2.4.7 (review) */
+  .faint-ring:focus { outline: 2px solid #eeeeee; }                               /* FAIL 1.4.11 focus ring */
+  .good-ring:focus { outline: none; box-shadow: 0 0 0 3px #1f4e79; }              /* pass: replaced */
+  .quiet a { color: #333; text-decoration: none; }                                /* FAIL 1.4.1 */
+  .clear a { color: #0b57d0; text-decoration: underline; }                        /* pass */
+</style></head>
+<body><main>
+<h1>New rules test page</h1>
+<p><label for="f1">Flat field</label> <input id="f1" class="flat"></p>
+<p><label for="f2">Bordered field</label> <input id="f2" class="ok-field"></p>
+<p><button class="ghost" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 3h18v18H3z"/></svg></button>
+   <button class="solid" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 3h18v18H3z"/></svg></button></p>
+<p><button class="no-ring">No ring</button> <button class="faint-ring">Faint ring</button> <button class="good-ring">Good ring</button></p>
+<p class="quiet">Read the full <a href="#policy">privacy policy</a> before you sign up for the newsletter today.</p>
+<p class="clear">Read the full <a href="#terms">terms of use</a> before you sign up for the newsletter today.</p>
+
+<h2>Web component</h2>
+<x-card id="card"></x-card>
+
+<h2>Dialogs</h2>
+<button id="openBad">Open bad dialog</button>
+<div id="badDialog" role="dialog" aria-modal="true" aria-label="Bad dialog" hidden style="border:1px solid #333;padding:16px">
+  <p>Focus never moves here.</p><button id="closeBad">Close</button>
+</div>
+<button id="openGood">Open good dialog</button>
+<dialog id="goodDialog" aria-label="Good dialog"><p>Focus moves in and returns.</p><button id="closeGood">Close</button></dialog>
+</main>
+<script>
+customElements.define('x-card', class extends HTMLElement {
+  constructor(){ super(); const r=this.attachShadow({mode:'open'});
+    r.innerHTML = `<style>.dim{color:#bbb}</style>
+      <p class="dim">Low contrast text inside a component</p>
+      <button><svg viewBox="0 0 24 24" width="16" height="16"><path d="M3 3h18v18H3z"/></svg></button>
+      <input type="text">
+      <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" width="40" height="40">
+      <button>Named button</button>`; }
+});
+const bad=document.getElementById('badDialog');
+document.getElementById('openBad').onclick=()=>{ bad.hidden=false; };          // focus not moved in
+document.getElementById('closeBad').onclick=()=>{ bad.hidden=true; };          // focus drops to body
+const good=document.getElementById('goodDialog'), og=document.getElementById('openGood');
+og.onclick=()=>good.showModal();
+document.getElementById('closeGood').onclick=()=>{ good.close(); og.focus(); };
+</script>
+</body></html>

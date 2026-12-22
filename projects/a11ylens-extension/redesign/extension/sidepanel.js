@@ -362,6 +362,10 @@ function downloadAnnotatedPng(dataUrl, subPath, cb) {
   );
 }
 
+function notifyExtras(auditObj) {
+  if (window.A11yExtras && auditObj) window.A11yExtras.onAudit(auditObj);
+}
+
 function cacheAuditSnapshot(auditObj) {
   if (!auditObj || !auditObj.url) return;
   try {
@@ -569,7 +573,7 @@ function createIssueCardElement(item, displayNum) {
     swatchHtml = `<div class="swatch-row">
       <span><span class="swatch" style="background:${escapeHtml(cm.fgHex)};"></span>FG <code>${escapeHtml(cm.fgHex)}</code></span>
       <span><span class="swatch" style="background:${escapeHtml(cm.bgHex)};"></span>BG <code>${escapeHtml(cm.bgHex)}</code></span>
-      <span>→ AA Fix: <span class="swatch" style="background:${escapeHtml(cm.fixAA)};"></span><code>${escapeHtml(cm.fixAA)}</code></span>
+      ${cm.fixAA ? `<span>→ AA Fix: <span class="swatch" style="background:${escapeHtml(cm.fixAA)};"></span><code>${escapeHtml(cm.fixAA)}</code></span>` : ""}
     </div>`;
   }
 
@@ -1055,27 +1059,8 @@ function renderHeadings() {
 }
 
 function renderAssessment() {
-  const listEl = document.getElementById("assessmentList");
-  listEl.innerHTML = "";
-  ASSESSMENT_ITEMS.forEach(item => {
-    const checked = Boolean(assessState[item.id]);
-    const li = document.createElement("li");
-    li.className = "card";
-    li.innerHTML = `
-      <label class="assess-row" style="cursor:pointer;">
-        <input type="checkbox" ${checked ? "checked" : ""} data-id="${item.id}" />
-        <div>
-          <div class="title">${escapeHtml(item.title)} <span class="pill verdict">${escapeHtml(item.wcag)}</span></div>
-          <div class="exp" style="margin:2px 0 0;">${escapeHtml(item.desc)}</div>
-        </div>
-      </label>
-    `;
-    li.querySelector("input").addEventListener("change", (e) => {
-      assessState[item.id] = e.target.checked;
-      try { localStorage.setItem(ASSESS_KEY, JSON.stringify(assessState)); } catch (err) {}
-    });
-    listEl.appendChild(li);
-  });
+  // Guided manual tests (steps, pass / fail / N/A, notes) live in sidepanel-extras.js.
+  if (window.A11yExtras) window.A11yExtras.renderGuided();
 }
 
 async function syncSrViewer() {
@@ -1114,6 +1099,7 @@ document.getElementById("scanBtn").addEventListener("click", async () => {
 
   switchTab("issues");
   renderIssues();
+  notifyExtras(res);
 });
 
 document.getElementById("navFlowBtn").addEventListener("click", async () => {
@@ -1348,6 +1334,7 @@ document.getElementById("exportCsvBtn").addEventListener("click", () => {
     });
   });
 
+  if (window.A11yExtras) lines.push("", ...window.A11yExtras.csvSection());
   const csv = "\uFEFF" + lines.join("\n");
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
@@ -1535,6 +1522,7 @@ document.getElementById("exportExcelBtn").addEventListener("click", () => {
     </tr>
     ${categorizedIssueBlocks}
   </table>
+  ${window.A11yExtras ? window.A11yExtras.htmlSection(true) : ""}
   </body></html>`;
 
   const blob = new Blob(["\uFEFF" + xlsHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
@@ -1583,7 +1571,7 @@ document.getElementById("exportHtmlBtn").addEventListener("click", () => {
       const rPath = i.routePath || lastAudit.routePath || "/";
       const uSel = i.uniqueSelector || i.selector;
       const swatch = i.colorMeta
-        ? `<p style="margin:6px 0;font-size:13px;"><strong>Color Tokens:</strong> <span style="display:inline-block;width:13px;height:13px;background:${escapeHtml(i.colorMeta.fgHex)};border:1px solid #64748b;vertical-align:middle;"></span> <code>${escapeHtml(i.colorMeta.fgHex)}</code> on <span style="display:inline-block;width:13px;height:13px;background:${escapeHtml(i.colorMeta.bgHex)};border:1px solid #64748b;vertical-align:middle;"></span> <code>${escapeHtml(i.colorMeta.bgHex)}</code> (${i.colorMeta.ratio}:1) &rarr; Suggested AA: <span style="display:inline-block;width:13px;height:13px;background:${escapeHtml(i.colorMeta.fixAA)};border:1px solid #64748b;vertical-align:middle;"></span> <code>${escapeHtml(i.colorMeta.fixAA)}</code></p>`
+        ? `<p style="margin:6px 0;font-size:13px;"><strong>Color Tokens:</strong> <span style="display:inline-block;width:13px;height:13px;background:${escapeHtml(i.colorMeta.fgHex)};border:1px solid #64748b;vertical-align:middle;"></span> <code>${escapeHtml(i.colorMeta.fgHex)}</code> on <span style="display:inline-block;width:13px;height:13px;background:${escapeHtml(i.colorMeta.bgHex)};border:1px solid #64748b;vertical-align:middle;"></span> <code>${escapeHtml(i.colorMeta.bgHex)}</code> (${i.colorMeta.ratio}:1)${i.colorMeta.fixAA ? ` &rarr; Suggested AA: <span style="display:inline-block;width:13px;height:13px;background:${escapeHtml(i.colorMeta.fixAA)};border:1px solid #64748b;vertical-align:middle;"></span> <code>${escapeHtml(i.colorMeta.fixAA)}</code>` : ""}</p>`
         : "";
       const imgHtml = i.screenshotUrl
         ? `<div style="margin-top:10px;"><strong>Screenshot Evidence:</strong><br/><img src="${i.screenshotUrl}" style="max-width:100%;border:1px solid #cbd5e1;border-radius:6px;margin-top:4px;" alt="Issue screenshot"/></div>`
@@ -1654,6 +1642,7 @@ document.getElementById("exportHtmlBtn").addEventListener("click", () => {
   <table><thead><tr><th>WCAG SC</th><th>Criterion</th><th>Count</th><th>Estimated VPAT Disposition</th><th>Official Reference Link</th></tr></thead><tbody>${wcagRows}</tbody></table>
   <div class="box"><h2 style="margin-top:0;">4. Jump to Category (${escapeHtml(st.exportGroupMode.toUpperCase())})</h2>${tocLinks}</div>
   ${categorizedSectionsHtml}
+  ${window.A11yExtras ? window.A11yExtras.htmlSection(false) : ""}
   </div></body></html>`;
 
   const blob = new Blob(["\uFEFF" + html], { type: "text/html;charset=utf-8;" });
@@ -1754,6 +1743,7 @@ async function syncWithActiveTab() {
         renderIssues();
         const catCount = buildCategorizedGroups(cached.issues || [], "category").length;
         document.getElementById("summaryBar").innerHTML = `Restored <strong>${cached.issues.length}</strong> findings across <strong>${catCount}</strong> categories for <code>${escapeHtml(cached.routePath || routeDisplay)}</code>.`;
+        notifyExtras(cached);
       }
     });
   } catch (e) {}
@@ -2085,6 +2075,7 @@ function handleIncomingElementInspection(auditData, inspection) {
   if (auditData) {
     lastAudit = auditData;
     cacheAuditSnapshot(auditData);
+    notifyExtras(auditData);
     updateTargetRouteStrip(auditData.routePath || auditData.url);
     updateKpiStrip();
     const hasIssues = Array.isArray(auditData.issues) && auditData.issues.length > 0;

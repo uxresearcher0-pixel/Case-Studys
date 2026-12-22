@@ -62,6 +62,7 @@
         "sidepanel.css",
         "sidepanel.js",
         "sidepanel-a11y.js",
+        "sidepanel-extras.js",
         "fonts/*",
         "icons/*"
       ],
