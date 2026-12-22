@@ -127,3 +127,11 @@ The owner asked to use https://pu.edu.bd/ (Presidency University) as a live test
 - No manual or screen reader checks, and no conformance claim.
 - The counts are different measures: A11yLens groups its findings differently from axe-core, so the two sets of numbers don't map one to one.
 - Publishing this audit of a third-party site, and its screenshots, needs owner approval.
+
+## 8. Case-study page (`showcase/`, 2026-12-22)
+- **axe-core 4.10.2, full rule set:** 0 violations at 1440 px (light and dark), 390 px (light) and 320 px (dark). Script: `tests/cs-check.js`. (Observed)
+- **Size and reflow:** no text under 12 px, no standalone control under 24 px, and no horizontal scroll at 320 px. (Observed)
+- **Keyboard:** the theme tabs work with arrow keys. Screenshots open in a dialog with Enter, close with Escape, and focus returns to the trigger. Images follow the page theme. Script: `tests/cs-keys.js`. (Observed)
+- **Live-site images:** the drawer and inspect captures of pu.edu.bd come from a second run (`tests/pu-hero.js`). That run reported 135 findings, against 139 in the first run, because the rotating hero slider changes what's on the page. The page states this. (Observed)
+- **Personas:** working profiles from the owner's practice, labelled as such, not research participants. (Proposed)
+- **Not checked:** a manual screen reader pass of the case-study page.

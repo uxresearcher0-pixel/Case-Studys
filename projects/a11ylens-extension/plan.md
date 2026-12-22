@@ -2,7 +2,7 @@
 
 Status:
 - **Redesign:** approved and built.
-- **Portfolio case study:** not started, and not approved for publication.
+- **Portfolio case study:** built in `showcase/` at the owner's request ("Build case study", following the style of their portfolio case studies). Not approved for publication.
 
 ## Approvals (owner, in this session)
 - **Plan:** "Approve plan": restyle the side panel, in-page drawer and on-page cards, keeping every ID, button and behaviour, and prove it by re-running the functional test.

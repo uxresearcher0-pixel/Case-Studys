@@ -14,14 +14,15 @@ This project redesigns the extension's interface **without changing what it does
 | Regression and accessibility tests | `evidence/tests/` |
 | Evidence register (what was checked, and how) | `evidence/evidence-register.md` |
 | Discovery and plan | `discovery.md`, `plan.md` |
-| Packaged zip | `dist/a11ylens-extension-redesign.zip` (repository root) |
+| Packaged zips | `dist/a11ylens-extension-redesign.zip` (extension) and `dist/a11ylens-extension-case-study.zip` (case study), at the repository root |
+| Live-site audit | `evidence/live-audit-pu-edu-bd-2026-12-22/` |
 
 ## Status
 
 - The side panel, in-page drawer, edge tab, on-page inspect card, page overlays and screen reader bar are all redesigned.
 - The redesign is built and passes automated regression and accessibility checks (see the evidence register).
 - **Not yet:** testing with real users or with assistive technology such as NVDA or VoiceOver. Nothing here claims WCAG conformance.
-- **Not published:** the portfolio case study (`showcase/`) is still the starter template, and publishing it needs approval.
+- **Case study:** `showcase/index.html` is built in the portfolio case-study style. It is packaged as `dist/a11ylens-extension-case-study.zip` and **not published**; publishing it needs approval.
 
 ## Try it
 

@@ -1,13 +1,486 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Unpublished example case study."><title>Case Study Starter — Unpublished</title><link rel="stylesheet" href="./css/style.css"><script src="./js/main.js" defer></script></head>
-<body class="case-study"><a class="skip-link" href="#main">Skip to main content</a>
-<header class="cs-header"><div class="cs-container"><strong>Case Studies Studio</strong><span>Unpublished template</span></div></header>
-<main id="main" class="cs-container"><p class="cs-kicker">CASE STUDY STARTER · NOT ACTUAL PROJECT EVIDENCE</p><h1>Replace with your verified case study title</h1><p class="cs-lead">A responsive, standalone, accessible starter. Substitute verified content, images and actual results before publication.</p>
-<section aria-labelledby="summary"><h2 id="summary">Project overview</h2><p>Describe project purpose, users, scope and your documented role.</p></section>
-<section aria-labelledby="narrative"><h2 id="narrative">Problem, evidence, decision, validation</h2><div class="cs-grid">
-<article><h3>Problem</h3><p>What was the verified challenge?</p></article>
-<article><h3>Evidence</h3><p>What supports the finding?</p></article>
-<article><h3>Decision</h3><p>What was proposed or implemented, and why?</p></article>
-<article><h3>Validation</h3><p>Which tests were really performed?</p></article></div></section>
-<section aria-labelledby="limits"><h2 id="limits">Limitations and next steps</h2><p>This sample contains no real evidence or tested outcomes.</p></section>
-</main><footer class="cs-footer"><div class="cs-container">Verified author credit and source references belong here.</div></footer></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A11yLens Case Study — Shahriar Shanto</title>
+<meta name="description" content="UX engineering and accessibility case study: redesigning A11yLens, my Chrome extension for WCAG 2.2 AA auditing, without losing a feature, then using it on a live university website.">
+<script>try{var t=localStorage.getItem("a11ylens-cs-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="topbar deep">
+  <div class="col">
+    <a class="ss-brand" href="https://www.shahriarshanto.online/work"><svg class="ss-brand__mark" viewBox="0 0 1080 1080" width="28" height="28" aria-hidden="true" focusable="false"><path d="M835.992 874.487C788.376 904.085 731.327 903.441 683.572 875.803L539.885 792.581C570.565 774.296 587.697 743.718 588.369 710.34C589.041 676.961 572.777 644.927 543.413 626.194L252.821 458.714C208.285 433.065 178.22 389.886 175.337 337.83C172.538 287.623 194.176 240.72 234.99 211.178C280.226 178.415 340.858 172.199 389.985 200.453L540.277 286.895C508.282 306.048 491.094 338.026 491.71 373.281C492.326 408.143 511.333 440.009 543.217 457.146L826.418 620.23C871.318 646.075 901.83 689.114 904.77 741.674C907.709 794.233 882.404 845.617 836.02 874.459L835.992 874.487Z"/><path d="M540.445 792.525L353.175 900.22C302.62 929.286 239.132 913.493 202.938 870.23C165.96 826.071 165.652 760.21 202.238 715.659C238.825 671.108 302.368 655.595 353.175 684.829L540.445 792.553V792.525Z"/><path d="M836.524 396.551C799.741 414.473 759.18 413.045 723.881 393.499L539.718 287.064L725.729 179.565C762.287 160.047 804.444 160.215 840.611 179.649C883.411 202.582 908.073 247.049 904.658 295.857C901.635 339.456 876.161 376.922 836.496 396.551H836.524Z"/></svg><span class="ss-brand__name">shahriar<span class="ss-brand__dot">.</span>shanto</span><span class="vh"> — back to portfolio</span></a>
+    <div class="top-actions">
+      <div class="prefs" id="prefs" hidden>
+        <button class="ss-mode" type="button" id="prefs-toggle" aria-expanded="false" aria-controls="prefs-panel"><span class="hide-xs">Reading </span>settings</button>
+        <div class="prefs-panel" id="prefs-panel" hidden>
+          <h2 class="prefs-title">Reading settings</h2>
+          <p class="prefs-note">A small working version of the idea in this case study. Settings stay in this browser.</p>
+          <div class="prefs-row" role="group" aria-labelledby="size-label">
+            <span id="size-label">Text size</span>
+            <span class="stepper">
+              <button type="button" class="pbtn" data-size="-1" aria-label="Smaller text">A−</button>
+              <output id="size-out" aria-live="polite">100%</output>
+              <button type="button" class="pbtn" data-size="1" aria-label="Larger text">A+</button>
+            </span>
+          </div>
+          <label class="sw"><input type="checkbox" data-pref="spacing"><span class="sw-ui" aria-hidden="true"></span>Wider text spacing</label>
+          <label class="sw"><input type="checkbox" data-pref="motion"><span class="sw-ui" aria-hidden="true"></span>Reduce motion</label>
+          <div class="prefs-foot">
+            <button type="button" class="pbtn" id="prefs-reset">Reset</button>
+            <button type="button" class="pbtn pbtn-solid" id="prefs-done">Done</button>
+          </div>
+        </div>
+      </div>
+      <button class="ss-mode" id="theme-toggle" type="button" hidden>Dark theme</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+<div class="hero deep">
+  <div class="col">
+    <div class="hero-copy">
+      <div class="kicker"><span>UX engineering &amp; accessibility case study</span><span>Browser extension</span><span>2026</span></div>
+      <p class="edition">THE ACCESSIBILITY TOOL CASE STUDY</p>
+      <h1>A11y<span class="acc">Lens</span><span class="hero-line">An accessibility tool,<br><em>made accessible itself.</em></span></h1>
+      <p class="sub">A Chrome extension I designed and built to audit pages against WCAG 2.2 AA and WAI-ARIA 1.2, inspect any element with a click, and export evidence for reports. This case study covers why I redesigned its interface without losing a single feature, and how I proved it.</p>
+      <div class="cta-row">
+        <a class="btn btn-mint" href="#brief">Read the project brief <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></a>
+        <a class="btn btn-line" href="#live">See it on a live site</a>
+      </div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="laptop"><img src="assets/img/pu-light-inspect.webp" width="1280" height="800" alt=""></div>
+      <div class="hero-panel"><img src="assets/img/after-light-start.webp" width="400" height="1000" alt=""></div>
+      <p class="float f1"><i>✓</i>axe violations <span class="mono">6 tabs · 0</span></p>
+      <p class="float f2"><i>↑</i>Smallest text <span class="mono">9 px → 12 px</span></p>
+      <p class="float f3"><i>=</i>Regression <span class="mono">matches v15</span></p>
+    </div>
+  </div>
+</div>
+
+<nav class="cycle deep" aria-label="Case study chapters">
+  <div class="col">
+    <p class="cycle-label"><span>The case study as one product cycle</span><span>Build → Audit → Redesign → Prove → Use</span></p>
+    <div class="cycle-track">
+      <ol>
+        <li><a href="#brief"><span class="t">Start</span><span class="n">Brief</span></a></li>
+        <li><a href="#tool"><span class="t">Build</span><span class="n">The tool</span></a></li>
+        <li><a href="#people"><span class="t">Build</span><span class="n">People</span></a></li>
+        <li><a href="#gaps"><span class="t">Audit</span><span class="n">Gaps</span></a></li>
+        <li><a href="#constraint"><span class="t">Audit</span><span class="n">Constraint</span></a></li>
+        <li><a href="#process"><span class="t">Redesign</span><span class="n">Colour</span></a></li>
+        <li><a href="#decisions"><span class="t">Redesign</span><span class="n">Decisions</span></a></li>
+        <li><a href="#screens"><span class="t">Redesign</span><span class="n">Screens</span></a></li>
+        <li><a href="#inpage"><span class="t">Redesign</span><span class="n">On the page</span></a></li>
+        <li><a href="#live"><span class="t">Use</span><span class="n">Live site</span></a></li>
+        <li><a href="#evidence"><span class="t">Prove</span><span class="n">Evidence</span></a></li>
+        <li><a href="#lessons"><span class="t">Next</span><span class="n">Lessons</span></a></li>
+      </ol>
+    </div>
+  </div>
+</nav>
+
+<section class="band paper" id="brief" aria-labelledby="brief-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">The project in 90 seconds</p>
+      <h2 id="brief-h">A tool that finds accessibility barriers<br>shouldn’t have its own.</h2>
+    </div>
+    <div class="brief-grid">
+      <article><h3>The problem</h3><p>A11yLens did its job, but its own panel failed the checks it runs: low-contrast text in every tab, most text between 9 and 11.5 px, tabs and collapse controls a keyboard couldn’t use, and controls filling almost half the panel before any result.</p></article>
+      <article><h3>My contribution</h3><p>I designed and built A11yLens: the audit engine, side panel, click-to-inspect card, page overlays, screen reader preview and exports. For this release I audited its interface, redesigned it and wrote the regression tests.</p></article>
+      <article><h3>The design response</h3><p>One clear starting action, results given the room, a calm neutral palette where colour only marks severity, full keyboard support, a dark theme, and the same look carried into the in-page drawer and inspect card.</p></article>
+      <article><h3>The outcome</h3><p>Zero axe-core violations in all six panel tabs in light and dark, no text under 12 px, and a regression run that matches v15 on every feature. The redesign isn’t released yet and hasn’t been tested with users or screen readers.</p></article>
+    </div>
+    <p class="links"><a href="#gaps">See the gaps</a> · <a href="#decisions">Explore design decisions</a> · <a href="#live">See it on a live site</a></p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="info-h">
+  <div class="col stack">
+    <h2 id="info-h" class="vh">Project information</h2>
+    <p class="source-note">Screens are real captures of the extension in Chromium. Before images are v15 as it stood; after images are the redesigned build.</p>
+    <div class="disclosure" role="note">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      <div><strong>Disclosure</strong><p>A11yLens is my own extension. The redesigned interface is built and tested with automated checks but not yet released, so comparisons are labelled as a proposed redesign. No user research, usability test or screen reader session has been run, and nothing here claims WCAG conformance.</p></div>
+    </div>
+    <dl class="facts">
+      <div><dt>Role</dt><dd>Designer and developer: audit engine, side panel, in-page inspection, exports, interface redesign and test harness</dd></div>
+      <div><dt>Type</dt><dd>Chrome extension (Manifest V3) for accessibility testing</dd></div>
+      <div><dt>Tools</dt><dd>JavaScript, Shadow DOM, Chrome side panel API; axe-core 4.10.2 and Playwright for checks</dd></div>
+      <div><dt>Scale</dt><dd>About 5,700 lines across the panel and content scripts; 6 result tabs; 3 export formats</dd></div>
+      <div><dt>System</dt><dd>Atkinson Hyperlegible Next and JetBrains Mono; 12 / 14 / 16 type scale; light and dark tokens</dd></div>
+      <div><dt>Status</dt><dd>v15 in use. Redesign built and regression-tested, not yet released. No conformance claim.</dd></div>
+    </dl>
+    <p class="legend"><span>Evidence labels:</span>
+      <span><span class="chip ev impl">✓ Built</span> in the redesigned extension</span>
+      <span><span class="chip ev checked">↗ Checked</span> tool output or measurement</span>
+      <span><span class="chip ev plan">○ Planned</span> not done yet</span>
+    </p>
+  </div>
+</section>
+
+<section class="band paper" id="tool" aria-labelledby="tool-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Build · The tool</p>
+      <h2 id="tool-h">From a page audit to evidence you can paste into a report</h2>
+      <p class="lede">A11yLens covers the loop an accessibility tester repeats on every page. Every step below already worked in v15; the redesign had to keep all of them.</p>
+    </div>
+    <ol class="steps6" aria-label="What A11yLens does">
+      <li>Audit the page against WCAG 2.2 AA and ARIA rules</li>
+      <li>Group findings by category, severity, WCAG or region</li>
+      <li>Show tab order, headings and roles on the page</li>
+      <li>Click any element to inspect it, issue or pass</li>
+      <li>Preview what a screen reader will announce</li>
+      <li>Copy for docs, save annotated PNGs, export Excel, CSV, HTML</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="people" aria-labelledby="people-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Build · People</p>
+      <h2 id="people-h">Three people, one panel</h2>
+      <p class="lede">Who the features were built for. These are working profiles from my own practice, not research participants.</p>
+    </div>
+    <div class="personas">
+      <article class="persona">
+        <header><span class="avatar" aria-hidden="true">AT</span><div><h3>Accessibility tester</h3><p class="role">Audits pages and writes reports</p></div></header>
+        <p class="quote-line">Runs the audit, checks each finding, and documents it with a locator and screenshot.</p>
+        <dl><div><dt>Needs</dt><dd>Findings they can trust and paste straight into a report.</dd></div>
+        <div><dt>Gets stuck when</dt><dd>The tool itself is hard to read during a long session.</dd></div></dl>
+      </article>
+      <article class="persona">
+        <header><span class="avatar" aria-hidden="true">DE</span><div><h3>Designer</h3><p class="role">Reviews their own screens</p></div></header>
+        <p class="quote-line">Checks contrast, headings and focus order on a build before handoff.</p>
+        <dl><div><dt>Needs</dt><dd>A clear first step and plain explanations.</dd></div>
+        <div><dt>Gets stuck when</dt><dd>Sixteen controls compete for attention before any result.</dd></div></dl>
+      </article>
+      <article class="persona">
+        <header><span class="avatar" aria-hidden="true">DV</span><div><h3>Developer</h3><p class="role">Fixes what the audit found</p></div></header>
+        <p class="quote-line">Copies the selector and fix, then re-checks the element.</p>
+        <dl><div><dt>Needs</dt><dd>Exact locators and a keyboard-friendly panel.</dd></div>
+        <div><dt>Gets stuck when</dt><dd>Tabs and collapse controls only respond to a mouse.</dd></div></dl>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band paper" id="gaps" aria-labelledby="gaps-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Audit · Gaps</p>
+      <h2 id="gaps-h">I ran my own tool’s standards on my own tool</h2>
+      <p class="lede">axe-core 4.10.2 ran on every v15 panel tab, a script measured every text element and control, and I read the markup. <span class="chip ev checked">↗ Checked</span></p>
+    </div>
+    <div class="ledger">
+      <div><p class="num">6 of 6</p><p class="lab">panel tabs failed axe-core</p><p class="muted">contrast in each, plus a missing landmark</p><p><span class="chip ev checked">↗ Checked</span></p></div>
+      <div><p class="num">~1,300</p><p class="lab">text elements under 12 px</p><p class="muted">most between 9 and 11.5 px</p><p><span class="chip ev checked">↗ Checked</span></p></div>
+      <div><p class="num">16</p><p class="lab">controls under 24 px</p><p class="muted">of 231 measured</p><p><span class="chip ev checked">↗ Checked</span></p></div>
+      <div><p class="num">~45%</p><p class="lab">of the panel is controls</p><p class="muted">before the first result appears</p><p><span class="chip ev checked">↗ Checked</span></p></div>
+    </div>
+    <div class="pairs">
+      <article class="pair">
+        <div><p class="tag"><span class="id">G-01</span><span class="chip p1">Fail</span></p><p class="label">Finding</p><h3>Low contrast in every tab</h3><p>Text colours failed contrast in all six tabs, and the page had no main landmark.</p><p class="ref">WCAG 2.2 · 1.4.3 Contrast (Minimum) (AA)</p></div>
+        <div class="now"><p class="label">Fix</p><p>New tokens: text #33373D at 11.57:1, muted #636A72 at 5.29:1. axe reports 0 violations in every tab, light and dark.</p></div>
+      </article>
+      <article class="pair">
+        <div><p class="tag"><span class="id">G-02</span><span class="chip p1">Fail</span></p><p class="label">Finding</p><h3>Tabs and collapse controls ignored the keyboard</h3><p>Tabs had no arrow keys or panel links. Group and card headers were clickable divs a keyboard couldn’t reach.</p><p class="ref">WCAG 2.2 · 2.1.1 Keyboard · 4.1.2 Name, Role, Value (A)</p></div>
+        <div class="now"><p class="label">Fix</p><p>Full tab pattern with arrow, Home and End keys. Chevrons became buttons with aria-expanded, and focus returns after a re-render.</p></div>
+      </article>
+      <article class="pair">
+        <div><p class="tag"><span class="id">G-03</span><span class="chip p2">Own rule</span></p><p class="label">Finding</p><h3>Text too small to read for long</h3><p>Most panel text sat between 9 and 11.5 px, with no visible focus and no dark theme.</p><p class="ref">Own 12 px rule · WCAG 2.2 · 2.4.7 Focus Visible (AA)</p></div>
+        <div class="now"><p class="label">Fix</p><p>Only 12, 14 and 16 px remain. A 2 px focus outline everywhere, and a dark theme that follows the system.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="constraint" aria-labelledby="constraint-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Audit · Constraint</p>
+      <h2 id="constraint-h">Change everything you see, nothing it does</h2>
+      <p class="lede">The rule for the redesign: keep every ID, button and behaviour. I wrote one Playwright test that drives the whole extension, ran it on v15, then ran it again on the redesign. <span class="chip ev checked">↗ Checked</span></p>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="reg-test-cap">
+      <table>
+        <caption id="reg-test-cap">Same test, before and after</caption>
+        <thead><tr><th scope="col">Check</th><th scope="col">v15</th><th scope="col">Redesign</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Audit of the test page</th><td>41 nodes → 22 findings, 9 categories</td><td>Identical</td></tr>
+          <tr><th scope="row">Group by, all 7 modes</th><td>Same groups and card counts</td><td>Identical</td></tr>
+          <tr><th scope="row">Severity filters</th><td>18 / 19 / 6 / 7 / 6 / 3 / 22</td><td>Identical</td></tr>
+          <tr><th scope="row">Exports</th><td>Excel 88,821 · CSV 27,078 · HTML 78,491 bytes</td><td>Identical</td></tr>
+          <tr><th scope="row">Screen reader log, tab order</th><td>19 entries, 11 stops</td><td>Identical</td></tr>
+          <tr><th scope="row">Inspect, copy for doc, PNG path</th><td>Working</td><td>Working</td></tr>
+          <tr><th scope="row">Script errors</th><td>0</td><td>0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source-note">Only three values changed, and only by a few characters: tab text, because button labels like “← Previous” and “Next →” were reworded.</p>
+  </div>
+</section>
+
+<section class="band paper" id="process" aria-labelledby="process-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Redesign · Colour</p>
+      <h2 id="process-h">Five rounds to a calmer palette</h2>
+      <p class="lede">The first direction was navy and sky blue. Each round pushed it quieter, until colour appeared only where it carries meaning.</p>
+    </div>
+    <div class="duo">
+      <ol class="rounds">
+        <li><span><b>Navy and sky</b>A refined version of the original look.</span></li>
+        <li><span><b>No black</b>Near-black surfaces replaced with navy blue.</span></li>
+        <li><span><b>Soft and natural</b>Warm neutrals with a sage accent.</span></li>
+        <li><span><b>Dusty blue</b>Four accents compared side by side; dusty blue chosen, with cooler greys, a soft main button and a recoloured icon.</span></li>
+        <li><span><b>Flatter</b>Softer severity tints, coloured borders removed, no shadows. Dark theme kept.</span></li>
+      </ol>
+      <figure class="shot"><div class="browser"><img src="assets/img/colour-options.webp" width="1630" height="1040" loading="lazy" alt="Four versions of the same side panel compared side by side, each with a different accent colour, used to choose the dusty blue direction."></div><figcaption><b>Round 4.</b> Four accents rendered on the real panel.</figcaption></figure>
+    </div>
+    <ul class="swatches" aria-label="Final palette with contrast ratios">
+      <li class="swatch"><span style="background:#33373D"></span><b>Text</b><code>#33373D · 11.57:1</code></li>
+      <li class="swatch"><span style="background:#636A72"></span><b>Muted text</b><code>#636A72 · 5.29:1</code></li>
+      <li class="swatch"><span style="background:#6F8AA0"></span><b>Accent</b><code>#6F8AA0 · borders, 3.49:1</code></li>
+      <li class="swatch"><span style="background:#34495A"></span><b>Accent text</b><code>#34495A on tint · 8.24:1</code></li>
+      <li class="swatch"><span style="background:#8A3324"></span><b>Critical</b><code>#8A3324 on tint · 7.02:1</code></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="decisions" aria-labelledby="decisions-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Redesign · Decisions</p>
+      <h2 id="decisions-h">Four decisions carry the redesign</h2>
+      <p class="lede">Proposed redesign: each one is <span class="chip ev impl">✓ Built</span> and checked, but none has been tested with users.</p>
+    </div>
+    <div class="decisions">
+      <article class="decision">
+        <div class="dtext">
+          <p class="dnum" aria-hidden="true">01</p>
+          <h3>One clear place to start</h3>
+          <p><span class="chip ev impl">✓ Built</span></p>
+          <dl class="dsteps">
+            <div><dt>Need</dt><dd>New users faced 16 controls with equal weight and no labels on the groups.</dd></div>
+            <div><dt>Risk</dt><dd>Hiding tools slows down experienced testers.</dd></div>
+            <div class="choice"><dt>Choice</dt><dd>One main action, “Run deep audit”, then two labelled groups: “Audit this page” and “Click to inspect”. Every tool stays one click away.</dd></div>
+          </dl>
+        </div>
+        <figure class="shot"><div class="ba"><div class="shot"><p class="label">Before · v15</p><div class="panel-frame"><img src="assets/img/before-start.webp" width="420" height="1000" loading="lazy" alt="Original v15 panel: a dark header with three buttons, a bright blue Deep Audit button among a grid of equal buttons, checkboxes on a dark bar, and five score tiles with coloured top borders."></div></div><div class="shot"><p class="label after">After · proposed</p><div class="panel-frame"><img src="assets/img/after-light-start.webp" width="400" height="1000" loading="lazy" alt="Redesigned panel: a light header, an Audit this page section with one wide Run deep audit button above six smaller tools, a Click to inspect section with switches, and a compact score row."></div></div></div><figcaption><b>Start.</b> Grouped and labelled, with one obvious first step.</figcaption></figure>
+      </article>
+      <article class="decision">
+        <div class="dtext">
+          <p class="dnum" aria-hidden="true">02</p>
+          <h3>Give the results the room</h3>
+          <p><span class="chip ev impl">✓ Built</span></p>
+          <dl class="dsteps">
+            <div><dt>Need</dt><dd>Controls took about 45% of the panel, so findings started below the fold.</dd></div>
+            <div><dt>Risk</dt><dd>A compact score row is less glanceable than big tiles.</dd></div>
+            <div class="choice"><dt>Choice</dt><dd>A “Hide controls” button, a five-column score row with full labels, and flat finding cards without coloured borders.</dd></div>
+          </dl>
+        </div>
+        <figure class="shot"><div class="ba"><div class="shot"><p class="label">Before · v15</p><div class="panel-frame"><img src="assets/img/before-issues.webp" width="420" height="1000" loading="lazy" alt="Original v15 panel with results: finding cards with coloured borders, yellow and blue boxes, a dark code strip and many small buttons in a dense layout."></div></div><div class="shot"><p class="label after">After · proposed</p><div class="panel-frame"><img src="assets/img/after-light-issues.webp" width="400" height="1000" loading="lazy" alt="Redesigned panel with results: a live inspect banner with Copy for Doc, PNG and Paths buttons, the element path, screenshot path and a finding explained in plain blocks."></div></div></div><figcaption><b>Results.</b> Same content, more space, less noise.</figcaption></figure>
+      </article>
+      <article class="decision">
+        <div class="dtext">
+          <p class="dnum" aria-hidden="true">03</p>
+          <h3>Colour only where it means something</h3>
+          <p><span class="chip ev impl">✓ Built</span></p>
+          <dl class="dsteps">
+            <div><dt>Need</dt><dd>Every card, tile and box had its own colour, so severity no longer stood out.</dd></div>
+            <div><dt>Risk</dt><dd>A quiet UI can make critical issues feel less urgent.</dd></div>
+            <div class="choice"><dt>Choice</dt><dd>Neutral surfaces, one dusty-blue accent, and soft tints kept for severity pills, always with a text label.</dd></div>
+          </dl>
+        </div>
+        <figure class="shot"><div class="ba"><div class="shot"><p class="label">Before · v15</p><div class="panel-frame"><img src="assets/img/before-matrix.webp" width="420" height="1000" loading="lazy" alt="Original v15 Matrix tab: a dense table with coloured cells, small text and headers that broke mid-word."></div></div><div class="shot"><p class="label after">After · proposed</p><div class="panel-frame"><img src="assets/img/after-light-clusters.webp" width="400" height="1000" loading="lazy" alt="Redesigned Matrix tab: a calm table on a light background with severity shown as soft tinted labels and readable headers."></div></div></div><figcaption><b>Matrix &amp; VPAT.</b> Severity reads first; headers no longer break mid-word.</figcaption></figure>
+      </article>
+      <article class="decision">
+        <div class="dtext">
+          <p class="dnum" aria-hidden="true">04</p>
+          <h3>The same calm look on the page</h3>
+          <p><span class="chip ev impl">✓ Built</span></p>
+          <dl class="dsteps">
+            <div><dt>Need</dt><dd>The inspect card sits on top of someone else’s site, so it has to read clearly on any background.</dd></div>
+            <div><dt>Risk</dt><dd>Styles inside a page can leak in either direction.</dd></div>
+            <div class="choice"><dt>Choice</dt><dd>The same tokens inside the Shadow DOM for the drawer, edge tab and inspect card, with 12 px minimum text and 28 px buttons.</dd></div>
+          </dl>
+        </div>
+        <figure class="shot"><div class="ba ba-stack"><div class="shot"><p class="label">Before · v15</p><div class="browser"><img src="assets/img/before-card.webp" width="1280" height="900" loading="lazy" alt="Original v15 inspect card on a test page: a red header, small text, dark code strips and a red outline around the inspected element."></div></div><div class="shot"><p class="label after">After · proposed</p><div class="browser"><img src="assets/img/inpage-light-card-issue.webp" width="1280" height="800" loading="lazy" alt="Redesigned inspect card on the same test page: a soft tinted header, readable text, outlined buttons and the finding explained in calm blocks."></div></div></div><figcaption><b>Inspect card.</b> Readable on top of any site.</figcaption></figure>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band paper" id="screens" aria-labelledby="screens-h">
+  <div class="col">
+    <div class="chapter">
+      <p class="stage-tag">Redesign · Screens</p>
+      <h2 id="screens-h">Every tab, in light and dark</h2>
+      <p class="lede">Proposed redesign, captured from the built extension at 400 px. Select a screen to expand it; press Escape to close.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Theme" hidden>
+      <button type="button" role="tab" id="tab-light" aria-controls="panel-light" aria-selected="true">Light</button>
+      <button type="button" role="tab" id="tab-dark" aria-controls="panel-dark" aria-selected="false" tabindex="-1">Dark</button>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-light" aria-labelledby="tab-light" tabindex="0">
+      <h3 class="panel-h">Light theme</h3>
+      <div class="shots">
+        <figure class="shot"><div class="panel-frame"><img src="assets/img/after-light-start.webp" width="400" height="1000" loading="lazy" alt="Light theme, start: audit and inspect sections with scores below."></div><figcaption><b>Start.</b> Before the first audit.</figcaption></figure>
+        <figure class="shot"><div class="panel-frame"><img src="assets/img/after-light-issues.webp" width="400" height="1000" loading="lazy" alt="Light theme, Issues tab with the live inspect banner and a finding."></div><figcaption><b>Issues.</b> Live inspect result on top.</figcaption></figure>
+        <figure class="shot"><div class="panel-frame"><img src="assets/img/after-light-clusters.webp" width="400" height="1000" loading="lazy" alt="Light theme, Matrix and VPAT tab with a severity table."></div><figcaption><b>Matrix &amp; VPAT.</b></figcaption></figure>
+        <figure class="shot"><div class="panel-frame"><img src="assets/img/after-light-traverse.webp" width="400" height="1000" loading="lazy" alt="Light theme, Keyboard tab with Previous and Next buttons for stepping through tab stops."></div><figcaption><b>Keyboard.</b> Step through tab stops.</figcaption></figure>
+        <figure class="shot"><div class="panel-frame"><img src="assets/img/after-light-assessment.webp" width="400" height="1000" loading="lazy" alt="Light theme, Checklist tab with manual check items."></div><figcaption><b>Checklist.</b> Manual checks.</figcaption></figure>
+      </div>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-dark" aria-labelledby="tab-dark" tabindex="0">
+      <h3 class="panel-h">Dark theme</h3>
+      <div class="shots">
+        <figure class="shot"><div class="panel-frame"><img src="assets/img/after-dark-start.webp" width="400" height="1000" loading="lazy" alt="Dark theme, start: the same layout on a charcoal background with light text."></div><figcaption><b>Start.</b></figcaption></figure>
+        <figure class="shot"><div class="panel-frame"><img src="assets/img/after-dark-issues.webp" width="400" height="1000" loading="lazy" alt="Dark theme, Issues tab with the live inspect banner."></div><figcaption><b>Issues.</b></figcaption></figure>
+        <figure class="shot"><div class="panel-frame"><img src="assets/img/after-dark-clusters.webp" width="400" height="1000" loading="lazy" alt="Dark theme, Matrix and VPAT tab."></div><figcaption><b>Matrix &amp; VPAT.</b></figcaption></figure>
+        <figure class="shot"><div class="panel-frame"><img src="assets/img/after-dark-traverse.webp" width="400" height="1000" loading="lazy" alt="Dark theme, Keyboard tab."></div><figcaption><b>Keyboard.</b></figcaption></figure>
+        <figure class="shot"><div class="panel-frame"><img src="assets/img/after-dark-assessment.webp" width="400" height="1000" loading="lazy" alt="Dark theme, Checklist tab."></div><figcaption><b>Checklist.</b></figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="inpage" aria-labelledby="inpage-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Redesign · On the page</p>
+      <h2 id="inpage-h">Tools that sit on top of someone else’s site</h2>
+      <p class="lede">The drawer, overlays and screen reader bar draw over the page being tested. Images follow this page’s theme.</p>
+    </div>
+    <div class="duo theme-pair">
+      <figure class="shot"><div class="browser"><img data-scheme="light" src="assets/img/inpage-light-drawer.webp" width="1280" height="800" loading="lazy" alt="The in-page drawer docked on the right edge of a test page, showing the full A11yLens panel."><img data-scheme="dark" src="assets/img/inpage-dark-drawer.webp" width="1280" height="800" loading="lazy" alt="The in-page drawer in dark theme, docked on the right edge of a test page."></div><figcaption><b>In-page drawer.</b> The panel docked inside the page, resizable.</figcaption></figure>
+      <figure class="shot"><div class="browser"><img data-scheme="light" src="assets/img/inpage-light-card-pass.webp" width="1280" height="800" loading="lazy" alt="The inspect card showing a passed element with a soft green header and the checks it met."><img data-scheme="dark" src="assets/img/inpage-dark-card-pass.webp" width="1280" height="800" loading="lazy" alt="The inspect card in dark theme showing a passed element."></div><figcaption><b>Passed element.</b> Passes are documented too.</figcaption></figure>
+      <figure class="shot"><div class="browser"><img data-scheme="light" src="assets/img/inpage-light-tab-order.webp" width="1280" height="800" loading="lazy" alt="Tab order overlay: numbered circles on each focusable element joined by a dashed line."><img data-scheme="dark" src="assets/img/inpage-dark-tab-order.webp" width="1280" height="800" loading="lazy" alt="Tab order overlay with numbered circles joined by a dashed line."></div><figcaption><b>Tab order.</b> 24 px numbered badges.</figcaption></figure>
+      <figure class="shot"><div class="browser"><img data-scheme="light" src="assets/img/inpage-light-sr-bar.webp" width="1280" height="800" loading="lazy" alt="The live screen reader bar along the bottom of the page announcing an unlabelled checkbox."><img data-scheme="dark" src="assets/img/inpage-dark-sr-bar.webp" width="1280" height="800" loading="lazy" alt="The live screen reader bar along the bottom of the page."></div><figcaption><b>Screen reader bar.</b> What would be announced on focus.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band paper" id="live" aria-labelledby="live-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Use · Live site</p>
+      <h2 id="live-h">Pointed at a real university website</h2>
+      <p class="lede">I ran the redesigned build on the public home page of pu.edu.bd (Presidency University, Dhaka) on 22 December 2026, at desktop and phone widths, and ran axe-core separately as a cross-check. <span class="chip ev checked">↗ Checked</span></p>
+    </div>
+    <div class="ledger">
+      <div><p class="num">139</p><p class="lab">findings from 2,199 nodes</p><p class="muted">6 critical, 31 serious, desktop</p><p><span class="chip ev checked">↗ Checked</span></p></div>
+      <div><p class="num">190</p><p class="lab">tab stops on one page</p><p class="muted">177 at phone width</p><p><span class="chip ev checked">↗ Checked</span></p></div>
+      <div><p class="num">53</p><p class="lab">low-contrast elements</p><p class="muted">including the orange EN button, 3.79:1</p><p><span class="chip ev checked">↗ Checked</span></p></div>
+      <div><p class="num">1</p><p class="lab">unnamed menu button on phones</p><p class="muted">flagged critical by both tools</p><p><span class="chip ev checked">↗ Checked</span></p></div>
+    </div>
+    <div class="duo theme-pair">
+      <figure class="shot"><div class="browser"><img data-scheme="light" src="assets/img/pu-light-inspect.webp" width="1280" height="800" loading="lazy" alt="The pu.edu.bd home page with the A11yLens inspect card open on the EN language button, reporting low text contrast of 3.79 to 1, white on orange, with a suggested fix."><img data-scheme="dark" src="assets/img/pu-dark-inspect.webp" width="1280" height="800" loading="lazy" alt="The pu.edu.bd home page with the dark inspect card open on the EN language button, reporting low contrast of 3.79 to 1."></div><figcaption><b>One click on the EN button.</b> Contrast 3.79:1, with the path, screenshot path and a fix.</figcaption></figure>
+      <figure class="shot"><div class="browser"><img data-scheme="light" src="assets/img/pu-light-drawer.webp" width="1280" height="800" loading="lazy" alt="The pu.edu.bd home page with the A11yLens drawer docked on the right, showing a health score of 5 out of 100 and the findings list."><img data-scheme="dark" src="assets/img/pu-dark-drawer.webp" width="1280" height="800" loading="lazy" alt="The pu.edu.bd home page with the dark A11yLens drawer docked on the right."></div><figcaption><b>Drawer on the live site.</b> Scores and findings without leaving the page.</figcaption></figure>
+      <figure class="shot"><div class="browser"><img src="assets/img/pu-overlay-tab-order.webp" width="1280" height="800" loading="lazy" alt="Tab order overlay on pu.edu.bd: numbered badges run across the top bar and navigation, then jump down to the slider controls and floating chat buttons numbered 189 and 190."></div><figcaption><b>Tab order.</b> The floating chat buttons are stops 189 and 190.</figcaption></figure>
+      <figure class="shot"><div class="panel-frame"><img src="assets/img/pu-panel-issues.webp" width="420" height="1000" loading="lazy" alt="The A11yLens panel after auditing pu.edu.bd: health 5 out of 100, 6 critical and 31 serious, 139 findings in 7 categories, the first group being Color and Visual Contrast with 53 findings."></div><figcaption><b>Panel summary.</b> Grouped by category, contrast first.</figcaption></figure>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="live-cap">
+      <table>
+        <caption id="live-cap">Top findings, and whether axe-core agreed</caption>
+        <thead><tr><th scope="col">A11yLens finding</th><th scope="col">Count</th><th scope="col">WCAG</th><th scope="col">axe-core</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Low text contrast</th><td>53</td><td>1.4.3</td><td>Agrees (31 elements)</td></tr>
+          <tr><th scope="row">Vague link text</th><td>24</td><td>2.4.4</td><td>No equivalent rule</td></tr>
+          <tr><th scope="row">Small targets (slider dots)</th><td>20</td><td>2.5.8</td><td>Agrees (28 elements)</td></tr>
+          <tr><th scope="row">New window without warning</th><td>17</td><td>2.4.4</td><td>No equivalent rule</td></tr>
+          <tr><th scope="row">Placeholder used as the only label</th><td>8</td><td>3.3.2</td><td>No equivalent rule</td></tr>
+          <tr><th scope="row">Icon-only links with no name</th><td>5</td><td>4.1.2</td><td>Agrees (5)</td></tr>
+          <tr><th scope="row">Unlabelled programme dropdown</th><td>1</td><td>1.3.1</td><td>Agrees (1)</td></tr>
+          <tr><th scope="row">No skip link, no main landmark</th><td>2</td><td>2.4.1 · 1.3.1</td><td>Not in the WCAG rule set run</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source-note">Home page only, on one date; the site may have changed since. Totals moved between 135 and 140 across runs because the hero slider rotates. A11yLens and axe-core count differently, so their numbers aren’t one to one. I’m not affiliated with Presidency University, and no manual check or conformance claim is made.</p>
+  </div>
+</section>
+
+<section class="band" id="evidence" aria-labelledby="evidence-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Prove · Evidence</p>
+      <h2 id="evidence-h">Keep every claim<br>within its evidence</h2>
+      <p class="lede">What was checked, how, and what still needs people.</p>
+    </div>
+    <div class="checks">
+      <div class="check-head" aria-hidden="true"><span>Status</span><span>Measure</span><span>Method and result</span></div>
+      <div class="check"><span><span class="chip ev checked">↗ Checked</span></span><span class="what">Features unchanged</span><span class="how">Playwright regression on v15 and the redesign · identical except three reworded labels · 0 errors</span></div>
+      <div class="check"><span><span class="chip ev checked">↗ Checked</span></span><span class="what">Panel accessibility</span><span class="how">axe-core 4.10.2, WCAG 2.2 AA and best practice, all 6 tabs, light and dark · 0 violations</span></div>
+      <div class="check"><span><span class="chip ev checked">↗ Checked</span></span><span class="what">Text and target size</span><span class="how">Script over every element in the panel, drawer and inspect card · no text under 12 px, no button under 24 px</span></div>
+      <div class="check"><span><span class="chip ev checked">↗ Checked</span></span><span class="what">Live site</span><span class="how">pu.edu.bd home page at 1280 and 390 px · core findings matched by axe-core</span></div>
+      <div class="check"><span><span class="chip ev plan">○ Planned</span></span><span class="what">Screen readers</span><span class="how">NVDA with Chrome and VoiceOver on the panel, tabs and disclosures</span></div>
+      <div class="check"><span><span class="chip ev plan">○ Planned</span></span><span class="what">Usability</span><span class="how">Testers, designers and developers auditing a page with v15 and the redesign</span></div>
+      <div class="check"><span><span class="chip ev plan">○ Planned</span></span><span class="what">Other browsers and sites</span><span class="how">Edge, more page types, logged-in apps</span></div>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="reg-cap">
+      <table>
+        <caption id="reg-cap">Case-study evidence register</caption>
+        <thead><tr><th scope="col">Claim</th><th scope="col">Available artifact</th><th scope="col">Limit</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Redesign keeps every feature</th><td>Same Playwright test and JSON results for v15 and the redesign.</td><td>Headless Chromium on one test page.</td></tr>
+          <tr><th scope="row">Panel passes automated checks</th><td>axe-core runs per tab and theme.</td><td>Automated checks can’t establish conformance.</td></tr>
+          <tr><th scope="row">Live-site findings</th><td>A11yLens CSV and HTML exports, axe-core output, screenshots.</td><td>One page, one date; not a full audit.</td></tr>
+          <tr><th scope="row">Design decisions</th><td>Before and after captures; five colour rounds.</td><td>My decisions, not validated by users.</td></tr>
+          <tr><th scope="row">Outcomes</th><td>None.</td><td>No adoption, time saved or user result is claimed.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band paper" id="lessons" aria-labelledby="lessons-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Next · Lessons</p>
+      <h2 id="lessons-h" class="pull">An accessibility tool earns trust by <mark>passing its own checks</mark>.</h2>
+      <p class="lede">Writing the regression test first made a full visual redesign feel safe.</p>
+    </div>
+    <ol class="lessons">
+      <li><b>Test the behaviour before touching the look</b><span>One script recorded every feature in v15, so every visual change could be checked against it.</span></li>
+      <li><b>Quiet makes severity louder</b><span>Removing colour from surfaces made the remaining severity tints easier to read.</span></li>
+      <li><b>Real sites find real gaps</b><span>The live run showed rules axe doesn’t cover, like vague links and placeholder labels, and where both tools agree.</span></li>
+    </ol>
+    <ul class="handoff" aria-label="Next steps">
+      <li><span class="chip ev plan">○ Next</span><span>Test the panel with NVDA and VoiceOver, then fix what they find</span></li>
+      <li><span class="chip ev plan">○ Next</span><span>Ask testers and developers to audit a page with each version and compare</span></li>
+      <li><span class="chip ev plan">○ Next</span><span>Restyle the Copy for Doc export and annotated PNG to match</span></li>
+      <li><span class="chip ev concept">○ Later</span><span>Release the redesign, then audit more page types</span></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="deep">
+  <div class="col">
+    <h2>Accessibility starts with the tools we use.<br><span>Thanks for reading.</span></h2>
+    <p class="muted">A11yLens is designed and built by Shahriar Shanto, UX Engineer.</p>
+    <p class="note" role="note">Live-site screenshots show the public pu.edu.bd home page as of 22 December 2026, for illustration. The redesign is a proposed release, not yet shipped.</p>
+    <div class="row">
+      <a class="btn btn-mint" href="https://www.shahriarshanto.online/work"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Back to the portfolio</a>
+      <p class="fine">Fonts: Bricolage Grotesque, Atkinson Hyperlegible Next, JetBrains Mono (SIL OFL 1.1).</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-cap">
+  <div class="lightbox-bar"><p id="lightbox-cap"></p><button type="button" id="lightbox-close">Close image ×</button></div>
+  <img id="lightbox-img" src="data:," alt="">
+</dialog>
+<script src="js/main.js"></script>
+</body>
+</html>

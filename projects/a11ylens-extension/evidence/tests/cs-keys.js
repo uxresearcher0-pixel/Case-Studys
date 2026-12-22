@@ -1,0 +1,11 @@
+const { chromium } = require('playwright');
+(async()=>{ const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1280,height:900}});
+ await p.goto('file://'+process.argv[2]+'/index.html'); await p.waitForTimeout(500); const r={};
+ await p.focus('#tab-light'); await p.keyboard.press('ArrowRight'); r.darkSelected=await p.getAttribute('#tab-dark','aria-selected'); r.lightPanelHidden=await p.evaluate(()=>document.getElementById('panel-light').hidden);
+ const btn=p.locator('#decisions .zoom-button').first(); await btn.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+ r.dialogOpen=await p.evaluate(()=>document.getElementById('lightbox').open); r.cap=await p.textContent('#lightbox-cap');
+ await p.keyboard.press('Escape'); await p.waitForTimeout(200); r.dialogClosed=!(await p.evaluate(()=>document.getElementById('lightbox').open)); r.focusBack=await p.evaluate(()=>document.activeElement.className);
+ await p.click('#theme-toggle'); r.theme=await p.getAttribute('html','data-theme');
+ r.visibleLiveImg=await p.evaluate(()=>[...document.querySelectorAll('#live .theme-pair img')].filter(i=>i.offsetParent).map(i=>i.getAttribute('src')));
+ r.hiddenFocusable=await p.evaluate(()=>[...document.querySelectorAll('.zoom-button')].filter(z=>!z.offsetParent && !z.closest('[hidden]')).length);
+ console.log(JSON.stringify(r,null,1)); await b.close(); })();
