@@ -17,16 +17,27 @@ Status:
 ## Track
 HYBRID: a UX redesign of a working accessibility tool, plus an accessibility audit of its own interface.
 
-## Proposed case-study narrative (for later approval)
-1. **Context:** what A11yLens is, who uses it (accessibility testers, designers and engineers), and the owner's role.
-2. **Problem:** the measured issues in v15. These are small text, contrast failures, inaccessible tabs and collapse controls, a dense control area and no dark mode.
-3. **Constraint:** no lost functionality. Every ID, label hook and behaviour is kept.
-4. **Process:** the colour iterations, each driven by owner feedback (navy, then neutral, then dusty blue, then flatter), with the four-option comparison.
-5. **Solution:** before-and-after screens for the panel, drawer, inspect card and overlays, in light and dark.
-6. **Validation:**
-   - What was actually tested: the functional regression against v15, axe-core in every tab and both themes, and text-size and target-size measurements.
-   - What wasn't tested: users and assistive technology.
-7. **Next steps:** testing with NVDA and VoiceOver, user feedback, and possibly restyling the exported documents.
+## Case-study narrative (as built, 2026-12-22)
+The owner asked for a product presentation, from ideation to development, centred on accessibility analysts' needs. The rebuild is one chapter of it.
+
+1. **Brief.**
+2. **Ideate:** the six-step manual workflow for one finding, and the "How might we" question.
+3. **Define:**
+   - Users: the accessibility analyst is primary; developers and designers are secondary.
+   - A table mapping each analyst need to a feature.
+   - Four product principles.
+4. **Build:**
+   - Six features, each set out as need, what it does, and what it gives the analyst.
+   - Development: the MV3 architecture and the v13–v15 history.
+5. **Rebuild:** why (the self-audit), the regression constraint, colour rounds, decisions, and screens.
+6. **Use:** the pu.edu.bd live run.
+7. **Evidence, lessons and next steps.**
+
+**Sources for the facts:**
+- The v15 source: rule ids, grouping modes, NVDA/JAWS options, manual checklist, `Alt+Shift+L`, and background `captureVisibleTab`.
+- The v14 release notes: click-to-inspect, Lock click, and v13's categorised output.
+
+**Needs the owner's review:** the users, needs and the "before A11yLens" workflow are labelled "From practice". They are written from the product's features and the owner's role, not from a study. The owner should confirm or correct them.
 
 ## Deliverables
 - The redesigned extension, plus the zip in `dist/`.

@@ -463,3 +463,8 @@ html.modal-open, html:has(dialog[open]) { overflow: hidden; }
 #tool .steps6 li:last-child::before { color: var(--brand); }
 .ba.ba-stack { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 980px) { .decision:nth-child(even) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+#ideation .steps6 li:last-child { border-color: var(--p1); background: var(--p1-bg); color: var(--p1); }
+figure.shot > .panel-frame { max-width: 380px; }
+.deep .rounds li::before { background: var(--deep-line); color: var(--on-deep); }
+.deep .rounds span { color: var(--on-deep-2); }
+.deep .rounds b { color: var(--on-deep); }
