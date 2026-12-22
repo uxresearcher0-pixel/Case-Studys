@@ -1,0 +1,127 @@
+{
+ "summary": "Audited 41 nodes → 22 findings organized into 9 categories (19 SR-impact).",
+ "kpi": {
+  "health": "5/100 (F)",
+  "critSer": "6 / 7",
+  "modMin": "6 / 3",
+  "sr": "19",
+  "cats": "9 Active"
+ },
+ "cards": 22,
+ "groups": 9,
+ "chips": 10,
+ "exportEnabled": [
+  true,
+  true,
+  true
+ ],
+ "groupBy": {
+  "category": [
+   9,
+   22
+  ],
+  "severity": [
+   4,
+   22
+  ],
+  "wcag": [
+   12,
+   22
+  ],
+  "pour": [
+   4,
+   22
+  ],
+  "uiRegion": [
+   4,
+   22
+  ],
+  "verdict": [
+   3,
+   22
+  ],
+  "flat": [
+   0,
+   22
+  ]
+ },
+ "sevFilter": {
+  "VALID_ONLY": 18,
+  "SR_ONLY": 19,
+  "critical": 6,
+  "serious": 7,
+  "moderate": 6,
+  "minor": 3,
+  "ALL": 22
+ },
+ "searchContrast": 1,
+ "chip1": 4,
+ "groupsCollapsed": 9,
+ "cardsCollapsedAfterToggle": 22,
+ "cardButtons": [
+  "copy-loc-btn",
+  "copy-fix-btn",
+  "hl-btn",
+  "shot-btn",
+  "copy-doc-btn"
+ ],
+ "siteOverlayAfterHighlight": 9,
+ "downloads": {
+  "exportExcelBtn": {
+   "name": "a11ylens_v15_categorized_executive_report.xls",
+   "bytes": 88821
+  },
+  "exportCsvBtn": {
+   "name": "a11ylens_v15_categorized_audit.csv",
+   "bytes": 27078
+  },
+  "exportHtmlBtn": {
+   "name": "a11ylens_v15_categorized_report_with_screenshots.html",
+   "bytes": 78491
+  }
+ },
+ "tab_clusters": {
+  "visible": true,
+  "items": 3,
+  "chars": 2834
+ },
+ "tab_srlog": {
+  "visible": true,
+  "items": 1,
+  "chars": 341
+ },
+ "tab_traverse": {
+  "visible": true,
+  "items": 0,
+  "chars": 24
+ },
+ "tab_headings": {
+  "visible": true,
+  "items": 0,
+  "chars": 0
+ },
+ "tab_assessment": {
+  "visible": true,
+  "items": 7,
+  "chars": 1109
+ },
+ "srLogAfterFull": 19,
+ "traverseAfterNav": 11,
+ "stopStatus": "Step 1 / 11",
+ "stopAfterNext": "Step 2 / 11",
+ "headingsAfterBtn": 2,
+ "grayOn": "grayscale(1)|none",
+ "spacingOn": "1.92px",
+ "checklistSaved": [
+  "a11ylens_audit_cache",
+  "a11ylens_last_count",
+  "a11ylens_sr_history"
+ ],
+ "deckCollapsed": "control-deck collapsed",
+ "inspectPanel": {
+  "hidden": false,
+  "cls": "live-inspect-panel status-issue",
+  "text": "🔴 ISSUE FOUND (1)\n📋 Copy for Doc\n💾 PNG\nPaths\n✕\n📍 Path: / • div:nth-child(6)\n"
+ },
+ "errors": []
+}

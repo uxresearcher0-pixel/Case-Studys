@@ -1,0 +1,10 @@
+{
+  "slug": "a11ylens-extension",
+  "title": "A11yLens — Accessibility Inspection Browser Extension: UI Redesign",
+  "description": "Owner-built Chrome extension for WCAG 2.2 AA and WAI-ARIA inspection. UI redesign of the side panel, in-page drawer and on-page inspect card, with functionality preserved and verified by automated regression tests. Not user-tested; no conformance claim.",
+  "track": "HYBRID",
+  "status": "in-progress",
+  "redesign": "approved",
+  "publishable": false,
+  "portfolioPath": "/case-studies/a11ylens-extension"
+}

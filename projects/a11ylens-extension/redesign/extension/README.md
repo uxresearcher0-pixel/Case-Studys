@@ -1,3 +1,16 @@
+# A11yLens v15.0 — UI refresh (redesign build)
+
+This build keeps every v15 feature and changes only the interface:
+- A soft neutral palette with a dusty-blue accent, plus light and dark themes.
+- Text 12 px or larger, controls 24 px or larger, and visible focus.
+- Arrow-key tabs and keyboard-operable collapse controls (`sidepanel-a11y.js`).
+- The in-page drawer, on-page inspect card, overlays and screen reader bar are restyled to match.
+- Fonts: Atkinson Hyperlegible Next and JetBrains Mono (SIL OFL, see `fonts/`).
+
+Load it from `chrome://extensions`: turn on Developer mode, choose Load unpacked, and select this folder.
+
+---
+
 # A11yLens v15.0 — Live Inspect Copy-for-Documentation (Annotated Indicator Screenshot + Path Edition)
 
 ## What's New in v15.0

@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title></title>
+<style>body{font-family:sans-serif;margin:24px} .low{color:#aaa;background:#fff} .tiny{width:14px;height:14px;padding:0;font-size:10px} .card{border:1px solid #ccc;padding:12px;margin:8px 0}</style></head>
+<body>
+<div class="nav"><a href="#">Home</a> <a href="#">Click here</a> <a href="#">Click here</a> <a href="https://example.com" target="_blank">Docs</a></div>
+<h1>Sample store</h1>
+<h3>Skipped level heading</h3>
+<p class="low">Low contrast paragraph text for testing.</p>
+<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="80" height="40">
+<div class="card" onclick="alert(1)">Clickable div without role</div>
+<form>
+  <input type="text" placeholder="Email">
+  <input type="checkbox" id="c1"> <span>Subscribe</span>
+  <select><option>One</option></select>
+  <button class="tiny"></button>
+  <button aria-labelledby="missing-id">Send</button>
+</form>
+<table><tr><td>Name</td><td>Price</td></tr><tr><td>Pen</td><td>2</td></tr></table>
+<div role="button">Fake button</div>
+<div tabindex="3">Positive tabindex</div>
+<ul><div>Bad list child</div></ul>
+<footer><a href="#"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></a></footer>
+</body></html>
