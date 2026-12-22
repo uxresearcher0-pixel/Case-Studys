@@ -1,4 +1,4 @@
-/* A11yLens side panel — soft neutral, natural palette.
+/* A11yLens side panel — soft neutral palette, dusty-blue accent.
    UI layer only: every selector used by sidepanel.js is kept.
    Rules: text >= 12px, targets >= 24px (buttons 32px), 4.5:1 text contrast,
    visible focus, light + dark themes. Fonts are bundled (SIL OFL, see fonts/). */
@@ -11,23 +11,23 @@
   --font: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
 
-  /* Warm, natural neutrals. No pure black anywhere. */
-  --bg: #f4f2ec;
-  --surface: #fbfaf7;
-  --surface-2: #f1eee7;
-  --surface-3: #e8e4da;
-  --line: #e2ddd2;
-  --line-strong: #8c857a;
-  --text: #36332d;
-  --text-2: #4a463f;
-  --muted: #6b655b;
-  --accent: #4a6648;
-  --accent-hover: #3d553b;
+  /* Soft cool neutrals, dusty-blue accent. No pure black anywhere. */
+  --bg: #f3f4f5;
+  --surface: #fbfbfc;
+  --surface-2: #eff1f3;
+  --surface-3: #e6e9ec;
+  --line: #dde1e5;
+  --line-strong: #858c94;
+  --text: #33373d;
+  --text-2: #474c53;
+  --muted: #636a72;
+  --accent: #4f6a80;
+  --accent-hover: #41586b;
   --accent-ink: #ffffff;
-  --accent-soft: #e6ece2;
-  --accent-soft-ink: #36502f;
-  --focus: #4a6648;
-  --switch-off: #a29b8f;
+  --accent-soft: #e3e9ee;
+  --accent-soft-ink: #34495a;
+  --focus: #4f6a80;
+  --switch-off: #9aa1a8;
   --knob: #ffffff;
 
   --crit: #a2452f;  --crit-bg: #f6e3dd;  --crit-ink: #8a3324;
@@ -36,38 +36,38 @@
   --min: #4f7384;   --min-bg: #e3eaed;   --min-ink: #2f5566;
   --pass: #557a4d;  --pass-bg: #e4ecdf;  --pass-ink: #35552f;
   --sr: #7a5c8a;    --sr-bg: #ede6f0;    --sr-ink: #5a3f69;
-  --warn-bg: #f8f1e0; --warn-line: #e3d2a6;
+  --warn-bg: #f7f2e4; --warn-line: #e3d2a6;
 
-  --code-bg: #efece5;
-  --code-ink: #3d5a3a;
-  --code-ink-2: #4a463f;
+  --code-bg: #eef1f4;
+  --code-ink: #34495a;
+  --code-ink-2: #474c53;
 
   --r-sm: 6px;
   --r: 8px;
   --r-lg: 12px;
-  --shadow: 0 1px 2px rgba(74, 64, 48, 0.06);
+  --shadow: 0 1px 2px rgba(40, 48, 56, 0.06);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --bg: #262420;
-    --surface: #2e2b27;
-    --surface-2: #34312c;
-    --surface-3: #3c3832;
-    --line: #4a453e;
-    --line-strong: #8f877b;
-    --text: #ece7de;
-    --text-2: #d8d1c5;
-    --muted: #bdb5a8;
-    --accent: #a9c4a0;
-    --accent-hover: #c0d6b8;
-    --accent-ink: #262420;
-    --accent-soft: #38432f;
-    --accent-soft-ink: #d3e4cc;
-    --focus: #a9c4a0;
-    --switch-off: #7d766b;
-    --knob: #f4f2ec;
+    --bg: #23262a;
+    --surface: #2a2e33;
+    --surface-2: #30343a;
+    --surface-3: #383d44;
+    --line: #454b53;
+    --line-strong: #8a929b;
+    --text: #e8eaed;
+    --text-2: #d3d7dc;
+    --muted: #b4bac1;
+    --accent: #a9bfd1;
+    --accent-hover: #c2d3e0;
+    --accent-ink: #23262a;
+    --accent-soft: #2f3a44;
+    --accent-soft-ink: #d4e1eb;
+    --focus: #a9bfd1;
+    --switch-off: #737a83;
+    --knob: #f3f4f5;
 
     --crit: #e3a191;  --crit-bg: #47302a;  --crit-ink: #f3cfc5;
     --ser: #deb07f;   --ser-bg: #45352a;   --ser-ink: #f1d9bf;
@@ -77,9 +77,9 @@
     --sr: #c6abd3;    --sr-bg: #3d3242;    --sr-ink: #e6d8ec;
     --warn-bg: #3b3424; --warn-line: #6e6040;
 
-    --code-bg: #34312c;
-    --code-ink: #c7dcbf;
-    --code-ink-2: #d8d1c5;
+    --code-bg: #30343a;
+    --code-ink: #c6d6e3;
+    --code-ink-2: #d3d7dc;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   }
 }
@@ -205,8 +205,8 @@ code, kbd, pre, samp { font-family: var(--mono); }
   transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
 }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn-primary { background: var(--accent); color: var(--accent-ink); }
-.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+.btn-primary { background: var(--accent-soft); color: var(--accent-soft-ink); border-color: var(--accent); }
+.btn-primary:hover:not(:disabled) { background: var(--surface-3); }
 .btn-run { min-height: 40px; font-size: 14px; width: 100%; }
 .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--line-strong); }
 .btn-secondary:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-soft-ink); }
@@ -231,8 +231,8 @@ code, kbd, pre, samp { font-family: var(--mono); }
   gap: 4px;
 }
 .btn-xs:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-soft-ink); }
-.btn-copy-doc, .copy-doc-btn { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.btn-copy-doc:hover, .copy-doc-btn:hover { background: var(--accent-hover); color: var(--accent-ink); }
+.btn-copy-doc, .copy-doc-btn { background: var(--accent-soft); color: var(--accent-soft-ink); border-color: var(--accent); }
+.btn-copy-doc:hover, .copy-doc-btn:hover { background: var(--surface-3); color: var(--accent-soft-ink); }
 .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
 
 /* ---------- Switches (checkbox kept, restyled) ---------- */
