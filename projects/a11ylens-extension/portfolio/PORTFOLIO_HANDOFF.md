@@ -46,6 +46,6 @@ The page gained an "Iterate · v15.1" section with three new live captures from 
 ## Fact notes for the owner
 - The "From practice" user needs and the "before A11yLens" workflow are written from the product's features, not from a study. Confirm them before publishing.
 - "139 findings" is the desktop run. A second run found 135, because the hero slider rotates; the page explains this.
-- The v15.1 section says A11yLens was compared with "a colleague's accessibility extension". It doesn't name the colleague or the tool. Confirm you're happy to mention the comparison at all before publishing.
+- The v15.1 section says A11yLens was compared with "a colleague's accessibility extension", without naming the colleague or the tool. You confirmed on 2026-12-23 that this stays.
 - The retest example uses a trial fix made only in the browser (darker field borders), not a change to the live site. The page says so.
 - Nothing on the page claims WCAG conformance for pu.edu.bd or for A11yLens.

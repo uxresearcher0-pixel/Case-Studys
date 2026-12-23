@@ -168,5 +168,5 @@ The owner asked to add the ideas listed under "For a11y-extension, from TAC" in 
   - Keyboard checks pass (theme tabs, image dialog, focus return).
   - Scripts: `tests/cs-check.js`, `tests/cs-keys.js`. (Observed)
 - **Portfolio package:** rebuilt `dist/a11ylens-portfolio-upload.zip`. The thumbnail now reads 41 audit rules. Served at `/case-studies/a11ylens/`: no failed requests, fonts loaded, all images rendered, and axe-core reported 0 violations. Not published. (Observed)
-- **For the owner to confirm:** whether to mention the comparison with a colleague's extension. Neither the colleague nor the tool is named. (Unknown)
+- **Owner decision (2026-12-23):** keep the mention of the comparison with a colleague's extension. Neither the colleague nor the tool is named. (Observed)
 
