@@ -23,13 +23,13 @@ To use a different slug, replace `/case-studies/a11ylens/` in `index.html`.
 | Badge | Independent |
 | Tags | Product Design · Accessibility · UX Engineering |
 | Title | A11yLens: From Finding a Barrier to Documenting It |
-| Summary | A Chrome extension I designed and built for accessibility analysts: a 37-rule WCAG 2.2 audit, click-to-inspect cards, screen reader preview, annotated screenshots and VPAT-ready reports in one side panel. The case study runs from ideation to development, an accessible interface rebuild, and an audit of a live university site. The rebuild is regression- and axe-tested; not yet released. |
-| Stat 1 | **37** · Audit rules for WCAG 2.2 AA and ARIA |
+| Summary | A Chrome extension I designed and built for accessibility analysts: a 41-rule WCAG 2.2 audit, click-to-inspect cards, screen reader preview, annotated screenshots, retesting and VPAT-ready reports in one side panel. The case study runs from ideation to development, an accessible interface rebuild, an audit of a live university site and the v15.1 release. The rebuild and v15.1 are regression- and axe-tested; not yet released. |
+| Stat 1 | **41** · Audit rules for WCAG 2.2 AA and ARIA |
 | Stat 2 | **7** · Ways to group findings for triage |
 | Stat 3 | **139** · Findings on a live site (pu.edu.bd) |
-| Read time | 15 min read (about 3,450 words) |
+| Read time | 17 min read (about 4,000 words) |
 | Thumbnail | `/case-studies/a11ylens/assets/thumbnail.webp` |
-| Thumbnail alt | A11yLens cover: the title "From finding a barrier to documenting it, in one panel" beside the A11yLens side panel showing 139 findings and an inspect card open on the Presidency University home page, with labels for 37 audit rules and WCAG 2.2 AA checks. |
+| Thumbnail alt | A11yLens cover: the title "From finding a barrier to documenting it, in one panel" beside the A11yLens side panel showing 139 findings and an inspect card open on the Presidency University home page, with labels for 41 audit rules and WCAG 2.2 AA checks. |
 
 ## 3. Checks run on the package (2026-12-22)
 The package was served locally at `/case-studies/a11ylens/` and checked in headless Chromium at 1440 px:
@@ -40,7 +40,12 @@ The package was served locally at `/case-studies/a11ylens/` and checked in headl
 
 The source page passed axe at 1440, 390 and 320 px in light and dark, and the keyboard checks also passed (see `evidence/evidence-register.md`).
 
+## 4. v15.1 update (2026-12-23)
+The page gained an "Iterate · v15.1" section with three new live captures from pu.edu.bd: non-text contrast findings, a retest, and guided tests. The facts, nav, development and evidence sections were updated to match, and the thumbnail now reads 41 rules. The rebuilt package was served at `/case-studies/a11ylens/` in headless Chromium at 1440 px: no failed requests, all three fonts loaded, all images rendered, and axe-core reported 0 violations. Not published.
+
 ## Fact notes for the owner
 - The "From practice" user needs and the "before A11yLens" workflow are written from the product's features, not from a study. Confirm them before publishing.
 - "139 findings" is the desktop run. A second run found 135, because the hero slider rotates; the page explains this.
+- The v15.1 section says A11yLens was compared with "a colleague's accessibility extension". It doesn't name the colleague or the tool. Confirm you're happy to mention the comparison at all before publishing.
+- The retest example uses a trial fix made only in the browser (darker field borders), not a change to the live site. The page says so.
 - Nothing on the page claims WCAG conformance for pu.edu.bd or for A11yLens.

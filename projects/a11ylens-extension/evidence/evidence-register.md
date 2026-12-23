@@ -158,3 +158,15 @@ The owner asked to add the ideas listed under "For a11y-extension, from TAC" in 
 
 
 - **Version (2026-12-23):** at the owner's request, the version went from 15.0.0 to 15.1.0. The change covers the manifest, the panel badge and the export report headings. Export file names are unchanged. The zipped build reports 15.1.0, shows "v15.1", and still catches all 12 findings on the planted-issue page. (Observed)
+
+## 10. Case study updated for v15.1 (2026-12-23)
+- **New section "Iterate · v15.1"** (`#v151`): three new features (07–09) with light and dark captures from the pu.edu.bd home page at 400 px. The facts, hero, nav, features 01, 05 and 06, development, evidence and lessons were updated to match. The rebuild screenshots are unchanged and now say they were taken before v15.1. Script: `tests/pu-v151-shots.js`. (Observed)
+- **Capture method:** the hero slider and both Bootstrap carousels were paused, so the two scans saw the same slides. An earlier attempt without pausing the chairman carousel showed 4 "fixed" and 4 "new" items that were only the carousel rotating. A trial fix (field borders #6C757D, transition off) was applied in the browser between the baseline and the retest. The result was 145 → 139: 6 fixed, 0 new, 139 still open. The guided tests are shown with nothing recorded. (Observed)
+- **Checks:**
+  - axe-core 4.10.2: 0 violations at 1440 light, 1440 dark, 390 light and 320 dark.
+  - No text under 12 px, no standalone target under 24 px, and no horizontal scroll.
+  - Keyboard checks pass (theme tabs, image dialog, focus return).
+  - Scripts: `tests/cs-check.js`, `tests/cs-keys.js`. (Observed)
+- **Portfolio package:** rebuilt `dist/a11ylens-portfolio-upload.zip`. The thumbnail now reads 41 audit rules. Served at `/case-studies/a11ylens/`: no failed requests, fonts loaded, all images rendered, and axe-core reported 0 violations. Not published. (Observed)
+- **For the owner to confirm:** whether to mention the comparison with a colleague's extension. Neither the colleague nor the tool is named. (Unknown)
+

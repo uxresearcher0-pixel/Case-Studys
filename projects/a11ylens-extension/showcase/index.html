@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>A11yLens Case Study — Shahriar Shanto</title>
-<meta name="description" content="Product, UX and engineering case study: A11yLens, a Chrome extension for accessibility analysts, from ideation and features to development and an accessible interface rebuild.">
+<meta name="description" content="Product, UX and engineering case study: A11yLens, a Chrome extension for accessibility analysts, from ideation and features to development, an accessible interface rebuild and the v15.1 release.">
 <script>try{var t=localStorage.getItem("a11ylens-cs-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -57,7 +57,7 @@
     <div class="stage" aria-hidden="true">
       <div class="laptop"><img src="assets/img/pu-light-inspect.webp" width="1280" height="800" alt=""></div>
       <div class="hero-panel"><img src="assets/img/after-light-start.webp" width="400" height="1000" alt=""></div>
-      <p class="float f1"><i>✓</i>Rules <span class="mono">37 · WCAG 2.2 AA</span></p>
+      <p class="float f1"><i>✓</i>Rules <span class="mono">41 · WCAG 2.2 AA</span></p>
       <p class="float f2"><i>↗</i>Evidence <span class="mono">locator · PNG · report</span></p>
       <p class="float f3"><i>=</i>Rebuild <span class="mono">every feature kept</span></p>
     </div>
@@ -65,7 +65,7 @@
 </div>
 <nav class="cycle deep" aria-label="Case study chapters">
   <div class="col">
-    <p class="cycle-label"><span>The case study as one product cycle</span><span>Ideate → Define → Build → Rebuild → Use</span></p>
+    <p class="cycle-label"><span>The case study as one product cycle</span><span>Ideate → Define → Build → Rebuild → Use → Iterate</span></p>
     <div class="cycle-track">
       <ol>
         <li><a href="#brief"><span class="t">Start</span><span class="n">Brief</span></a></li>
@@ -80,6 +80,7 @@
         <li><a href="#decisions"><span class="t">Rebuild</span><span class="n">Decisions</span></a></li>
         <li><a href="#screens"><span class="t">Rebuild</span><span class="n">Screens</span></a></li>
         <li><a href="#live"><span class="t">Use</span><span class="n">Live site</span></a></li>
+        <li><a href="#v151"><span class="t">Iterate</span><span class="n">v15.1</span></a></li>
         <li><a href="#evidence"><span class="t">Check</span><span class="n">Evidence</span></a></li>
         <li><a href="#lessons"><span class="t">Next</span><span class="n">Lessons</span></a></li>
       </ol>
@@ -97,7 +98,7 @@
       <article><h3>The problem</h3><p>Automated checkers list errors, but an analyst still has to confirm each one, find the element, explain the cause, take a screenshot and write it up for a report. That work happens across several tools.</p></article>
       <article><h3>My contribution</h3><p>I took A11yLens from idea to working product: the concept, the rule engine, click-to-inspect, the screen reader preview, the evidence and export features, the interface, and the test harness behind the latest rebuild.</p></article>
       <article><h3>The product</h3><p>One side panel that audits the page, explains each finding with its cause, speech output and fix, and produces evidence with exact locators, annotated screenshots and report-ready exports.</p></article>
-      <article><h3>The outcome</h3><p>Version 15 of a working extension, then a full interface rebuild that kept every feature and passes its own checks. It hasn’t been tested with other analysts yet, so time saved is not measured.</p></article>
+      <article><h3>The outcome</h3><p>Version 15 of a working extension, then a full interface rebuild that kept every feature and passes its own checks. Version 15.1 followed a side-by-side review and adds five checks, retesting and guided manual tests. It hasn’t been tested with other analysts yet, so time saved is not measured.</p></article>
     </div>
     <p class="links"><a href="#users">Meet the users</a> · <a href="#features">Explore the features</a> · <a href="#live">See it on a live site</a></p>
   </div>
@@ -115,9 +116,9 @@
       <div><dt>Role</dt><dd>Product owner, UX designer and developer: concept, features, rule engine, interface, rebuild and tests</dd></div>
       <div><dt>Type</dt><dd>Chrome extension (Manifest V3) for accessibility analysis</dd></div>
       <div><dt>Tools</dt><dd>JavaScript, Shadow DOM, Chrome side panel, scripting and downloads APIs; axe-core and Playwright for checks</dd></div>
-      <div><dt>Scale</dt><dd>37 audit rules, 6 result tabs, 7 grouping modes, 3 export formats; about 5,700 lines</dd></div>
-      <div><dt>Versions</dt><dd>Now at version 15; this case study covers v13 to v15 and the interface rebuild</dd></div>
-      <div><dt>Status</dt><dd>v15 in use. Rebuild built and regression-tested, not yet released. No conformance claim.</dd></div>
+      <div><dt>Scale</dt><dd>41 audit rules, 6 result tabs, 7 grouping modes, 4 export formats; about 6,700 lines</dd></div>
+      <div><dt>Versions</dt><dd>Now at version 15.1; this case study covers v13 to v15, the interface rebuild and v15.1</dd></div>
+      <div><dt>Status</dt><dd>v15 in use. The rebuild and v15.1 are built and regression-tested, not yet released. No conformance claim.</dd></div>
     </dl>
     <p class="legend"><span>Evidence labels:</span>
       <span><span class="chip ev impl">✓ Built</span> working in the extension</span>
@@ -226,7 +227,7 @@
           <p><span class="chip ev impl">✓ Built</span></p>
           <dl class="dsteps">
             <div><dt>Need</dt><dd>Hundreds of raw errors are hard to prioritise or assign.</dd></div>
-            <div><dt>What it does</dt><dd>37 rules for WCAG 2.2 AA and ARIA. Findings can be grouped 7 ways (category, severity, WCAG, POUR, page region, verdict, none), filtered, searched, and each one is marked confirmed or needs review.</dd></div>
+            <div><dt>What it does</dt><dd>41 rules for WCAG 2.2 AA and ARIA (37 in v15, four more in v15.1). Findings can be grouped 7 ways (category, severity, WCAG, POUR, page region, verdict, none), filtered, searched, and each one is marked confirmed or needs review.</dd></div>
             <div class="choice"><dt>For the analyst</dt><dd>A health score and a “fix once, close many” view of repeated defects.</dd></div>
           </dl>
         </div>
@@ -278,7 +279,7 @@
           <p><span class="chip ev impl">✓ Built</span></p>
           <dl class="dsteps">
             <div><dt>Need</dt><dd>Some checks need human judgement, but the right view makes them quick.</dd></div>
-            <div><dt>What it does</dt><dd>Overlays for tab order, headings and roles; grayscale and text-spacing toggles; a step-through of every tab stop; and a 7-item manual checklist.</dd></div>
+            <div><dt>What it does</dt><dd>Overlays for tab order, headings and roles; grayscale and text-spacing toggles; a step-through of every tab stop; and a manual checklist, now 9 guided tests in v15.1.</dd></div>
             <div class="choice"><dt>For the analyst</dt><dd>Covers keyboard traps, focus, use of colour and text spacing, which no automated rule can settle.</dd></div>
           </dl>
         </div>
@@ -291,7 +292,7 @@
           <p><span class="chip ev impl">✓ Built</span></p>
           <dl class="dsteps">
             <div><dt>Need</dt><dd>Findings have to reach managers, developers and procurement in their own formats.</dd></div>
-            <div><dt>What it does</dt><dd>A category matrix and WCAG 2.2 to VPAT 2.5 Rev mapping in the panel, and exports to an Excel executive report, CSV and an HTML report with screenshots.</dd></div>
+            <div><dt>What it does</dt><dd>A category matrix and WCAG 2.2 to VPAT 2.5 Rev mapping in the panel, and exports to an Excel executive report, CSV and an HTML report with screenshots, plus JSON from v15.1.</dd></div>
             <div class="choice"><dt>For the analyst</dt><dd>Priority actions and defect owners are written into the report for them.</dd></div>
           </dl>
         </div>
@@ -310,11 +311,11 @@
     </div>
     <div class="arch">
       <div class="tier"><b>Content script · on the page</b>
-        <ol class="flow"><li>37-rule audit engine</li><li>Click-to-inspect card</li><li>Tab order, heading and role overlays</li><li>Screen reader bar</li><li>In-page drawer</li><li>Annotated screenshot canvas</li></ol>
+        <ol class="flow"><li>37-rule audit engine</li><li>Click-to-inspect card</li><li>Tab order, heading and role overlays</li><li>Screen reader bar</li><li>In-page drawer</li><li>Annotated screenshot canvas</li><li>Dialog focus watcher (v15.1)</li></ol>
       </div>
       <p class="arrow" aria-hidden="true">↕ messages</p>
       <div class="tier"><b>Side panel · beside the page</b>
-        <ol class="flow"><li>Scores and filters</li><li>6 result tabs</li><li>Copy for Doc</li><li>Excel, CSV and HTML exports</li><li>Saved history</li></ol>
+        <ol class="flow"><li>Scores and filters</li><li>6 result tabs</li><li>Copy for Doc</li><li>Excel, CSV, HTML and JSON exports</li><li>Saved history</li><li>Retest and guided tests (v15.1)</li></ol>
       </div>
       <p class="arrow" aria-hidden="true">↕ messages</p>
       <div class="tier"><b>Service worker · in the background</b>
@@ -326,6 +327,7 @@
       <li><span><b>v14 · Click to inspect</b>Click any element for an issue or pass card; Lock clicks to keep links and forms from firing.</span></li>
       <li><span><b>v15 · Copy for Doc</b>One-click documentation cards, annotated screenshots and screenshot paths in every export.</span></li>
       <li><span><b>Rebuild · Interface</b>A new, accessible interface over the same engine. Built and tested, not yet released.</span></li>
+      <li><span><b>v15.1 · Closing the gaps</b>Five new checks, retest against a baseline, guided manual tests and JSON export. Built and tested, not yet released.</span></li>
     </ol>
   </div>
 </section>
@@ -482,7 +484,7 @@
     <div class="chapter">
       <p class="stage-tag">Rebuild · Screens</p>
       <h2 id="screens-h">Every tab, in light and dark</h2>
-      <p class="lede">Proposed redesign, captured from the built extension at 400 px on the pu.edu.bd home page. Select a screen to expand it; press Escape to close.</p>
+      <p class="lede">Proposed redesign, captured from the built extension at 400 px on the pu.edu.bd home page, before the v15.1 additions shown later. Select a screen to expand it; press Escape to close.</p>
     </div>
     <div class="tabs" role="tablist" aria-label="Theme" hidden>
       <button type="button" role="tab" id="tab-light" aria-controls="panel-light" aria-selected="true">Light</button>
@@ -550,7 +552,65 @@
   </div>
 </section>
 
-<section class="band paper" id="evidence" aria-labelledby="evidence-h">
+<section class="band paper" id="v151" aria-labelledby="v151-h">
+  <div class="col stack-lg">
+    <div class="chapter">
+      <p class="stage-tag">Iterate · v15.1</p>
+      <h2 id="v151-h">A side-by-side review set the next release</h2>
+      <p class="lede">I compared A11yLens with a colleague’s accessibility extension on the same pages: each tool’s own scan, with axe-core as a reference. Where the other tool did something better, I wrote my own version of the idea. Nothing was copied. Version 15.1 is the result. <span class="chip ev impl">✓ Built</span></p>
+    </div>
+    <div class="ledger">
+      <div><p class="num">5</p><p class="lab">new automated checks</p><p class="muted">41 rules in all</p><p><span class="chip ev impl">✓ Built</span></p></div>
+      <div><p class="num">11/11</p><p class="lab">planted problems found</p><p class="muted">no passing version flagged</p><p><span class="chip ev checked">↗ Checked</span></p></div>
+      <div><p class="num">10</p><p class="lab">non-text contrast findings</p><p class="muted">pu.edu.bd home page</p><p><span class="chip ev checked">↗ Checked</span></p></div>
+      <div><p class="num">9</p><p class="lab">guided manual tests</p><p class="muted">steps, result and notes</p><p><span class="chip ev impl">✓ Built</span></p></div>
+    </div>
+    <div class="decisions">
+      <article class="decision">
+        <div class="dtext">
+          <p class="dnum" aria-hidden="true">07</p>
+          <h3>Checks for what scanners tend to miss</h3>
+          <p><span class="chip ev impl">✓ Built</span></p>
+          <dl class="dsteps">
+            <div><dt>Need</dt><dd>Text contrast was covered, but field edges, icon buttons, focus styles and web components were not.</dd></div>
+            <div><dt>What it does</dt><dd>Non-text contrast for field edges, icon-only controls and focus rings (1.4.11). CSS that removes the focus outline (2.4.7). Links marked by colour alone (1.4.1). Names, labels, alt text and contrast inside open shadow DOM. And a watcher that records when focus doesn’t move into a dialog or return when it closes (2.4.3).</dd></div>
+            <div class="choice"><dt>For the analyst</dt><dd>When the backdrop is an image or gradient that colour maths can’t measure, the finding says Needs Review instead of guessing.</dd></div>
+          </dl>
+        </div>
+        <figure class="shot theme-pair"><div class="panel-frame"><img data-scheme="light" src="assets/img/v151-light-nontext.webp" width="400" height="1000" loading="lazy" alt="The A11yLens panel on pu.edu.bd filtered to WCAG 1.4.11: 10 findings in Color and Visual Contrast. The first card reports low field boundary contrast of 1.30 to 1 on the programme dropdown, border #DEE2E6 on white, with a suggested border colour."><img data-scheme="dark" src="assets/img/v151-dark-nontext.webp" width="400" height="1000" loading="lazy" alt="The same 1.4.11 results in dark theme: 10 findings, the first a field boundary at 1.30 to 1."></div><figcaption><b>Non-text contrast on pu.edu.bd.</b> 6 fields at 1.30:1, the WhatsApp button at 1.98:1, and 3 controls over images left for review.</figcaption></figure>
+      </article>
+      <article class="decision">
+        <div class="dtext">
+          <p class="dnum" aria-hidden="true">08</p>
+          <h3>Retest against a baseline</h3>
+          <p><span class="chip ev impl">✓ Built</span></p>
+          <dl class="dsteps">
+            <div><dt>Need</dt><dd>After a fix, the analyst has to say what changed, not just run the scan again.</dd></div>
+            <div><dt>What it does</dt><dd>Save a scan as the page’s baseline. Each later scan lists what is fixed, new and still open, and every export includes the comparison.</dd></div>
+            <div class="choice"><dt>For the analyst</dt><dd>To show it, I darkened the field borders in my browser only, then scanned again: 6 fixed, 0 new, 139 still open.</dd></div>
+          </dl>
+        </div>
+        <figure class="shot theme-pair"><div class="panel-frame"><img data-scheme="light" src="assets/img/v151-light-retest.webp" width="400" height="1000" loading="lazy" alt="The A11yLens panel after a second scan of pu.edu.bd: the Retest section reads 6 fixed, 0 new, 139 still open, compared with a baseline of 145 findings, and lists the six fixed field boundary findings by selector."><img data-scheme="dark" src="assets/img/v151-dark-retest.webp" width="400" height="1000" loading="lazy" alt="The Retest section in dark theme: 6 fixed, 0 new, 139 still open, with the fixed fields listed."></div><figcaption><b>Retest.</b> A trial fix in the browser, then 6 fixed, 0 new, 139 still open.</figcaption></figure>
+      </article>
+      <article class="decision">
+        <div class="dtext">
+          <p class="dnum" aria-hidden="true">09</p>
+          <h3>Guided manual tests, in the report</h3>
+          <p><span class="chip ev impl">✓ Built</span></p>
+          <dl class="dsteps">
+            <div><dt>Need</dt><dd>The old checklist was 7 tick boxes. A report needs the result of each manual check and what the analyst saw.</dd></div>
+            <div><dt>What it does</dt><dd>9 tests, each with steps, a pass rule, Pass, Fail or N/A, and notes, saved per page. The results go into the CSV, Excel and HTML reports and a new JSON export.</dd></div>
+            <div class="choice"><dt>For the analyst</dt><dd>Automated findings and manual results in one report, with nothing marked as tested until someone tests it.</dd></div>
+          </dl>
+        </div>
+        <figure class="shot theme-pair"><div class="panel-frame"><img data-scheme="light" src="assets/img/v151-light-guided.webp" width="400" height="1000" loading="lazy" alt="The Checklist tab on pu.edu.bd: 0 of 9 tests recorded. The Dialogs move and return focus test, WCAG 2.4.3, is open, showing five steps, the pass rule, Pass, Fail and N/A buttons and a notes field."><img data-scheme="dark" src="assets/img/v151-dark-guided.webp" width="400" height="1000" loading="lazy" alt="The Checklist tab in dark theme with the dialog focus test open: five steps, Pass, Fail and N/A, and notes."></div><figcaption><b>Guided tests.</b> Steps and a pass rule for each; no results are recorded here.</figcaption></figure>
+      </article>
+    </div>
+    <p class="source-note">Checked with Playwright in Chromium: a test page with 11 planted problems (all found, and their passing versions not flagged), a regression run against the earlier build (unchanged apart from the new sections), and axe-core 4.10.2 on the new panel views (0 violations). On pu.edu.bd, the old rules gave the same counts before and after the update. The two carousels were paused so both scans saw the same slides. The dialog watcher only sees changes made after A11yLens is opened on a page; closed shadow roots and stylesheets from other domains can’t be read.</p>
+  </div>
+</section>
+
+<section class="band" id="evidence" aria-labelledby="evidence-h">
   <div class="col stack-lg">
     <div class="chapter">
       <p class="stage-tag">Check · Evidence</p>
@@ -563,6 +623,7 @@
       <div class="check"><span><span class="chip ev checked">↗ Checked</span></span><span class="what">Panel accessibility</span><span class="how">axe-core 4.10.2, WCAG 2.2 AA and best practice, all 6 tabs, light and dark · 0 violations</span></div>
       <div class="check"><span><span class="chip ev checked">↗ Checked</span></span><span class="what">Text and target size</span><span class="how">Script over every element in the panel, drawer and inspect card · no text under 12 px, no button under 24 px</span></div>
       <div class="check"><span><span class="chip ev checked">↗ Checked</span></span><span class="what">Live site</span><span class="how">pu.edu.bd home page at 1280 and 390 px · core findings matched by axe-core</span></div>
+      <div class="check"><span><span class="chip ev checked">↗ Checked</span></span><span class="what">v15.1 checks and tools</span><span class="how">Planted-issue page · 11 of 11 found, no passing version flagged · retest, guided tests and all four exports tested · panel axe 0 violations</span></div>
       <div class="check"><span><span class="chip ev plan">○ Planned</span></span><span class="what">Screen readers</span><span class="how">NVDA with Chrome and VoiceOver on the panel, tabs and disclosures</span></div>
       <div class="check"><span><span class="chip ev plan">○ Planned</span></span><span class="what">Analyst study</span><span class="how">Analysts document the same findings with and without A11yLens; compare time and completeness</span></div>
       <div class="check"><span><span class="chip ev plan">○ Planned</span></span><span class="what">Other browsers and sites</span><span class="how">Edge, more page types, logged-in apps</span></div>
@@ -578,6 +639,7 @@
           <tr><th scope="row">User needs</th><td>Profiles and needs from my own accessibility practice.</td><td>No research study or interviews.</td></tr>
           <tr><th scope="row">Features and versions</th><td>Extension source and release notes for v14 and v15.</td><td>Earlier versions described from release notes only.</td></tr>
           <tr><th scope="row">Design decisions</th><td>Before and after captures; five colour rounds.</td><td>My decisions, not validated by users.</td></tr>
+          <tr><th scope="row">v15.1 checks find real problems</th><td>Planted-issue test page, Playwright scripts and pu.edu.bd before and after runs.</td><td>One test page and one live page; computed colours, not rendered pixels.</td></tr>
           <tr><th scope="row">Outcomes</th><td>None.</td><td>No adoption, time saved or user result is claimed.</td></tr>
         </tbody>
       </table>
@@ -585,7 +647,7 @@
   </div>
 </section>
 
-<section class="band" id="lessons" aria-labelledby="lessons-h">
+<section class="band paper" id="lessons" aria-labelledby="lessons-h">
   <div class="col stack-lg">
     <div class="chapter">
       <p class="stage-tag">Next · Lessons</p>
@@ -595,6 +657,7 @@
     <ol class="lessons">
       <li><b>Design around the evidence, not the error</b><span>A finding is only useful once someone else can act on it, so every feature ends in evidence.</span></li>
       <li><b>Test the behaviour before touching the look</b><span>One script recorded every v15 feature, so a full visual rebuild could be checked against it.</span></li>
+      <li><b>Compare with peers, then build your own</b><span>A side-by-side review with a colleague’s tool showed where A11yLens fell short; each idea was rebuilt to fit A11yLens, not copied.</span></li>
       <li><b>Real sites find real gaps</b><span>The live run showed rules axe doesn’t cover, like vague links and placeholder labels, and where both tools agree.</span></li>
     </ol>
     <ul class="handoff" aria-label="Next steps">
