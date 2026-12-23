@@ -1,4 +1,4 @@
-# A11yLens v15.0 — UI refresh (redesign build)
+# A11yLens v15.1 — UI refresh (redesign build)
 
 This build keeps every v15 feature and changes only the interface:
 - A soft neutral palette with a dusty-blue accent, plus light and dark themes.
@@ -9,7 +9,7 @@ This build keeps every v15 feature and changes only the interface:
 
 Load it from `chrome://extensions`: turn on Developer mode, choose Load unpacked, and select this folder.
 
-## Added checks and tools (2026-12-22)
+## Added in v15.1 (2026-12-22)
 These came out of a side-by-side review against a colleague's extension. They are written from scratch for A11yLens.
 
 **New automated checks** (`content.js`, rules 17–21):

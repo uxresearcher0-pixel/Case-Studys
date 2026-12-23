@@ -156,3 +156,5 @@ The owner asked to add the ideas listed under "For a11y-extension, from TAC" in 
   - The colour checks read computed colours, not rendered pixels.
   - No screen reader pass was done on the new panel controls. (Unknown)
 
+
+- **Version (2026-12-23):** at the owner's request, the version went from 15.0.0 to 15.1.0. The change covers the manifest, the panel badge and the export report headings. Export file names are unchanged. The zipped build reports 15.1.0, shows "v15.1", and still catches all 12 findings on the planted-issue page. (Observed)

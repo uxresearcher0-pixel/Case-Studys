@@ -1225,7 +1225,7 @@ document.getElementById("exportCsvBtn").addEventListener("click", () => {
   const st = buildReportStats(lastAudit);
   const lines = [];
 
-  lines.push([csvCell("A11YLENS v15.0 — CATEGORIZED WCAG 2.2 & VPAT 2.5Rev EXECUTIVE ACCESSIBILITY AUDIT")].join(","));
+  lines.push([csvCell("A11YLENS v15.1 — CATEGORIZED WCAG 2.2 & VPAT 2.5Rev EXECUTIVE ACCESSIBILITY AUDIT")].join(","));
   lines.push([csvCell("Target URL"), csvCell(lastAudit.url), csvCell("Route Path"), csvCell(lastAudit.routePath || "/"), csvCell("Page Title"), csvCell(lastAudit.title || "N/A")].join(","));
   lines.push([csvCell("Audit Timestamp"), csvCell(lastAudit.timestamp), csvCell("DOM Nodes Scanned"), st.an.domNodesScanned || 0, csvCell("Categorized By"), csvCell(st.exportGroupMode.toUpperCase())].join(","));
   lines.push("");
@@ -1472,7 +1472,7 @@ document.getElementById("exportExcelBtn").addEventListener("click", () => {
       <col width="205" />
       <col width="280" />
     </colgroup>
-    <tr><td colspan="13" style="background:#0F172A;color:#FFFFFF;font-size:15pt;font-weight:bold;padding:12px;">A11yLens v15.0 — Categorized WCAG 2.2 &amp; VPAT 2.5Rev Executive Accessibility Report</td></tr>
+    <tr><td colspan="13" style="background:#0F172A;color:#FFFFFF;font-size:15pt;font-weight:bold;padding:12px;">A11yLens v15.1 — Categorized WCAG 2.2 &amp; VPAT 2.5Rev Executive Accessibility Report</td></tr>
     <tr><td colspan="13" style="background:#E0F2FE;color:#0F172A;padding:8px;border:1px solid #CBD5E1;"><strong>Target URL:</strong> <a href="${escapeHtml(lastAudit.url)}">${escapeHtml(lastAudit.url)}</a> &nbsp;|&nbsp; <strong>Route:</strong> ${escapeHtml(lastAudit.routePath || "/")} &nbsp;|&nbsp; <strong>Page Title:</strong> ${escapeHtml(lastAudit.title || "N/A")} &nbsp;|&nbsp; <strong>Grouped By:</strong> ${escapeHtml(st.exportGroupMode.toUpperCase())} &nbsp;|&nbsp; <strong>Audited:</strong> ${escapeHtml(lastAudit.timestamp)}</td></tr>
     <tr><td colspan="13" style="height:10px;"></td></tr>
     <tr>
@@ -1625,7 +1625,7 @@ document.getElementById("exportHtmlBtn").addEventListener("click", () => {
   table{width:100%;border-collapse:collapse;background:#fff;margin-bottom:18px;font-size:13px;}
   th,td{padding:8px 10px;border:1px solid #cbd5e1;text-align:left;} th{background:#0f172a;color:#fff;} code{background:#f1f5f9;padding:1px 5px;border-radius:3px;word-break:break-all;}
   </style></head><body><div class="wrap">
-  <div class="hdr"><h1 style="margin:0;">A11yLens v15.0 — Categorized Accessibility &amp; VPAT Report</h1>
+  <div class="hdr"><h1 style="margin:0;">A11yLens v15.1 — Categorized Accessibility &amp; VPAT Report</h1>
   <p style="margin:6px 0 0;color:#bae6fd;"><a href="${escapeHtml(lastAudit.url)}" style="color:#7dd3fc;">${escapeHtml(lastAudit.url)}</a> &bull; Route: ${escapeHtml(lastAudit.routePath || "/")} &bull; Grouped By: ${escapeHtml(st.exportGroupMode.toUpperCase())} &bull; ${escapeHtml(lastAudit.timestamp)}</p></div>
   <div class="kpis">
     <div class="kpi" style="border-top-color:#16a34a;"><span>Health Score</span><b>${st.an.healthScore || "--"}/100 (${escapeHtml(st.an.grade || "-")})</b></div>
