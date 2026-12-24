@@ -7,7 +7,7 @@
 // a real screen reader (see the NVDA bridge for that).
 //
 // Used in three places with different transports:
-//   - side panel: chrome.debugger (optional "debugger" permission)
+//   - side panel: chrome.debugger ("debugger" permission, required: Chrome does not allow it as optional)
 //   - MCP server: a Playwright CDP session
 //   - tests
 // Each passes send(method, params) => Promise<result>.

@@ -273,7 +273,7 @@ const AGENT_HANDLERS = {
     return Object.assign({ redactLevel: level }, result);
   },
   async verify_ax_tree(a) {
-    if (!(await chrome.permissions.contains({ permissions: ["debugger"] }))) throw new Error("Accessibility tree checks are off. Turn them on in the A11yLens panel (SR log tab) first; Chrome asks for the debugger permission once.");
+    if (!(await chrome.permissions.contains({ permissions: ["debugger"] }))) throw new Error("The debugger permission is missing, so the accessibility tree check can't run.");
     const tab = await agentActiveTab();
     const s = await readSettings();
     const level = levelFor(s, tab.url);

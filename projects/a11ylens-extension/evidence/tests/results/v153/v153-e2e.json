@@ -202,7 +202,7 @@
     "md": true
   },
   "markdown": {
-    "head": "# Accessibility findings: Ward intake – Jane Doe NNN /  / - **URL:** http://127.0.0.1:8766/index.html / - **Scanned:** 2026-12-24T05:10:46.747Z / - **Findings:** 30 / - **Privacy:** redaction standard at scan time. Standard. Query strings, long numbers, phone numbers, email addresses and field values are masked, and screenshots blur form fields. A11yLens keeps everything in this browser and sends nothing to a server. /  / > Automated findings from A11yLens. They need manual review and do not establish WCAG conformance on their own.",
+    "head": "# Accessibility findings: Ward intake – Jane Doe NNN /  / - **URL:** http://127.0.0.1:8766/index.html / - **Scanned:** 2026-12-24T05:24:48.104Z / - **Findings:** 30 / - **Privacy:** redaction standard at scan time. Standard. Query strings, long numbers, phone numbers, email addresses and field values are masked, and screenshots blur form fields. A11yLens keeps everything in this browser and sends nothing to a server. /  / > Automated findings from A11yLens. They need manual review and do not establish WCAG conformance on their own.",
     "tickets": 30,
     "firstTicket": "### 1. [CRITICAL] role=\"slider\" Missing Required State (aria-valuenow)\n\n- **WCAG:** 4.1.2 (Level A) · WAI-ARIA 1.2 / axe-core / Carbon\n- **Verdict:** Valid (WCAG Confirmed)\n- **Page:** http://127.0.0.1:8766/index.html\n- **Where:** <main> → \"Patient record\" @ (x:16, y:786, 120×24px)\n- **Selector:** `div:nth-child(16)`\n- **Rule:** `aria-required-attr` · ARIA & Screen Reader\n\n**Problem.** Custom ARIA slider widget omits required state attribute(s).\n\n**Root cause.** <div role=\"slider\"> at main > div:nth-of-type(5) lacks aria-valuenow. Screen readers cannot announce whether it is expanded/checked/selected.\n\n**Who is affected.** Custom ARIA widgets must explicitly maintain state attributes that native HTML controls provide automatically.\n\n**Screen reader estimate.** \"(unlabeled) • slider\"\n\n**Element**\n```html\n<div role=\"slider\" tabindex=\"0\">\n```\n\n**Suggested fix**\n```html\n<div role=\"slider\" ar"
   },
@@ -300,7 +300,7 @@
     },
     "confirmed": 5,
     "contradicted": 0,
-    "ms": 118,
+    "ms": 112,
     "badge": "43/45 match",
     "cardPills": [
       "Confirmed by accessibility tree",
@@ -496,7 +496,7 @@
       "leaks": false
     },
     "findings": 21,
-    "ticketsHead": "# Accessibility findings: Ward intake – Jane Doe NNN\n\n- **URL:** http://127.0.0.1:8766/index.html\n- **Scanned:** 2026-12-24T05:11:54.389Z\n- **Findings:** 33 (first 3 listed)\n- **Privacy:** redaction standard at scan time.\n\n> Automated findings from A11yLens. They need manual review and do not establish WCAG conformance on their own.\n\n### 1. [CRITICAL] role=\"slider\" Missing Required State (aria-val",
+    "ticketsHead": "# Accessibility findings: Ward intake – Jane Doe NNN\n\n- **URL:** http://127.0.0.1:8766/index.html\n- **Scanned:** 2026-12-24T05:25:55.934Z\n- **Findings:** 33 (first 3 listed)\n- **Privacy:** redaction standard at scan time.\n\n> Automated findings from A11yLens. They need manual review and do not establish WCAG conformance on their own.\n\n### 1. [CRITICAL] role=\"slider\" Missing Required State (aria-val",
     "highlight": "{\n  \"ok\": true\n}",
     "axe": {
       "version": "4.10.2",
@@ -513,13 +513,13 @@
     }
   },
   "agentLog": [
-    "verify_ax_tree 5:11:54 AM · ok",
-    "axe_check 5:11:54 AM · ok",
-    "highlight 5:11:54 AM · ok",
-    "markdown_tickets 5:11:54 AM · ok",
-    "get_findings 5:11:54 AM · ok",
-    "audit_active_tab 5:11:54 AM · ok · 33 findings",
-    "active_page 5:11:54 AM · ok"
+    "verify_ax_tree 5:25:56 AM · ok",
+    "axe_check 5:25:56 AM · ok",
+    "highlight 5:25:55 AM · ok",
+    "markdown_tickets 5:25:55 AM · ok",
+    "get_findings 5:25:55 AM · ok",
+    "audit_active_tab 5:25:55 AM · ok · 33 findings",
+    "active_page 5:25:55 AM · ok"
   ],
   "agentFileAfterOff": false,
   "liveAfterOff": "The analyst's browser isn't sharing A11yLens. Ask them to turn on \"Allow AI agents\" in the A11yLens panel (needs the A11yLens bridge installed).",

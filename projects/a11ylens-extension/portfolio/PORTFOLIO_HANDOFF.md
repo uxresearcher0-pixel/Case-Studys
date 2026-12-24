@@ -23,7 +23,7 @@ To use a different slug, replace `/case-studies/a11ylens/` in `index.html`.
 | Badge | Independent |
 | Tags | Product Design · Accessibility · UX Engineering |
 | Title | A11yLens: From Finding a Barrier to Documenting It |
-| Summary | A Chrome extension I designed and built for accessibility analysts: a 53-rule WCAG 2.2 audit, click-to-inspect cards, screen reader preview, annotated screenshots, retesting and VPAT-ready reports in one side panel. The case study runs from ideation to development, an accessible interface rebuild, an audit of a live university site and the v15.1 and v15.2 releases. The rebuild, v15.1 and v15.2 are regression- and axe-tested; not yet released. |
+| Summary | A Chrome extension I designed and built for accessibility analysts: a 74-rule WCAG 2.2 audit, click-to-inspect cards, screen reader preview checked against Chrome and NVDA, annotated screenshots, privacy by default, retesting, VPAT-ready reports and an MCP server for AI coding agents. The case study runs from ideation to development, an accessible interface rebuild, an audit of a live university site and the v15.1 to v15.3 releases. The rebuild and v15.1 to v15.3 are regression- and axe-tested; not yet released. |
 | Stat 1 | **41** · Audit rules for WCAG 2.2 AA and ARIA |
 | Stat 2 | **7** · Ways to group findings for triage |
 | Stat 3 | **139** · Findings on a live site (pu.edu.bd) |
@@ -61,3 +61,13 @@ The page gained an "Iterate · v15.2" section (features 10–14) with live captu
 It also lists what was not built. The facts, nav, evidence and next steps were updated, and the thumbnail now reads 53 audit rules. The open graph description mentions v15.2.
 
 The rebuilt package was served at `/case-studies/a11ylens/` in headless Chromium at 1440 px: no failed requests, all three fonts loaded, all images rendered, and axe-core reported 0 violations. Not published.
+
+## 6. v15.3 update (2026-12-24)
+The page gained an "Iterate · v15.3" section (features 15–18) with live captures from pu.edu.bd in light and dark, at the default redaction level:
+- Privacy on by default: Standard redaction, a level per site, automatic scanning for one site, and Delete saved data.
+- Screen reader verification: the accessibility tree check (290 of 300 elements agree with Chrome; 6 missing names confirmed, 0 contradicted) and the NVDA bridge, labelled as not tested in real NVDA.
+- New checks: 5 carousels seen moving with no pause control (2.2.2); 0 axe-core-only findings, down from 8.
+- Passive scanning, Markdown tickets, the MCP server and the live agent bridge.
+
+The facts, hero, nav, evidence table and register, lessons and next steps were updated. The thumbnail now reads 74 audit rules, and the Open Graph description mentions v15.1 to v15.3. Not published.
+

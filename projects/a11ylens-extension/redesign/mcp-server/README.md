@@ -54,7 +54,7 @@ Optional environment variables:
 | `markdown_tickets` | Findings as Markdown tickets for an issue tracker, or for planning fixes. |
 | `cross_check_axe` | Runs the bundled axe-core 4.10.2 on the same page and matches results by element. |
 | `verify_accessibility_tree` | Compares the A11yLens role and name estimate with Chrome's accessibility tree, and confirms or contradicts missing-name findings. |
-| `live_active_page`, `live_audit_active_tab`, `live_get_findings`, `live_get_finding`, `live_markdown_tickets`, `live_highlight`, `live_axe_check`, `live_verify_ax_tree` | The same work on the analyst's open tab, through the bridge. `live_verify_ax_tree` needs the analyst to have allowed the accessibility tree check once in the panel. |
+| `live_active_page`, `live_audit_active_tab`, `live_get_findings`, `live_get_finding`, `live_markdown_tickets`, `live_highlight`, `live_axe_check`, `live_verify_ax_tree` | The same work on the analyst's open tab, through the bridge. |
 
 A typical loop for an agent fixing a page:
 

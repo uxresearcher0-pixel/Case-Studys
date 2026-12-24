@@ -282,7 +282,7 @@ liveTool("live_get_finding", "One finding from the live audit", "Full detail for
 liveTool("live_markdown_tickets", "Live findings as Markdown tickets", "Markdown tickets for the last live audit.", { severity: z.array(sevEnum).optional(), max: z.number().int().optional(), validOnly: z.boolean().optional() }, "markdown_tickets");
 liveTool("live_highlight", "Highlight a finding", "Scroll to and outline a finding's element in the analyst's tab so they can see it.", { idx: z.number().int().min(0) }, "highlight");
 liveTool("live_axe_check", "axe-core on the analyst's tab", "Run the bundled axe-core on the analyst's active tab.", {}, "axe_check");
-liveTool("live_verify_ax_tree", "Accessibility tree check on the analyst's tab", "Compare the A11yLens estimate with Chrome's accessibility tree on the analyst's tab (the analyst must have allowed the check once in the panel).", { limit: z.number().int().optional() }, "verify_ax_tree");
+liveTool("live_verify_ax_tree", "Accessibility tree check on the analyst's tab", "Compare the A11yLens estimate with Chrome's accessibility tree on the analyst's tab.", { limit: z.number().int().optional() }, "verify_ax_tree");
 
 async function shutdown() { try { await ctx?.close(); } catch (e) {} process.exit(0); }
 process.on("SIGINT", shutdown);

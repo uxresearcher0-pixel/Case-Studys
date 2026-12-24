@@ -1,7 +1,7 @@
 {
   "instructions": "A11yLens accessibility audits. Use audit_url for a page you can reach by URL (dev server, staging), then list_findings, get_finding and markdown_tickets. After fixing code, run audit_url again to confirm. Use live_* tools only when the user says their browser is sharing A11yLens. Automated findings need manual review and don't establish WCAG conformance on their own.",
   "audit": {
-    "ms": 1487,
+    "ms": 1710,
     "auditId": "a1",
     "count": 29,
     "bySeverity": {
@@ -32,7 +32,7 @@
     "vpatImpact",
     "explanation"
   ],
-  "ticketsHead": "# Accessibility findings: Ward intake – Jane Doe NNN\n\n- **URL:** http://127.0.0.1:8766/index.html\n- **Scanned:** 2026-12-24T05:12:02.646Z\n- **Findings:** 29 (first 2 listed)\n- **Privacy:** redaction standard at scan time.\n\n> Automated findings from A11yLens. They need manual review and do not establish WCAG conformance on their own.\n\n### 1. [CRITICAL] role=\"slider\" Missing Required State (aria-valuenow)\n\n- **WCAG:** 4.1.2 (Level A) · WAI-ARIA 1.2 / axe-core / Carbon",
+  "ticketsHead": "# Accessibility findings: Ward intake – Jane Doe NNN\n\n- **URL:** http://127.0.0.1:8766/index.html\n- **Scanned:** 2026-12-24T05:27:23.738Z\n- **Findings:** 29 (first 2 listed)\n- **Privacy:** redaction standard at scan time.\n\n> Automated findings from A11yLens. They need manual review and do not establish WCAG conformance on their own.\n\n### 1. [CRITICAL] role=\"slider\" Missing Required State (aria-valuenow)\n\n- **WCAG:** 4.1.2 (Level A) · WAI-ARIA 1.2 / axe-core / Carbon",
   "crossCheck": {
     "axeVersion": "4.10.2",
     "both": 9,

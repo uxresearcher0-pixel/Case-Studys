@@ -4,7 +4,6 @@
   "version": "15.3.0",
   "description": "Live Click-to-Inspect WCAG 2.2 AA & WAI-ARIA 1.2 Side Panel with one-click Copy for Documentation, Annotated Visual Indicator Screenshots, Screenshot File Paths, Element Locators, and Categorized Exports.",
   "optional_permissions": [
-    "debugger",
     "nativeMessaging"
   ],
   "permissions": [
@@ -13,7 +12,8 @@
     "storage",
     "sidePanel",
     "tabs",
-    "downloads"
+    "downloads",
+    "debugger"
   ],
   "host_permissions": [
     "<all_urls>"

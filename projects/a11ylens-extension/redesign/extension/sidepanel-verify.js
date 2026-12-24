@@ -1,5 +1,5 @@
 // A11yLens v15.3 — verification and automation in the side panel
-//   1. Accessibility tree check (chrome.debugger, optional permission)
+//   1. Accessibility tree check (chrome.debugger; Chrome only allows it as a required permission)
 //   2. NVDA speech capture through the A11yLens bridge (native messaging, optional permission)
 //   3. "Allow AI agents" switch for the live MCP bridge (connection runs in the background worker)
 //   4. Markdown ticket export
@@ -33,7 +33,7 @@
   async function runAxVerify() {
     const btn = $("axVerifyBtn"), out = $("axVerifyResult");
     if (!(await ensurePermission("debugger"))) {
-      out.innerHTML = `<p class="retest-note">Chrome didn't grant the debugger permission, so the check can't run. A11yLens only attaches while the check runs and detaches straight after.</p>`;
+      out.innerHTML = `<p class="retest-note">The debugger permission isn't available, so the check can't run. A11yLens only attaches while the check runs and detaches straight after.</p>`;
       return;
     }
     btn.disabled = true; btn.textContent = "Checking…";

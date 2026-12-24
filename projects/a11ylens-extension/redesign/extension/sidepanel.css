@@ -635,7 +635,8 @@ select { cursor: pointer; }
 .table-scroll { overflow-x: auto; max-width: 100%; }
 .ax-table { border-collapse: collapse; width: 100%; font-size: 12px; margin: 8px 0; }
 .ax-table caption { text-align: left; font-weight: 700; padding: 4px 0; color: var(--text-2); }
-.ax-table th, .ax-table td { border: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.ax-table th, .ax-table td { border: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.ax-table td:first-child { overflow-wrap: anywhere; min-width: 88px; }
 .ax-table th { background: var(--surface-2); }
 .retest-badge.is-live { background: var(--pass-bg); color: var(--pass-ink); }
 .copy-ticket-btn { min-height: 24px; }

@@ -1,0 +1,40 @@
+{
+ "scheme": "light",
+ "errors": [],
+ "privacy": {
+  "level": "standard",
+  "site": "",
+  "origin": "pu.edu.bd",
+  "note": "Standard. Query strings, long numbers, phone numbers, email addresses and field values are masked, and screenshots blur form fields.",
+  "auto": "On for this site. Pages are scanned after they load and after they change, and the count shows on the toolbar button. Other sites are not scanned."
+ },
+ "badge": {
+  "text": "172",
+  "title": "A11yLens: 172 findings (6 critical, 36 serious, 104 moderate, 26 minor) · automatic scan"
+ },
+ "total": 172,
+ "checks": [
+  "1.1 (#166) Carousel Moves on Its Own With No Pause Control (<div#clubsSwiper4> \"PU CLUB\nBusiness Club – Bizbox",
+  "1.2 (#167) Carousel Moves on Its Own With No Pause Control (<div> \"Professor Dr. Mir Mohammad Azad\n\nDean, S\")",
+  "1.3 (#168) Carousel Moves on Its Own With No Pause Control (<div#alumniSwiperW> \"Mohammad Ashraful Islam\n\nSecu",
+  "1.4 (#169) Carousel Moves on Its Own With No Pause Control (<div>)",
+  "1.5 (#170) Carousel Moves on Its Own With No Pause Control (<div#chairmanCarousel> \"LEADERSHIP MESSAGE\nMessage"
+ ],
+ "ax": {
+  "badge": "290/300 match",
+  "checked": 300,
+  "counts": {
+   "Match": 282,
+   "Close match": 8,
+   "Name differs": 10
+  },
+  "confirmed": 6,
+  "contradicted": 0
+ },
+ "ticket": {
+  "pill": "Confirmed by accessibility tree",
+  "title": "2.1 (#57) Unlabeled Interactive <a> (link)"
+ },
+ "ticketText": "### [CRITICAL] Missing Accessible Label on <select> (select)\n\n- **WCAG:** 1.3.1 (Level A) · axe / WAVE / IBM / Carbon\n- **Verdict:** Valid (WCAG Confirmed) · Confirmed by accessibility tree\n- **Page:** https://pu.edu.bd/\n- **Where:** <form> → \"Quick Admission Inquiry\" @ (x:591, y:999, 284×38px)\n- **Selector:** `select[name=\"program\"]`\n- **Rule:** `missing-label` · Forms & Validation\n\n**Problem.** Form control has no programmatic <label>, aria-label, or aria-labelledby.\n\n**Root cause.** Control at div.card-body > form > div.row > div.col-md-6 > select.form-select (name=\"program\", id=\"none\") com",
+ "cleanup": 0
+}

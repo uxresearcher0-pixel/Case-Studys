@@ -231,7 +231,7 @@ The owner asked to close five gaps from their comparison chart: privacy posture,
 
 - **What was built** (Observed; details in `redesign/extension/README.md`):
   - Privacy: redaction Standard by default, plus Strict and per-site levels, a privacy line in every export, and Delete saved data. Strict masks quoted page text and the page title, and blurs all page text in screenshots except the reported element.
-  - Screen reader verification, tier 1: comparison with Chrome's accessibility tree through `chrome.debugger` (optional permission), in `ax-verify.js`, shared with the MCP server.
+  - Screen reader verification, tier 1: comparison with Chrome's accessibility tree through `chrome.debugger`, in `ax-verify.js`, shared with the MCP server.
   - Screen reader verification, tier 2: NVDA speech capture through a native messaging bridge and an NVDA add-on (`redesign/bridge/`), paired with focus steps by time.
   - Rules 25 and 26: 21 new rule IDs for ARIA widget patterns and 12 more WCAG criteria. The count is now 74 rule IDs across 32 criteria in `content.js` (53 and 20 in v15.2, counted the same way).
   - The target size (2.5.8) spacing test now includes the 24 px circles of neighbouring small targets.
@@ -280,7 +280,8 @@ The owner asked to close five gaps from their comparison chart: privacy posture,
   - Borrowed-feature page: the same 10 findings as v15.2, rule for rule. `tests/new-rules-test.js` and `tests/panel-extras-test.js` still pass.
   - The in-page drawer loads the new scripts, with the default privacy level Standard.
   - `tests/v152-test.js` is now out of date: it expects redaction off by default and the old switch.
-- **Test setup:** the test copy of the extension moves `debugger` and `nativeMessaging` from optional to required permissions, so headless Chromium needs no permission prompt. No other file differs. The bridge was installed into the test browser profile with `install-bridge.mjs --user-data-dir`. (Verified)
+- **Test setup:** the test copy of the extension moves `nativeMessaging` from optional to required permissions, so headless Chromium needs no permission prompt. No other file differs.
+- **Found by the owner after release to their own Chrome:** Chrome reported "Permission 'debugger' cannot be listed as optional. This permission will be omitted." Chrome doesn't allow `debugger` as an optional permission, so on a real install the tree check would have had no permission. The test copy had hidden this, because it moved both permissions to required. Fixed: `debugger` is now a required permission (Chrome mentions it at install), and the check still only attaches when the analyst presses Check against Chrome. The tests were rerun with only `nativeMessaging` moved. (Observed) The bridge was installed into the test browser profile with `install-bridge.mjs --user-data-dir`. (Verified)
 - **Not tested** (Unknown):
   - The NVDA add-on inside real NVDA on Windows.
   - The installer's Windows registry step.
@@ -288,3 +289,21 @@ The owner asked to close five gaps from their comparison chart: privacy posture,
   - A screen reader pass over the new panel controls.
   - Agent use from a real AI coding client, beyond the MCP SDK client in the tests.
   - These are labelled untested in the READMEs.
+
+## 14. Case study updated for v15.3 (2026-12-24)
+- **New section "Iterate · v15.3"** (`#v153`, features 15–18). Captures of the pu.edu.bd home page in a 400 px panel, light and dark, at the default Standard redaction. The carousels ran for 9 s, then were paused. Script: `tests/pu-v153-shots.js`. Both themes gave identical numbers. (Observed)
+- **Numbers shown on the page, from the capture run:** (Observed)
+  - 172 findings. The toolbar badge read "172", with the tooltip "6 critical, 36 serious, 104 moderate, 26 minor · automatic scan".
+  - 5 carousels seen moving with no pause control (2.2.2).
+  - Accessibility tree check: 300 checked, 290 agree (282 match, 8 close), 10 name differences, 6 missing names confirmed, 0 contradicted. The tag attributes were removed afterwards.
+  - The ticket view shows a critical unlabeled footer link marked "Confirmed by accessibility tree".
+  - 0 axe-core-only findings comes from section 13.
+- **Product fixes found while capturing:** (Observed)
+  - The tree check's table broke words mid-word in the 400 px panel ("Elem ent"). Cells now break only long words, and the selector column has a minimum width.
+  - The owner loaded the build in their own Chrome and got "Permission 'debugger' cannot be listed as optional". `debugger` is now a required permission. Loading the fixed build unmodified in Chromium grants `debugger`, and the committed v15.3 build did not. `tests/v153-test.js` (15 of 15) and `tests/mcp-headless-test.mjs` were rerun on the fixed manifest and pass.
+- **Page facts updated:** 74 rules across 32 criteria, 5 export formats, an NVDA bridge and an MCP server, version 15.3. The thumbnail now reads 74 audit rules. (Observed)
+- **Checks:** (Observed)
+  - axe-core 4.10.2: 0 violations at 1440 light, 1440 dark, 390 light and 320 dark.
+  - No text under 12 px, no standalone target under 24 px, and no horizontal scroll (`tests/cs-check.js`).
+  - Keyboard checks pass (`tests/cs-keys.js`). Hidden zoom buttons rose from 12 to 16, one `display:none` button for each of the 4 new image pairs in the inactive theme.
+- **Packages:** rebuilt `dist/a11ylens-portfolio-upload.zip` (the transform reproduces the previous package exactly from the previous page), `dist/a11ylens-extension-case-study.zip` and `dist/a11ylens-extension-redesign.zip`. The portfolio package was served at `/case-studies/a11ylens/`: no failed requests, the three fonts loaded, all images rendered (apart from the closed lightbox's empty placeholder), and axe-core reported 0 violations. Not published. (Observed)
