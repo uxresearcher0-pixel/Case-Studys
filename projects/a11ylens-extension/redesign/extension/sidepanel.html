@@ -67,11 +67,29 @@
             <label class="sr-toggle switch"><input type="checkbox" id="srSpeakChk" /> <span>Speak</span></label>
           </div>
         </div>
-        <div class="privacy-bar">
-          <label class="sr-toggle switch" title="Mask private data in findings, exports and screenshots">
-            <input type="checkbox" id="redactChk" aria-describedby="redactNote" /> <span>Redact private data</span>
-          </label>
-          <p id="redactNote" class="privacy-note">Off. Findings keep full URLs, element snippets and field values.</p>
+        <div class="privacy-bar" role="group" aria-labelledby="privacyHeading">
+          <h2 id="privacyHeading" class="deck-title">Privacy</h2>
+          <div class="privacy-row">
+            <label for="redactLevelSel">Redaction</label>
+            <select id="redactLevelSel" aria-describedby="redactNote">
+              <option value="standard">Standard (default)</option>
+              <option value="strict">Strict</option>
+              <option value="off">Off</option>
+            </select>
+          </div>
+          <div class="privacy-row">
+            <label for="siteRedactSel">On <span id="siteOriginLabel">this site</span></label>
+            <select id="siteRedactSel">
+              <option value="">Use the default</option>
+              <option value="standard">Standard</option>
+              <option value="strict">Strict</option>
+              <option value="off">Off</option>
+            </select>
+          </div>
+          <p id="redactNote" class="privacy-note"></p>
+          <label class="sr-toggle switch"><input type="checkbox" id="autoScanChk" aria-describedby="autoScanNote" /> <span>Scan this site automatically</span></label>
+          <p id="autoScanNote" class="privacy-note">Off. Pages are scanned only when you press Run deep audit.</p>
+          <div class="btn-row"><button id="wipeDataBtn" class="btn btn-secondary" type="button">Delete saved data</button></div>
         </div>
       </section>
 
@@ -133,6 +151,7 @@
             <button id="exportCsvBtn" class="btn btn-secondary" type="button" disabled title="Categorized CSV (UTF-8)">CSV</button>
             <button id="exportHtmlBtn" class="btn btn-secondary" type="button" disabled title="Categorized HTML report with embedded screenshots">HTML</button>
             <button id="exportJsonBtn" class="btn btn-secondary" type="button" disabled title="Raw findings, guided test results and retest diff as JSON">JSON</button>
+            <button id="exportMdBtn" class="btn btn-secondary" type="button" disabled title="Findings as Markdown tickets for an issue tracker or a coding agent">Markdown</button>
           </div>
         </div>
         <details id="retestPanel" class="retest-panel">
@@ -166,6 +185,13 @@
           <div class="btn-row"><button id="axeRunBtn" class="btn btn-secondary" type="button" disabled>Run axe-core</button></div>
           <div id="axeResult" aria-live="polite"></div>
         </details>
+        <details id="agentPanel" class="retest-panel">
+          <summary class="retest-title">AI agents <span id="agentBadge" class="retest-badge">off</span></summary>
+          <p class="retest-note">Lets an AI coding agent on this computer read the active tab's findings, tickets and checks through the A11yLens MCP server. Commands are read-only, stay on this computer and follow your redaction setting. Needs the A11yLens bridge installed.</p>
+          <label class="sr-toggle switch"><input type="checkbox" id="agentChk" aria-describedby="agentStatus" /> <span>Allow AI agents</span></label>
+          <p id="agentStatus" class="privacy-note">Off.</p>
+          <ul id="agentLog" class="journey-list" aria-label="Recent AI agent commands"></ul>
+        </details>
         <div id="categoryChipsBar" class="chips-bar" hidden role="group" aria-label="Filter by category"></div>
       </div>
       <div id="liveInspectPanel" class="live-inspect-panel" hidden aria-live="polite"></div>
@@ -181,6 +207,23 @@
 
     <!-- Screen reader log -->
     <section id="view-srlog" class="tab-view" role="tabpanel" aria-labelledby="tab-srlog" hidden>
+      <details id="axVerifyPanel" class="retest-panel" open>
+        <summary class="retest-title">Accessibility tree check <span id="axVerifyBadge" class="retest-badge">not run</span></summary>
+        <p class="retest-note">Compares the A11yLens estimate (role and name) with what Chrome actually gives screen readers. Chrome asks for the debugger permission the first time, and shows a bar while A11yLens is attached.</p>
+        <div class="btn-row"><button id="axVerifyBtn" class="btn btn-secondary" type="button">Check against Chrome</button></div>
+        <div id="axVerifyResult" aria-live="polite"></div>
+      </details>
+      <details id="nvdaPanel" class="retest-panel">
+        <summary class="retest-title">NVDA speech <span id="nvdaBadge" class="retest-badge">not connected</span></summary>
+        <p class="retest-note">Records what NVDA really says while you Tab through the page and puts it next to the A11yLens estimate. Needs Windows, NVDA, the A11yLens NVDA add-on and the A11yLens bridge.</p>
+        <div class="btn-row">
+          <button id="nvdaConnectBtn" class="btn btn-secondary" type="button">Connect</button>
+          <button id="nvdaStartBtn" class="btn btn-secondary" type="button" disabled>Start capture</button>
+          <button id="nvdaStopBtn" class="btn btn-secondary" type="button" disabled>Stop and compare</button>
+        </div>
+        <p id="nvdaStatus" class="privacy-note" aria-live="polite"></p>
+        <div id="nvdaResult"></div>
+      </details>
       <div class="sr-log-actions">
         <button id="fullPageSrBtn" class="btn btn-primary" type="button" title="Walk the whole page in NVDA/JAWS browse mode">Full-page transcript</button>
         <select id="srCatFilter" aria-label="Filter screen reader log by category">
@@ -200,7 +243,7 @@
           <button id="clearSrLogBtn" class="btn btn-secondary" type="button">Clear</button>
         </div>
       </div>
-      <ul id="srLogList" class="list" aria-label="Saved screen reader transcript"></ul>
+      <ul id="srLogList" class="list" tabindex="0" aria-label="Saved screen reader transcript"></ul>
     </section>
 
     <!-- Keyboard -->
@@ -273,6 +316,9 @@
   <script src="sidepanel.js"></script>
   <script src="sidepanel-extras.js"></script>
   <script src="sidepanel-tools.js"></script>
+  <script src="tickets.js"></script>
+  <script src="ax-verify.js"></script>
+  <script src="sidepanel-verify.js"></script>
   <script src="sidepanel-a11y.js"></script>
 </body>
 </html>

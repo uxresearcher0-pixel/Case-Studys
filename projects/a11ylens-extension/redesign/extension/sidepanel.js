@@ -587,6 +587,7 @@ function createIssueCardElement(item, displayNum) {
       <span class="pill pour-pill">${escapeHtml(item.category)}</span>
       ${srPill}
       <span class="wcag-tag">WCAG ${escapeHtml(item.wcag)} (${escapeHtml(item.level)})</span>
+      ${item.axVerdict ? `<span class="pill ax-pill ax-${/Confirmed/.test(item.axVerdict) ? "ok" : "warn"}" title="${escapeHtml(item.axNote || "")}">${escapeHtml(item.axVerdict)}</span>` : ""}
     </div>
     <div class="card-head-toggle" title="Click to collapse or expand issue details">
       <div class="title">${escapeHtml(displayNum)} ${escapeHtml(item.summary)}</div>
@@ -622,6 +623,7 @@ function createIssueCardElement(item, displayNum) {
           <button type="button" class="btn-xs hl-btn">Highlight</button>
           <button type="button" class="btn-xs shot-btn">Shot</button>
           <button type="button" class="btn-xs btn-copy-doc copy-doc-btn">📋 Copy for Doc</button>
+          <button type="button" class="btn-xs copy-ticket-btn" title="Copy this finding as a Markdown ticket">Copy ticket</button>
         </div>
       </div>
       ${shotHtml}
@@ -655,6 +657,14 @@ function createIssueCardElement(item, displayNum) {
     } else {
       document.getElementById("summaryBar").textContent = "Screenshot blocked on this internal browser page.";
     }
+  });
+  const ticketBtn = li.querySelector(".copy-ticket-btn");
+  if (ticketBtn) ticketBtn.addEventListener("click", () => {
+    if (!window.A11yTickets) return;
+    navigator.clipboard.writeText(window.A11yTickets.ticket(item, lastAudit)).then(() => {
+      ticketBtn.textContent = "Copied";
+      setTimeout(() => { ticketBtn.textContent = "Copy ticket"; }, 1400);
+    }).catch(() => {});
   });
   const copyBtn = li.querySelector(".copy-doc-btn");
   copyBtn.addEventListener("click", () => copyIssueForDoc(item, copyBtn));

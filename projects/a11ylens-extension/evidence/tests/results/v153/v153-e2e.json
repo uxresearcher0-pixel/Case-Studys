@@ -1,0 +1,576 @@
+{
+  "checks": {
+    "privacy-default-standard": {
+      "pass": true,
+      "detail": {
+        "level": "standard",
+        "count": 30,
+        "leaks": [],
+        "title": "Ward intake – Jane Doe NNN",
+        "hasJaneDoe": true
+      }
+    },
+    "privacy-line-in-exports": {
+      "pass": true,
+      "detail": {
+        "csv": true,
+        "html": true,
+        "json": "standard",
+        "md": true
+      }
+    },
+    "markdown-export": {
+      "pass": true,
+      "detail": {
+        "tickets": 30,
+        "findings": 30
+      }
+    },
+    "new-rules": {
+      "pass": true,
+      "detail": []
+    },
+    "target-size-dots": {
+      "pass": true,
+      "detail": 3
+    },
+    "strict-masks-page-text": {
+      "pass": true,
+      "detail": {
+        "level": "strict",
+        "title": "[text]",
+        "janeDoe": false,
+        "recordSaved": false,
+        "stillQuoted": [],
+        "snippetSample": "<body>"
+      }
+    },
+    "strict-screenshot-blur": {
+      "pass": true,
+      "detail": {
+        "during": {
+          "cls": "__a11ylens_redact_shot__ __a11ylens_redact_strict__",
+          "keep": 1,
+          "h1Filter": "blur(6px)"
+        },
+        "after": {
+          "cls": "",
+          "keep": 0
+        }
+      }
+    },
+    "auto-scan-badge": {
+      "pass": true,
+      "detail": {
+        "first": {
+          "text": "30",
+          "title": "A11yLens: 30 findings (1 critical, 17 serious, 9 moderate, 3 minor) · automatic scan"
+        },
+        "afterChange": {
+          "text": "33",
+          "title": "A11yLens: 33 findings (4 critical, 17 serious, 9 moderate, 3 minor) · automatic scan"
+        }
+      }
+    },
+    "auto-scan-off-clears": {
+      "pass": true,
+      "detail": {
+        "text": "",
+        "title": "Open A11yLens & Enable Click-to-Inspect (Alt+Shift+L)"
+      }
+    },
+    "ax-tree-check": {
+      "pass": true,
+      "detail": {
+        "checked": 45,
+        "counts": {
+          "Match": 42,
+          "Role and name differ": 1,
+          "Close match": 1,
+          "Name differs": 1
+        },
+        "confirmed": 5,
+        "contradicted": 0
+      }
+    },
+    "nvda-bridge": {
+      "pass": true,
+      "detail": {
+        "pairs": [
+          "1: Match 80% | est \"Unit  •  combobox  •  blank\" | said \"Unit combobox\"",
+          "2: Match 67% | est \"Home  •  link  •  same page\" | said \"Home link\"",
+          "3: Match 67% | est \"About  •  link  •  same page\" | said \"About link\"",
+          "4: Differs 0% | est \"Stray item  •  menuitem\" | said \"clickable blank\"",
+          "5: Match 80% | est \"Details  •  button  •  collapsed\" | said \"Details button\"",
+          "6: Nothing spoken 0% | est \"(unlabeled)  •  slider\" | said \"\""
+        ],
+        "files": [
+          "alive.json"
+        ]
+      }
+    },
+    "live-agent-bridge": {
+      "pass": true,
+      "detail": {
+        "agentFile": {
+          "mode": "600",
+          "keys": [
+            "port",
+            "token",
+            "pid",
+            "started",
+            "version"
+          ]
+        },
+        "badToken": "{\"id\":1,\"ok\":false,\"error\":\"Bad token\"}",
+        "unknownCmd": "{\"id\":2,\"ok\":false,\"error\":\"Unknown command eval\"}",
+        "audit": {
+          "count": 33,
+          "bySeverity": {
+            "critical": 4,
+            "serious": 17,
+            "moderate": 9,
+            "minor": 3
+          },
+          "redactLevel": "standard",
+          "leaks": false
+        },
+        "afterOff": "The analyst's browser isn't sharing A11yLens. Ask them to turn on \"Allow AI agents\" in the A11yLens panel (needs the A11yLens bridge installed)."
+      }
+    },
+    "panel-axe-sizes": {
+      "pass": true,
+      "detail": {
+        "axe": {
+          "issuesTab": [],
+          "srTab": []
+        },
+        "sizes": {
+          "small": [],
+          "tiny": [],
+          "hScroll": false
+        }
+      }
+    },
+    "delete-saved-data": {
+      "pass": true,
+      "detail": {
+        "before": [
+          "a11ylens_audit_cache",
+          "a11ylens_baselines_v1",
+          "a11ylens_guided_v1",
+          "a11ylens_journey_v1",
+          "a11ylens_last_count",
+          "a11ylens_settings_v1"
+        ],
+        "after": [
+          "a11ylens_guided_v1",
+          "a11ylens_settings_v1"
+        ],
+        "guidedAfter": {
+          "__migrated": true
+        }
+      }
+    },
+    "no-panel-errors": {
+      "pass": true,
+      "detail": []
+    }
+  },
+  "extensionId": "iifefcfhkchdiddanjoeniakmkoccmdd",
+  "manifest": {
+    "name": "A11yLens",
+    "version": "15.3.0"
+  },
+  "defaultPrivacy": {
+    "level": "standard",
+    "note": "Standard. Query strings, long numbers, phone numbers, email addresses and field values are masked, and screenshots blur form fields.",
+    "site": "127.0.0.1:8766",
+    "badge": true
+  },
+  "standard": {
+    "level": "standard",
+    "count": 30,
+    "leaks": [],
+    "title": "Ward intake – Jane Doe NNN",
+    "hasJaneDoe": true
+  },
+  "exportsPrivacy": {
+    "csv": true,
+    "html": true,
+    "json": "standard",
+    "md": true
+  },
+  "markdown": {
+    "head": "# Accessibility findings: Ward intake – Jane Doe NNN /  / - **URL:** http://127.0.0.1:8766/index.html / - **Scanned:** 2026-12-24T05:10:46.747Z / - **Findings:** 30 / - **Privacy:** redaction standard at scan time. Standard. Query strings, long numbers, phone numbers, email addresses and field values are masked, and screenshots blur form fields. A11yLens keeps everything in this browser and sends nothing to a server. /  / > Automated findings from A11yLens. They need manual review and do not establish WCAG conformance on their own.",
+    "tickets": 30,
+    "firstTicket": "### 1. [CRITICAL] role=\"slider\" Missing Required State (aria-valuenow)\n\n- **WCAG:** 4.1.2 (Level A) · WAI-ARIA 1.2 / axe-core / Carbon\n- **Verdict:** Valid (WCAG Confirmed)\n- **Page:** http://127.0.0.1:8766/index.html\n- **Where:** <main> → \"Patient record\" @ (x:16, y:786, 120×24px)\n- **Selector:** `div:nth-child(16)`\n- **Rule:** `aria-required-attr` · ARIA & Screen Reader\n\n**Problem.** Custom ARIA slider widget omits required state attribute(s).\n\n**Root cause.** <div role=\"slider\"> at main > div:nth-of-type(5) lacks aria-valuenow. Screen readers cannot announce whether it is expanded/checked/selected.\n\n**Who is affected.** Custom ARIA widgets must explicitly maintain state attributes that native HTML controls provide automatically.\n\n**Screen reader estimate.** \"(unlabeled) • slider\"\n\n**Element**\n```html\n<div role=\"slider\" tabindex=\"0\">\n```\n\n**Suggested fix**\n```html\n<div role=\"slider\" ar"
+  },
+  "copyTicketButtons": 30,
+  "newFindings": [
+    "aria-combobox-pattern | 4.1.2 | serious | Valid (WCAG Confirmed) | Combobox Pattern Incomplete (<input#unit> \"Unit\")",
+    "aria-listbox-pattern | 1.3.1 | serious | Valid (WCAG Confirmed) | Listbox Pattern Incomplete (<ul>)",
+    "aria-required-parent | 1.3.1 | serious | Valid (WCAG Confirmed) | Option Outside a Listbox (<div> \"Orphan option\")",
+    "aria-required-parent | 1.3.1 | serious | Valid (WCAG Confirmed) | 1 Menu Item Outside a Menu",
+    "aria-required-children | 1.3.1 | serious | Valid (WCAG Confirmed) | Menu Has No Menu Items (<ul#sitemenu>)",
+    "disclosure-pattern | 2.1.1 | serious | Valid (WCAG Confirmed) | Expand/Collapse Control Incomplete (<div>)",
+    "disclosure-pattern | 4.1.2 | moderate | Valid (WCAG Confirmed) | Expand/Collapse Control Incomplete (<button> \"Details\")",
+    "aria-tree-pattern | 4.1.2 | serious | Valid (WCAG Confirmed) | Tree Item With Children Missing aria-expanded (<li> \"Reports 2026.pdf\")",
+    "auto-moving-content | 2.2.2 | serious | Needs Review | Carousel Moves on Its Own With No Pause Control (<div#car>)",
+    "status-message-live | 4.1.3 | moderate | Needs Review | Message Box Isn't a Live Region (\"Record saved.\")",
+    "meta-viewport-zoom | 1.4.4 | serious | Valid (WCAG Confirmed) | Viewport Blocks Pinch Zoom",
+    "video-captions | 1.2.2 | serious | Needs Review | Video Has No Caption Track (<video>)",
+    "error-not-associated | 3.3.1 | serious | Needs Review | Invalid Field Has No Linked Error Message (<input#em> \"Email\")",
+    "error-state-not-exposed | 3.3.1 | moderate | Needs Review | 1 Field Styled as Invalid Without aria-invalid",
+    "change-of-context-on-input | 3.2.2 | serious | Needs Review | Changing This Control Navigates or Submits (<select#go> \"Jump to\")",
+    "auth-paste-blocked | 3.3.8 | serious | Valid (WCAG Confirmed) | Sign-in Field Blocks Pasting (<input#pw> \"Password\")",
+    "focus-obscured-sticky | 2.4.11 | moderate | Needs Review | Sticky Header (64px) May Cover Focused Elements",
+    "sensory-instructions | 1.3.3 | minor | Needs Review | Instruction Relies on Colour, Shape or Position (\"Press the green button\")",
+    "pointer-down-action | 2.5.2 | moderate | Needs Review | Action Runs on Pointer Down (<button> \"Delete\")"
+  ],
+  "newRulesMissing": [],
+  "slider412": [
+    "aria-required-attr | role=\"slider\" Missing Required State (aria-valuenow)"
+  ],
+  "extraChecks": {
+    "widgetPatternIssues": 10,
+    "moreCriteriaIssues": 9,
+    "carouselsSeenMoving": 1
+  },
+  "targetSize": [
+    "span | Undersized Target Fails 24px Spacing (8×8px; clearance -2.0px of 12px)",
+    "span | Undersized Target Fails 24px Spacing (8×8px; clearance -2.0px of 12px)",
+    "span | Undersized Target Fails 24px Spacing (8×8px; clearance -2.0px of 12px)"
+  ],
+  "dialogDup": [
+    "dialog-name-missing"
+  ],
+  "strictUi": {
+    "note": "This site: Strict. Standard masking, plus page text quoted in findings, the screen reader log and the focus path. Screenshots blur all page text except the element being reported.",
+    "badge": "Strict redaction",
+    "global": "standard"
+  },
+  "strict": {
+    "level": "strict",
+    "title": "[text]",
+    "janeDoe": false,
+    "recordSaved": false,
+    "stillQuoted": [],
+    "snippetSample": "<body>"
+  },
+  "settingsStored": {
+    "redactLevel": "standard",
+    "sites": {
+      "http://127.0.0.1:8766": {
+        "redact": "strict"
+      }
+    }
+  },
+  "shotIdx": 11,
+  "strictShot": {
+    "cls": "__a11ylens_redact_shot__ __a11ylens_redact_strict__",
+    "keep": 1,
+    "h1Filter": "blur(6px)"
+  },
+  "strictShotAfter": {
+    "cls": "",
+    "keep": 0
+  },
+  "afterSiteReset": "Standard. Query strings, long numbers, p",
+  "autoBadge1": {
+    "text": "30",
+    "title": "A11yLens: 30 findings (1 critical, 17 serious, 9 moderate, 3 minor) · automatic scan"
+  },
+  "autoBadge2": {
+    "text": "33",
+    "title": "A11yLens: 33 findings (4 critical, 17 serious, 9 moderate, 3 minor) · automatic scan"
+  },
+  "autoBadgeOff": {
+    "text": "",
+    "title": "Open A11yLens & Enable Click-to-Inspect (Alt+Shift+L)"
+  },
+  "attachedBefore": 1,
+  "ax": {
+    "checked": 45,
+    "counts": {
+      "Match": 42,
+      "Role and name differ": 1,
+      "Close match": 1,
+      "Name differs": 1
+    },
+    "confirmed": 5,
+    "contradicted": 0,
+    "ms": 118,
+    "badge": "43/45 match",
+    "cardPills": [
+      "Confirmed by accessibility tree",
+      "Confirmed by accessibility tree",
+      "Confirmed by accessibility tree",
+      "Confirmed by accessibility tree",
+      "Confirmed by accessibility tree"
+    ],
+    "sampleDiffs": [
+      "div | Role and name differ | A11yLens estimated option \"Orphan option\"; Chrome exposes generic \"\".",
+      "li | Close match | treeitem \"Reports\"",
+      "video | Name differs | A11yLens estimated \"\"; Chrome exposes \"Unable to play media.\"."
+    ],
+    "issuesConfirmed": [
+      "dialog-name-missing: Confirmed by accessibility tree",
+      "img-alt-missing: Confirmed by accessibility tree",
+      "img-alt-missing: Confirmed by accessibility tree",
+      "img-alt-missing: Confirmed by accessibility tree",
+      "aria-listbox-pattern: Confirmed by accessibility tree"
+    ]
+  },
+  "axCleanup": 0,
+  "attachedAfter": 1,
+  "reattach": "ok",
+  "hostManifest": {
+    "name": "com.a11ylens.bridge",
+    "description": "A11yLens bridge: NVDA speech capture and the local AI agent relay",
+    "path": "/tmp/claude-0/-home-user-Case-Studys/0d5107a5-0104-5844-b2af-6a95784e2063/scratchpad/v153/udd/NativeMessagingHosts/a11ylens-bridge.sh",
+    "type": "stdio",
+    "allowed_origins": [
+      "chrome-extension://iifefcfhkchdiddanjoeniakmkoccmdd/"
+    ]
+  },
+  "nvdaConnect": {
+    "badge": "NVDA ready",
+    "status": "Bridge connected. NVDA 2025.1 (test stub) is running with the A11yLens add-on (filter_speechSequence).",
+    "startEnabled": true
+  },
+  "flagDuringCapture": true,
+  "nvdaPlan": [
+    {
+      "step": 1,
+      "focus": {
+        "name": "Unit",
+        "role": "combobox"
+      },
+      "said": "Unit combobox"
+    },
+    {
+      "step": 2,
+      "focus": {
+        "name": "Home",
+        "role": "link"
+      },
+      "said": "Home link"
+    },
+    {
+      "step": 3,
+      "focus": {
+        "name": "About",
+        "role": "link"
+      },
+      "said": "About link"
+    },
+    {
+      "step": 4,
+      "focus": {
+        "name": "Stray item",
+        "role": "menuitem"
+      },
+      "said": "clickable blank"
+    },
+    {
+      "step": 5,
+      "focus": {
+        "name": "Details",
+        "role": "button"
+      },
+      "said": "Details button"
+    },
+    {
+      "step": 6,
+      "focus": {
+        "name": "",
+        "role": "slider"
+      },
+      "said": null
+    }
+  ],
+  "nvdaPairs": [
+    {
+      "step": 1,
+      "role": "combobox",
+      "selector": "#unit",
+      "estimate": "Unit  •  combobox  •  blank",
+      "spoken": "Unit combobox",
+      "score": 80,
+      "status": "Match"
+    },
+    {
+      "step": 2,
+      "role": "link",
+      "selector": "a",
+      "estimate": "Home  •  link  •  same page",
+      "spoken": "Home link",
+      "score": 67,
+      "status": "Match"
+    },
+    {
+      "step": 3,
+      "role": "link",
+      "selector": "a",
+      "estimate": "About  •  link  •  same page",
+      "spoken": "About link",
+      "score": 67,
+      "status": "Match"
+    },
+    {
+      "step": 4,
+      "role": "menuitem",
+      "selector": "span",
+      "estimate": "Stray item  •  menuitem",
+      "spoken": "clickable blank",
+      "score": 0,
+      "status": "Differs"
+    },
+    {
+      "step": 5,
+      "role": "button",
+      "selector": "button",
+      "estimate": "Details  •  button  •  collapsed",
+      "spoken": "Details button",
+      "score": 80,
+      "status": "Match"
+    },
+    {
+      "step": 6,
+      "role": "slider",
+      "selector": "div",
+      "estimate": "(unlabeled)  •  slider",
+      "spoken": "",
+      "score": 0,
+      "status": "Nothing spoken"
+    }
+  ],
+  "nvdaFilesAfterStop": [
+    "alive.json"
+  ],
+  "agentFile": {
+    "mode": "600",
+    "keys": [
+      "port",
+      "token",
+      "pid",
+      "started",
+      "version"
+    ]
+  },
+  "agentUi": {
+    "badge": "listening",
+    "status": "On. The bridge is listening on this computer only (127.0.0.1). Agents need the token the bridge stores for your user account."
+  },
+  "badToken": "{\"id\":1,\"ok\":false,\"error\":\"Bad token\"}",
+  "unknownCmd": "{\"id\":2,\"ok\":false,\"error\":\"Unknown command eval\"}",
+  "mcpTools": [
+    "audit_url",
+    "list_findings",
+    "get_finding",
+    "markdown_tickets",
+    "cross_check_axe",
+    "verify_accessibility_tree",
+    "live_active_page",
+    "live_audit_active_tab",
+    "live_get_findings",
+    "live_get_finding",
+    "live_markdown_tickets",
+    "live_highlight",
+    "live_axe_check",
+    "live_verify_ax_tree"
+  ],
+  "live": {
+    "activePage": "{\n  \"url\": \"http://127.0.0.1:8766/index.html\",\n  \"title\": \"Ward intake – Jane Doe NNN\",\n  \"redactLevel\": \"standard\"\n}",
+    "auditIsError": false,
+    "audit": {
+      "count": 33,
+      "bySeverity": {
+        "critical": 4,
+        "serious": 17,
+        "moderate": 9,
+        "minor": 3
+      },
+      "redactLevel": "standard",
+      "leaks": false
+    },
+    "findings": 21,
+    "ticketsHead": "# Accessibility findings: Ward intake – Jane Doe NNN\n\n- **URL:** http://127.0.0.1:8766/index.html\n- **Scanned:** 2026-12-24T05:11:54.389Z\n- **Findings:** 33 (first 3 listed)\n- **Privacy:** redaction standard at scan time.\n\n> Automated findings from A11yLens. They need manual review and do not establish WCAG conformance on their own.\n\n### 1. [CRITICAL] role=\"slider\" Missing Required State (aria-val",
+    "highlight": "{\n  \"ok\": true\n}",
+    "axe": {
+      "version": "4.10.2",
+      "violations": 8
+    },
+    "ax": {
+      "checked": 45,
+      "counts": {
+        "Match": 42,
+        "Role and name differ": 1,
+        "Close match": 1,
+        "Name differs": 1
+      }
+    }
+  },
+  "agentLog": [
+    "verify_ax_tree 5:11:54 AM · ok",
+    "axe_check 5:11:54 AM · ok",
+    "highlight 5:11:54 AM · ok",
+    "markdown_tickets 5:11:54 AM · ok",
+    "get_findings 5:11:54 AM · ok",
+    "audit_active_tab 5:11:54 AM · ok · 33 findings",
+    "active_page 5:11:54 AM · ok"
+  ],
+  "agentFileAfterOff": false,
+  "liveAfterOff": "The analyst's browser isn't sharing A11yLens. Ask them to turn on \"Allow AI agents\" in the A11yLens panel (needs the A11yLens bridge installed).",
+  "panelAxe": {
+    "issuesTab": [],
+    "srTab": []
+  },
+  "sizes": {
+    "small": [],
+    "tiny": [],
+    "hScroll": false
+  },
+  "wipe": {
+    "before": [
+      "a11ylens_audit_cache",
+      "a11ylens_baselines_v1",
+      "a11ylens_guided_v1",
+      "a11ylens_journey_v1",
+      "a11ylens_last_count",
+      "a11ylens_settings_v1"
+    ],
+    "after": [
+      "a11ylens_guided_v1",
+      "a11ylens_settings_v1"
+    ],
+    "guidedAfter": {
+      "__migrated": true
+    }
+  },
+  "errors": [],
+  "siteErrors": [],
+  "fakeNvda": [
+    "{\"ready\": true, \"hook\": \"filter_speechSequence\"}",
+    "{\"spoke\": \"Unit combobox\"}",
+    "{\"spoke\": \"Home link\"}"
+  ],
+  "summary": [
+    "PASS privacy-default-standard",
+    "PASS privacy-line-in-exports",
+    "PASS markdown-export",
+    "PASS new-rules",
+    "PASS target-size-dots",
+    "PASS strict-masks-page-text",
+    "PASS strict-screenshot-blur",
+    "PASS auto-scan-badge",
+    "PASS auto-scan-off-clears",
+    "PASS ax-tree-check",
+    "PASS nvda-bridge",
+    "PASS live-agent-bridge",
+    "PASS panel-axe-sizes",
+    "PASS delete-saved-data",
+    "PASS no-panel-errors"
+  ]
+}

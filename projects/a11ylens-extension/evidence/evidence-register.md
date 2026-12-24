@@ -225,3 +225,66 @@ The owner asked to close the gaps found in a comparison report against another a
   (Observed)
 - **Packages:** rebuilt `dist/a11ylens-portfolio-upload.zip` (same transform as before; it reproduces the previous package exactly from the previous page), `dist/a11ylens-extension-case-study.zip` and `dist/a11ylens-extension-redesign.zip`. The portfolio package was served at `/case-studies/a11ylens/`: no failed requests, fonts loaded, all images rendered, and axe-core reported 0 violations. Not published. (Observed)
 
+
+## 13. v15.3: screen reader verification, privacy by default, component checks, passive scanning and AI agents (2026-12-24)
+The owner asked to close five gaps from their comparison chart: privacy posture, screen reader verification, widget and rule depth, toolbar badge and passive scanning, and AI coding agent automation. Their choices: both screen reader tiers, redaction on by default with a stricter mode and per-site settings, passive scanning opt-in per site, and both a headless MCP server and a live browser bridge. Manifest version 15.3.0; the name stays "A11yLens". (Verified, owner request)
+
+- **What was built** (Observed; details in `redesign/extension/README.md`):
+  - Privacy: redaction Standard by default, plus Strict and per-site levels, a privacy line in every export, and Delete saved data. Strict masks quoted page text and the page title, and blurs all page text in screenshots except the reported element.
+  - Screen reader verification, tier 1: comparison with Chrome's accessibility tree through `chrome.debugger` (optional permission), in `ax-verify.js`, shared with the MCP server.
+  - Screen reader verification, tier 2: NVDA speech capture through a native messaging bridge and an NVDA add-on (`redesign/bridge/`), paired with focus steps by time.
+  - Rules 25 and 26: 21 new rule IDs for ARIA widget patterns and 12 more WCAG criteria. The count is now 74 rule IDs across 32 criteria in `content.js` (53 and 20 in v15.2, counted the same way).
+  - The target size (2.5.8) spacing test now includes the 24 px circles of neighbouring small targets.
+  - Passive scanning per site with a severity-coloured badge.
+  - Markdown tickets, an MCP server (`redesign/mcp-server/`) and a live agent relay through the bridge.
+- **Planted-issue page** (`tests/v153-fixture/`, script `tests/v153-test.js`, results `tests/results/v153/v153-e2e.json`): all 15 checks pass. (Observed)
+  - Privacy: with no saved settings the level was Standard, and the exported JSON held none of the planted record number, email or phone number. CSV, HTML, JSON and Markdown exports each stated "redaction standard".
+  - Strict mode for this site only: no planted name and no "Record saved" text in the audit, and the title read `[text]`. During capture the page carried the strict class, one element kept, and the heading was blurred; afterwards both were removed.
+  - Rules: every new rule fired on its planted case. The slider is reported by the older required-state rule under the same criterion, so the new range rule correctly skips it. The carousel was seen moving.
+  - Target size: the three 8 px dots were reported.
+  - Passive scanning: the badge showed a count with "automatic scan" in its tooltip, rose after 3 unlabeled images were added, and cleared when the switch was turned off.
+  - Accessibility tree: 45 elements checked, 5 missing-name findings confirmed, 0 contradicted. The tag attributes were removed afterwards, and the extension could attach again, so it had detached.
+  - NVDA, with the stand-in `tests/fake-nvda/fake_nvda.py`, which loads the real add-on file with stub NVDA modules:
+    - Of 6 focus steps, 4 matched (67–80% word overlap). The deliberately wrong utterance was marked Differs and the silent step Nothing spoken.
+    - `capture.on` and `speech.jsonl` were gone after stop.
+    - A separate run checked both speech hooks and that nothing is written before capture starts.
+  - Live agent bridge:
+    - `agent.json` mode was 600. A wrong token was refused, and an unknown `eval` command was refused.
+    - Through the MCP server: the live audit (33 findings, no planted data), tickets, highlight, axe-core and the accessibility tree check all returned. The panel logged each command.
+    - After the switch was turned off, `agent.json` was gone and the live tool returned an error.
+  - Delete saved data removed the stored audit, baselines and journey. The panel re-creates an empty guided-test record when it reloads.
+  - Panel: axe-core 4.10.2 found 0 violations on the Issues and SR log tabs with the new boxes open. No new text is under 12 px, no new control is under 24 px, and there are no console errors.
+- **MCP server, headless** (`tests/mcp-headless-test.mjs`, `results/v153/mcp-headless.json`): PASS. (Observed)
+  - `audit_url` found 29 findings with no planted data. The other tools all returned: `list_findings`, `get_finding` and `markdown_tickets`.
+  - `cross_check_axe`: 9 from both tools, 5 from axe only (`listitem`, `meta-viewport`; the A11yLens viewport finding is page-level and can't be matched by element).
+  - `verify_accessibility_tree`: 41 checked, 2 confirmations.
+  - Strict mode removed the planted name. A `file://` URL was refused, and the live tools reported that no browser was sharing.
+- **Live site, pu.edu.bd home page** (`tests/pu-v153.js`, `results/v153/pu-v153.json`). Carousels ran for 9 s before they were paused. (Observed)
+  - 172 findings, 7 of them from the new rules: 5 carousels seen moving with no pause control (2.2.2, Needs Review), 1 video without a caption track (Needs Review), and a 61 px sticky header that may cover focus (Needs Review).
+  - axe-core cross-check: 65 from both tools, 107 from A11yLens only, **0 from axe only**. In v15.2 there were 8, all target-size on slider dots; the spacing fix now reports them (28 target-size findings).
+  - Accessibility tree check: 300 elements checked. 282 match, 8 are close matches (trailing icon glyphs), and 6 missing-name findings are confirmed, with 0 contradicted.
+  - The remaining 10 differences are real estimate errors:
+    - On 9 club cards, A11yLens orders the words of the name differently from Chrome.
+    - On the main navigation, A11yLens gives a name from content where Chrome gives none.
+- **Problems found and fixed during testing** (Observed):
+  - Strict mode left the page title unmasked.
+  - Strict blur was disabled when the first finding was the `<html>` element.
+  - The skip-if-already-flagged guard hid new criteria on elements that had another finding. It now skips only the same criterion.
+  - Passive scans never ran on pages with a running carousel, because class changes kept pushing the debounce back. A due scan is now kept, and class changes are ignored.
+  - My first target size change wrongly dropped the check of the neighbour itself, which lost one demo finding. Restored: the circle must touch neither the neighbour nor its circle.
+  - Icon-font glyphs in Chrome's names caused 5 false contradictions on pu.edu.bd. Private-use characters now count as no name.
+  - Plain wrappers that Chrome prunes ("uninteresting") were reported as hidden from AT.
+  - The MCP server couldn't load the shared modules under the repository's `"type": "module"`. It now loads them in a sandbox.
+- **Regression:** (Observed)
+  - Demo page (`tests/lens-harness.js`): the same 22 findings, KPIs, filters, grouping, SR log, Tab order and headings as `results/v15-results.json`.
+  - Borrowed-feature page: the same 10 findings as v15.2, rule for rule. `tests/new-rules-test.js` and `tests/panel-extras-test.js` still pass.
+  - The in-page drawer loads the new scripts, with the default privacy level Standard.
+  - `tests/v152-test.js` is now out of date: it expects redaction off by default and the old switch.
+- **Test setup:** the test copy of the extension moves `debugger` and `nativeMessaging` from optional to required permissions, so headless Chromium needs no permission prompt. No other file differs. The bridge was installed into the test browser profile with `install-bridge.mjs --user-data-dir`. (Verified)
+- **Not tested** (Unknown):
+  - The NVDA add-on inside real NVDA on Windows.
+  - The installer's Windows registry step.
+  - The permission prompts themselves.
+  - A screen reader pass over the new panel controls.
+  - Agent use from a real AI coding client, beyond the MCP SDK client in the tests.
+  - These are labelled untested in the READMEs.

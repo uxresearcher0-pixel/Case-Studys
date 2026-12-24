@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Ward intake – Jane Doe 9876543</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; }
+  .topbar { position: sticky; top: 0; height: 64px; background: #e7ecef; display: flex; align-items: center; padding: 0 16px; width: 100%; box-sizing: border-box; }
+  main { padding: 16px; }
+  .dots { display: flex; gap: 2px; margin: 8px 0; }
+  .dots span { width: 8px; height: 8px; border-radius: 50%; background: #456; display: inline-block; }
+  .carousel { position: relative; height: 40px; overflow: hidden; border: 1px solid #ccc; margin: 8px 0; }
+  .carousel-item { display: none; } .carousel-item.active { display: block; }
+  .toast { border: 1px solid #456; padding: 8px; margin: 8px 0; }
+  .is-invalid { border: 2px solid #a00; }
+  [role=slider] { display:inline-block; width:120px; height:24px; background:#dde; }
+</style>
+</head>
+<body>
+<header class="topbar">Ward intake</header>
+<main>
+  <h1>Patient record</h1>
+  <p>Patient Jane Doe, phone +1 (555) 123-4567, email jane@example.com.</p>
+
+  <h2>Combobox</h2>
+  <label for="unit">Unit</label>
+  <input id="unit" role="combobox">
+  <ul role="listbox"><li>North</li><li>South</li></ul>
+  <div role="option">Orphan option</div>
+
+  <h2>Menu</h2>
+  <ul role="menu" id="sitemenu"><li><a href="#a">Home</a></li><li><a href="#b">About</a></li></ul>
+  <div><span role="menuitem" tabindex="0">Stray item</span></div>
+
+  <h2>Accordion</h2>
+  <div class="accordion-button" data-bs-toggle="collapse" data-bs-target="#fees">Fees</div>
+  <div id="fees">Fee table</div>
+  <button aria-controls="missing-panel" aria-expanded="false">Details</button>
+
+  <h2>Slider</h2>
+  <div role="slider" tabindex="0"></div>
+
+  <h2>Tree</h2>
+  <ul role="tree" aria-label="Files"><li role="treeitem">Reports<ul role="group"><li role="treeitem">2026.pdf</li></ul></li></ul>
+
+  <h2>Dialog</h2>
+  <div role="dialog" aria-modal="true"><p>Save changes?</p><button>Save</button></div>
+
+  <h2>Carousel</h2>
+  <div class="carousel" id="car"><div class="carousel-item active">Slide 1</div><div class="carousel-item">Slide 2</div><div class="carousel-item">Slide 3</div></div>
+  <div class="dots" aria-label="Slides">
+    <span role="button" tabindex="0" aria-label="Go to slide 1"></span>
+    <span role="button" tabindex="0" aria-label="Go to slide 2"></span>
+    <span role="button" tabindex="0" aria-label="Go to slide 3"></span>
+  </div>
+
+  <h2>Messages</h2>
+  <div class="toast">Record saved.</div>
+
+  <h2>Form</h2>
+  <label for="em">Email</label> <input id="em" aria-invalid="true" value="jane@">
+  <label for="mrn">MRN</label> <input id="mrn" class="is-invalid">
+  <label for="pw">Password</label> <input id="pw" type="password" onpaste="return false">
+  <label for="go">Jump to</label>
+  <select id="go" onchange="location.href=this.value"><option value="#a">A</option><option value="#b">B</option></select>
+  <p>Press the green button on the right side to continue.</p>
+  <button onmousedown="location.href='#deleted'">Delete</button>
+
+  <h2>Media</h2>
+  <video width="160" height="90" controls></video>
+</main>
+<script>
+  let i = 0; const items = document.querySelectorAll('#car .carousel-item');
+  setInterval(() => { items[i].classList.remove('active'); i = (i + 1) % items.length; items[i].classList.add('active'); }, 700);
+</script>
+</body>
+</html>

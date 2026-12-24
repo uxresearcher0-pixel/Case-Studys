@@ -1,0 +1,17 @@
+{
+  "name": "a11ylens-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP server that lets AI coding agents run A11yLens audits headlessly or on the analyst's open tab",
+  "type": "module",
+  "bin": { "a11ylens-mcp": "server.mjs" },
+  "main": "server.mjs",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "playwright": "^1.48.0",
+    "zod": "^3.25.0"
+  },
+  "author": "Shahriar Shanto",
+  "license": "UNLICENSED",
+  "private": true
+}

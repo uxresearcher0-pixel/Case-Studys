@@ -29,27 +29,46 @@
     });
   } catch (e) {}
 
-  // --- v15.2 privacy redaction ---------------------------------------------
-  // When on, URLs lose their query string, long numbers and email addresses are
-  // masked, element snippets keep only the opening tag without values, and
-  // screenshots blur form fields. Set from the side panel (a11ylens_settings_v1).
-  let redactMode = false;
+  // --- Privacy redaction (v15.2, levels and per-site settings v15.3) -------
+  // Levels: "off", "standard" (default) and "strict". Standard drops URL query
+  // strings, masks long numbers and email addresses, keeps only opening tags in
+  // snippets and blurs form fields in screenshots. Strict also masks page text
+  // quoted in findings and blurs all page text in screenshots except the target.
+  // Settings live in a11ylens_settings_v1: { redactLevel, sites: { origin: {...} } }.
+  let redactLevel = "standard";
+  let redactMode = true;
+  let autoScanAllowed = false;
+  function applySettings(v) {
+    const sites = (v && v.sites) || {};
+    const site = sites[location.origin] || {};
+    let lvl = site.redact || (v && v.redactLevel) || (v && v.redact === false ? "off" : "standard");
+    redactLevel = ["off", "standard", "strict"].includes(lvl) ? lvl : "standard";
+    redactMode = redactLevel !== "off";
+    autoScanAllowed = Boolean(site.autoScan);
+    maybeStartAutoScan();
+  }
   try {
-    chrome.storage.local.get(["a11ylens_settings_v1"], (res) => {
-      redactMode = Boolean(res.a11ylens_settings_v1 && res.a11ylens_settings_v1.redact);
-    });
+    chrome.storage.local.get(["a11ylens_settings_v1"], (res) => applySettings(res.a11ylens_settings_v1));
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area === "local" && changes.a11ylens_settings_v1) {
-        const v = changes.a11ylens_settings_v1.newValue;
-        redactMode = Boolean(v && v.redact);
-      }
+      if (area === "local" && changes.a11ylens_settings_v1) applySettings(changes.a11ylens_settings_v1.newValue);
     });
   } catch (e) {}
   function redactText(v) {
     if (!redactMode || typeof v !== "string") return v;
     return v
       .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]")
+      .replace(/\+?\d[\d ()-]{6,}\d/g, m => (m.replace(/\D/g, "").length >= 7 ? "NNN" : m))
       .replace(/\d{5,}/g, "NNN");
+  }
+  // Text that may quote the page (summaries, root causes, screen reader text).
+  // Strict mode masks quoted page text and element text, keeping lowercase
+  // tokens such as attribute values ("email", "button").
+  function redactPageText(v) {
+    v = redactText(v);
+    if (redactLevel !== "strict" || typeof v !== "string") return v;
+    return v
+      .replace(/(["\u201c])([^"\u201d\n]{1,160})(["\u201d])/g, (m, a, t, b) => (/^[a-z0-9_.:#\/=-]*$/.test(t) ? m : `${a}[text]${b}`))
+      .replace(/>([^<>]*[A-Za-z][^<>]*)</g, ">[text]<");
   }
   function redactUrl(u) {
     if (!redactMode) return u;
@@ -69,10 +88,25 @@
   function redactSnippet(el) {
     const html = (el && el.outerHTML) || "";
     if (!redactMode) return html.slice(0, 240);
+    if (redactLevel === "strict") return redactText(`<${(el && el.tagName || "").toLowerCase()}>`);
     const open = (html.match(/^<[^>]*>/) || [""])[0]
       .replace(/\s(value|data-value|title|placeholder|aria-valuetext)="[^"]*"/gi, "")
       .replace(/\shref="([^"?#]*)[^"]*"/gi, ' href="$1"');
     return redactText(open).slice(0, 240);
+  }
+
+  function applyShotRedaction(targetEl) {
+    if (!redactMode) return;
+    ensureHelperStyles();
+    document.documentElement.classList.add("__a11ylens_redact_shot__");
+    if (redactLevel === "strict") {
+      document.documentElement.classList.add("__a11ylens_redact_strict__");
+      if (targetEl && targetEl.classList && targetEl !== document.documentElement && targetEl !== document.body) targetEl.classList.add("__a11ylens_keep__");
+    }
+  }
+  function removeShotRedaction() {
+    document.documentElement.classList.remove("__a11ylens_redact_shot__", "__a11ylens_redact_strict__");
+    document.querySelectorAll(".__a11ylens_keep__").forEach(n => n.classList.remove("__a11ylens_keep__"));
   }
 
   function saveSrHistory() {
@@ -114,6 +148,7 @@
       html.__a11ylens_redact_shot__ [contenteditable="true"],
       html.__a11ylens_redact_shot__ [data-private],
       html.__a11ylens_redact_shot__ [data-phi] { filter: blur(6px) !important; }
+      html.__a11ylens_redact_strict__ :is(p, td, th, li, dd, dt, h1, h2, h3, h4, h5, h6, a, button, label, span, figcaption, blockquote, caption, legend, img, svg, video, canvas):not(.__a11ylens_keep__):not(.__a11ylens_keep__ *):not(:has(.__a11ylens_keep__)) { filter: blur(6px) !important; }
     `;
     document.head.appendChild(st);
   }
@@ -798,9 +833,9 @@
       time: new Date().toLocaleTimeString(),
       url: pageHref(),
       style: srStyle,
-      selector: getCssSelector(el),
+      selector: redactText(getCssSelector(el)),
       srCategory: classifySrCategory(text, getEffectiveRole(el)),
-      text
+      text: redactPageText(text)
     });
     if (srHistory.length > 250) srHistory.pop();
     saveSrHistory();
@@ -843,7 +878,7 @@
         style: srStyle,
         selector: "document <title>",
         srCategory: "Document & Landmarks",
-        text: docTitleText + h1Text
+        text: redactPageText(docTitleText + h1Text)
       });
       if (srHistory.length > 250) srHistory.pop();
       saveSrHistory();
@@ -964,31 +999,32 @@
         standard: data.standard || "WCAG 2.2 / axe-core",
         pour: data.pour || "Robust",
         category: data.category || "ARIA & Semantics",
-        summary: redactText(data.summary),
-        description: redactText(data.description),
+        summary: redactPageText(data.summary),
+        description: redactPageText(data.description),
         wcag: data.wcag,
         level: data.level,
         severity: data.severity,
         confidence: data.confidence || "High",
         verdict: data.verdict,
         vpatImpact: data.vpatImpact || (data.verdict.includes("Valid") ? `Downgrades WCAG ${data.wcag} to Partially Supports` : `Advisory — Does not downgrade VPAT`),
-        explanation: redactText(data.explanation),
-        rootCause: redactText(data.rootCause || data.description),
-        ariaFix: redactText(data.ariaFix),
+        explanation: redactPageText(data.explanation),
+        rootCause: redactPageText(data.rootCause || data.description),
+        ariaFix: redactPageText(data.ariaFix),
         colorMeta: data.colorMeta || null,
-        srScript: redactText(generateSrScript(targetEl, srStyle)),
+        srScript: redactPageText(generateSrScript(targetEl, srStyle)),
         srImpact: Boolean(data.srImpact),
         pageUrl: pageHref(),
         routePath: pageRoute(),
-        pageTitle: redactText(document.title || "Untitled Page"),
+        pageTitle: redactLevel === "strict" ? "[text]" : redactText(document.title || "Untitled Page"),
         uiRegion: getUiRegion(targetEl),
-        uiLocation: getUiLocation(targetEl),
+        uiLocation: redactPageText(getUiLocation(targetEl)),
         selector: redactText(getCssSelector(targetEl)),
         uniqueSelector: redactText(getUniqueSelector(targetEl)),
         xpath: redactText(getXPath(targetEl)),
         domPath: redactText(getDomPath(targetEl)),
         snippet: redactSnippet(targetEl),
         redacted: redactMode,
+        redactLevel,
         shadowHost: data.shadowHost || null
       });
     }
@@ -1748,12 +1784,19 @@
         const other = targetRects[j];
         if (el.contains(other.el) || other.el.contains(el)) continue;
         const r2 = other.rect;
-        // Distance from center (cx, cy) of undersized target to nearest point on neighbor's bounding box
+        if (!r2.width && !r2.height) continue;
+        // WCAG 2.5.8 spacing: the 24px circle on this target must not touch a
+        // full-size neighbour, nor the 24px circle of another undersized target.
+        // Both cases are expressed as an equivalent "clearance" compared with 12px.
         const clampedX = Math.max(r2.left, Math.min(cx, r2.right));
         const clampedY = Math.max(r2.top, Math.min(cy, r2.bottom));
-        const distToBox = Math.hypot(cx - clampedX, cy - clampedY);
-        if (distToBox < minClearance) {
-          minClearance = distToBox;
+        let clearance = Math.hypot(cx - clampedX, cy - clampedY); // circle must not touch the neighbour
+        if (r2.width < 24 || r2.height < 24) {
+          const ox = r2.left + r2.width / 2, oy = r2.top + r2.height / 2;
+          clearance = Math.min(clearance, Math.hypot(cx - ox, cy - oy) - 12); // nor its 24px circle
+        }
+        if (clearance < minClearance) {
+          minClearance = clearance;
           collidingEl = other.el;
         }
       }
@@ -1768,10 +1811,10 @@
           standard: "WCAG 2.2 (2.5.8 AA)",
           pour: "Operable",
           category: "Target Size & Motor",
-          summary: `Undersized Target Fails 24px Spacing (${w}×${h}px; ${minClearance.toFixed(1)}px to neighbor)`,
+          summary: `Undersized Target Fails 24px Spacing (${w}×${h}px; clearance ${minClearance.toFixed(1)}px of 12px)`,
           description: `Target is smaller than 24×24px and its 24px spacing circle intersects an adjacent control.`,
           wcag: "2.5.8", level: "AA", severity: "moderate", verdict: "Valid (WCAG Confirmed)", srImpact: false,
-          rootCause: `Target "${getAccessibleName(el).slice(0, 30) || getCssSelector(el)}" measures ${w}×${h}px, and center-to-neighbor distance to ${getCssSelector(collidingEl)} is ${minClearance.toFixed(1)}px (< 12px radius required for 24px spacing exception).`,
+          rootCause: `Target "${getAccessibleName(el).slice(0, 30) || getCssSelector(el)}" measures ${w}×${h}px, and its 24px spacing circle overlaps ${getCssSelector(collidingEl)} or that target's own spacing circle (clearance ${minClearance.toFixed(1)}px, needs 12px or more).`,
           explanation: "Closely packed small targets cause accidental taps/clicks for users with hand tremors or limited fine motor control.",
           ariaFix: `CSS Fix: set min-width: 24px; min-height: 24px; (or add margin/gap so center-to-neighbor clearance is >= 12px).`
         });
@@ -2531,7 +2574,402 @@
       });
     }
 
+    // 25. ARIA widget patterns: combobox, listbox, menu, accordion, slider, tree,
+    //     carousels that move on their own and status messages (v15.3)
+    const v153Counts = { widget: 0, criteria: 0 };
+    // Skip an element only if it already has a finding for the same criterion.
+    const flaggedFor = (el, wcag) => elementsMap.some((e, k) => e === el && issues[k] && issues[k].wcag === wcag);
+    const addWidget = (el, data) => { if (v153Counts.widget >= 60 || flaggedFor(el, data.wcag)) return; v153Counts.widget++; addIssue(el, data); };
+    const idRef = (el, attr) => (el.getAttribute(attr) || "").split(/\s+/).filter(Boolean).map(id => document.getElementById(id));
+    const visibleAll = sel => [...document.querySelectorAll(sel)].filter(n => !isOwnUiNode(n) && isVisible(n));
+
+    for (const cb of visibleAll("[role='combobox']").slice(0, 15)) {
+      const problems = [];
+      if (!getAccessibleName(cb)) problems.push("it has no accessible name");
+      if (!cb.hasAttribute("aria-expanded")) problems.push("aria-expanded is missing");
+      const popupRefs = [...idRef(cb, "aria-controls"), ...idRef(cb, "aria-owns")];
+      const expanded = cb.getAttribute("aria-expanded") === "true";
+      if (!popupRefs.length) problems.push("aria-controls doesn't point to its popup");
+      else if (expanded && !popupRefs.some(r => r && /listbox|tree|grid|dialog/.test(r.getAttribute("role") || (r.tagName === "DATALIST" ? "listbox" : "")))) problems.push("the popup it controls is missing or has no listbox, tree, grid or dialog role");
+      if (!isKbFocusable(cb) && !cb.querySelector(KB_FOCUSABLE)) problems.push("it can't receive keyboard focus");
+      if (!problems.length) continue;
+      addWidget(cb, {
+        ruleId: "aria-combobox-pattern", standard: "WCAG 2.2 SC 4.1.2 / WAI-ARIA 1.2 combobox",
+        pour: "Robust", category: "ARIA & Screen Reader",
+        summary: `Combobox Pattern Incomplete (${describeNode(cb)})`,
+        description: "This combobox is missing parts screen readers need to announce its popup and the option in focus.",
+        wcag: problems.some(p => p.includes("keyboard")) ? "2.1.1" : "4.1.2", level: "A",
+        severity: problems.length > 1 ? "serious" : "moderate",
+        verdict: problems.every(p => p.includes("aria-controls")) ? "Needs Review" : "Valid (WCAG Confirmed)", srImpact: true,
+        rootCause: `Problems: ${problems.join("; ")}.`,
+        explanation: "With a complete combobox, screen readers say 'combo box, collapsed', then read each option as the user arrows through the list.",
+        ariaFix: `<input role="combobox" aria-label="Unit" aria-expanded="false" aria-controls="unit-list" aria-autocomplete="list">\n<ul id="unit-list" role="listbox" hidden>\n  <li role="option" id="u1" aria-selected="false">North</li>\n</ul>`
+      });
+    }
+
+    for (const lb of visibleAll("[role='listbox']").slice(0, 15)) {
+      const opts = lb.querySelectorAll("[role='option']");
+      const problems = [];
+      if (!getAccessibleName(lb) && !document.querySelector(`[aria-controls~="${CSS.escape(lb.id || "-")}"]`)) problems.push("it has no accessible name");
+      if (!opts.length) problems.push("it contains no role=\"option\" children");
+      if (!problems.length) continue;
+      addWidget(lb, {
+        ruleId: "aria-listbox-pattern", standard: "WCAG 2.2 SC 4.1.2 / 1.3.1 / WAI-ARIA 1.2 listbox",
+        pour: "Robust", category: "ARIA & Screen Reader",
+        summary: `Listbox Pattern Incomplete (${describeNode(lb)})`,
+        description: "This listbox is missing a name or options, so screen reader users can't tell what they are choosing from.",
+        wcag: opts.length ? "4.1.2" : "1.3.1", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+        rootCause: `Problems: ${problems.join("; ")}.`,
+        explanation: "A listbox is announced with its name and the number of options; without them the list is meaningless.",
+        ariaFix: `<ul role="listbox" aria-label="Choose a unit">\n  <li role="option" aria-selected="true">North</li>\n  <li role="option" aria-selected="false">South</li>\n</ul>`
+      });
+    }
+    const orphanOption = visibleAll("[role='option']").find(o => !o.closest("[role='listbox'], [role='combobox'], select, datalist, [role='group']"));
+    if (orphanOption) addWidget(orphanOption, {
+      ruleId: "aria-required-parent", standard: "WCAG 2.2 SC 1.3.1 / WAI-ARIA 1.2 required context",
+      pour: "Perceivable", category: "ARIA & Screen Reader",
+      summary: `Option Outside a Listbox (${describeNode(orphanOption)})`,
+      description: "Elements with role=\"option\" must sit inside a listbox. Outside one, screen readers may ignore them or announce them out of context.",
+      wcag: "1.3.1", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+      rootCause: `No ancestor with role listbox or combobox was found for ${getCssSelector(orphanOption)}.`,
+      explanation: "ARIA roles come in families; a child role without its parent breaks the structure assistive technology relies on.",
+      ariaFix: `<div role="listbox" aria-label="…">\n  <div role="option">…</div>\n</div>`
+    });
+
+    const menuItems = visibleAll("[role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']");
+    const orphanItems = menuItems.filter(m => !m.closest("[role='menu'], [role='menubar'], [role='group']"));
+    if (orphanItems.length) addWidget(orphanItems[0], {
+      ruleId: "aria-required-parent", standard: "WCAG 2.2 SC 1.3.1 / WAI-ARIA 1.2 required context",
+      pour: "Perceivable", category: "ARIA & Screen Reader",
+      summary: `${orphanItems.length} Menu Item${orphanItems.length > 1 ? "s" : ""} Outside a Menu`,
+      description: "Elements with a menuitem role must sit inside role=\"menu\" or role=\"menubar\".",
+      wcag: "1.3.1", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+      rootCause: `First: ${getCssSelector(orphanItems[0])}. No ancestor with role menu, menubar or group.`,
+      explanation: "Screen readers switch into a special application mode for menus; broken menu structure leaves users stuck or confused.",
+      ariaFix: `<!-- For site navigation, prefer plain links and buttons: -->\n<nav aria-label="Main"><ul><li><a href="/about">About</a></li></ul></nav>`
+    });
+    for (const menu of visibleAll("[role='menu'], [role='menubar']").slice(0, 10)) {
+      if (menu.querySelector("[role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']")) continue;
+      addWidget(menu, {
+        ruleId: "aria-required-children", standard: "WCAG 2.2 SC 1.3.1 / WAI-ARIA 1.2 required owned elements",
+        pour: "Perceivable", category: "ARIA & Screen Reader",
+        summary: `Menu Has No Menu Items (${describeNode(menu)})`,
+        description: "A role=\"menu\" or role=\"menubar\" must contain menu items. This one doesn't, so screen readers announce an empty menu.",
+        wcag: "1.3.1", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+        rootCause: `${getCssSelector(menu)} has a menu role but no menuitem descendants. This often happens when role="menu" is added to ordinary site navigation.`,
+        explanation: "Users hear 'menu' and expect arrow-key navigation that isn't there.",
+        ariaFix: `<!-- Remove role="menu" from site navigation, or give each item role="menuitem" and arrow-key support -->`
+      });
+    }
+
+    let accFlags = 0;
+    for (const t of visibleAll("[data-bs-toggle='collapse'], [data-toggle='collapse'], .accordion-button, .accordion-toggle, .collapsible-header, [aria-controls][aria-expanded]")) {
+      if (accFlags >= 8) break;
+      const problems = [];
+      if (!t.hasAttribute("aria-expanded")) problems.push("aria-expanded is missing");
+      const target = idRef(t, "aria-controls")[0] || (t.getAttribute("data-bs-target") || t.getAttribute("href") || "").startsWith("#") && document.querySelector(t.getAttribute("data-bs-target") || t.getAttribute("href"));
+      if (t.hasAttribute("aria-controls") && !idRef(t, "aria-controls")[0]) problems.push("aria-controls points to an id that doesn't exist");
+      if (!isKbFocusable(t)) problems.push("it can't receive keyboard focus");
+      const role = getEffectiveRole(t);
+      if (isKbFocusable(t) && !/button|link|tab|menuitem|combobox|switch|checkbox/.test(role || "")) problems.push("it has no button role");
+      if (!problems.length) continue;
+      accFlags++;
+      addWidget(t, {
+        ruleId: "disclosure-pattern", standard: "WCAG 2.2 SC 4.1.2 / 2.1.1 / WAI-ARIA APG Accordion and Disclosure",
+        pour: "Robust", category: "ARIA & Screen Reader",
+        summary: `Expand/Collapse Control Incomplete (${describeNode(t)})`,
+        description: "This control shows and hides content, but doesn't expose everything screen reader and keyboard users need.",
+        wcag: problems.some(p => p.includes("keyboard")) ? "2.1.1" : "4.1.2", level: "A",
+        severity: problems.some(p => p.includes("keyboard")) ? "serious" : "moderate",
+        verdict: "Valid (WCAG Confirmed)", srImpact: true,
+        rootCause: `Problems: ${problems.join("; ")}.${target ? "" : " The panel it controls couldn't be found."}`,
+        explanation: "Users need to hear 'button, collapsed' or 'expanded' to know a section can open and whether it is open.",
+        ariaFix: `<h3><button type="button" aria-expanded="false" aria-controls="sec1">Fees</button></h3>\n<div id="sec1" hidden>…</div>`
+      });
+    }
+
+    for (const sl of visibleAll("[role='slider'], [role='spinbutton'], [role='scrollbar'], [role='meter'], [role='progressbar']").slice(0, 12)) {
+      const role = sl.getAttribute("role");
+      const problems = [];
+      const needsValue = role === "slider" || role === "spinbutton" || role === "scrollbar";
+      if (needsValue && !sl.hasAttribute("aria-valuenow") && !sl.hasAttribute("aria-valuetext")) problems.push("aria-valuenow is missing");
+      if (!getAccessibleName(sl) && role !== "scrollbar") problems.push("it has no accessible name");
+      if ((role === "slider" || role === "spinbutton") && !isKbFocusable(sl)) problems.push("it can't receive keyboard focus");
+      if (!problems.length) continue;
+      addWidget(sl, {
+        ruleId: "aria-range-pattern", standard: "WCAG 2.2 SC 4.1.2 / 2.1.1 / WAI-ARIA 1.2 range widgets",
+        pour: "Robust", category: "ARIA & Screen Reader",
+        summary: `${role.charAt(0).toUpperCase() + role.slice(1)} Missing ${problems.map(p => p.replace(/ is missing| it /g, " ").trim()).join(", ")}`.slice(0, 120),
+        description: `This ${role} doesn't expose its current value, name or focus, so screen reader users can't read or change it.`,
+        wcag: problems.some(p => p.includes("keyboard")) ? "2.1.1" : "4.1.2", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+        rootCause: `Problems: ${problems.join("; ")}.`,
+        explanation: "Screen readers announce sliders as 'Volume, slider, 40'. Without a value and a name they announce nothing useful.",
+        ariaFix: `<div role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"></div>\n<!-- or simply <input type="range" aria-label="Volume"> -->`
+      });
+    }
+
+    for (const ti of visibleAll("[role='treeitem']").slice(0, 200)) {
+      const hasGroup = ti.querySelector(":scope > [role='group'], :scope > ul[role='group']") || idRef(ti, "aria-owns").some(n => n && n.getAttribute("role") === "group");
+      const notInTree = !ti.closest("[role='tree'], [role='treegrid']");
+      if ((hasGroup && !ti.hasAttribute("aria-expanded")) || notInTree) {
+        addWidget(ti, {
+          ruleId: "aria-tree-pattern", standard: "WCAG 2.2 SC 4.1.2 / 1.3.1 / WAI-ARIA APG Tree View",
+          pour: "Robust", category: "ARIA & Screen Reader",
+          summary: notInTree ? `Tree Item Outside a Tree (${describeNode(ti)})` : `Tree Item With Children Missing aria-expanded (${describeNode(ti)})`,
+          description: notInTree ? "role=\"treeitem\" must sit inside role=\"tree\"." : "This tree item has a nested group, but doesn't say whether it is expanded.",
+          wcag: notInTree ? "1.3.1" : "4.1.2", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+          rootCause: notInTree ? "No ancestor with role tree or treegrid." : "A treeitem that owns a group needs aria-expanded=\"true\" or \"false\".",
+          explanation: "Screen readers announce 'expanded, level 2, 3 of 5' only when the tree structure and states are complete.",
+          ariaFix: `<ul role="tree" aria-label="Files">\n  <li role="treeitem" aria-expanded="false">Reports\n    <ul role="group"><li role="treeitem">2026.pdf</li></ul>\n  </li>\n</ul>`
+        });
+        break;
+      }
+    }
+
+    for (const [box, n] of autoMotion.entries()) {
+      if (!box.isConnected || isOwnUiNode(box) || n < 2) continue;
+      const controls = [...box.querySelectorAll("button, [role='button'], a[href]")].concat([...(box.parentElement ? box.parentElement.querySelectorAll(":scope > button, :scope > [role='button']") : [])]);
+      const pause = controls.find(c => /pause|stop|play|halt|freeze/i.test(`${getAccessibleName(c)} ${c.className || ""}`));
+      if (pause) continue;
+      addWidget(box, {
+        ruleId: "auto-moving-content", standard: "WCAG 2.2 SC 2.2.2 Pause, Stop, Hide",
+        pour: "Operable", category: "Keyboard & Focus",
+        summary: `Carousel Moves on Its Own With No Pause Control (${describeNode(box)})`,
+        description: `A11yLens saw this carousel change slides ${n} times without any keyboard or pointer input, and found no pause or stop button.`,
+        wcag: "2.2.2", level: "A", severity: "serious", verdict: "Needs Review", confidence: "High", srImpact: true,
+        rootCause: `Observed ${n} automatic slide changes since A11yLens was loaded on this page. No control named pause, stop or play was found inside or next to the carousel. Moving content that starts on its own and lasts more than 5 seconds needs a way to pause it; check whether a pause control exists under another name.`,
+        explanation: "Moving content distracts people with attention and reading difficulties, and slides can change before screen reader or magnifier users finish reading.",
+        ariaFix: `<button type="button" class="carousel-pause" aria-pressed="false">Pause slideshow</button>\n<!-- Also stop rotation while the carousel has focus or hover, and respect prefers-reduced-motion -->`
+      });
+    }
+
+    let statusFlags = 0;
+    for (const st of visibleAll(".toast, .alert, .snackbar, .notification, .flash, .flash-message, .notice, .message-success, .message-error, [class*='toast-'], [class*='snackbar']")) {
+      if (statusFlags >= 4) break;
+      if (st.closest("[role='status'], [role='alert'], [role='log'], [aria-live], output") || st.querySelector("[role='status'], [role='alert'], [aria-live]")) continue;
+      if (st.closest("button, a, nav") || textOf(st).length < 3 || textOf(st).length > 300) continue;
+      statusFlags++;
+      addWidget(st, {
+        ruleId: "status-message-live", standard: "WCAG 2.2 SC 4.1.3 Status Messages",
+        pour: "Robust", category: "ARIA & Screen Reader",
+        summary: `Message Box Isn't a Live Region ("${textOf(st).slice(0, 40)}")`,
+        description: "This looks like a status, success or error message. If it appears after the page loads, screen readers won't announce it without role=\"status\", role=\"alert\" or aria-live.",
+        wcag: "4.1.3", level: "AA", severity: "moderate", verdict: "Needs Review", srImpact: true,
+        rootCause: `Class names suggest a message (${String(st.className).slice(0, 60)}), and no live region was found on it or around it. If this text was in the page from the start, it doesn't need to be announced; check by triggering the message.`,
+        explanation: "Sighted users see 'Saved' appear; screen reader users hear nothing unless the message is in a live region.",
+        ariaFix: `<div role="status" aria-live="polite">Changes saved.</div>\n<!-- Errors that need immediate attention: role="alert" -->`
+      });
+    }
+
+    // 26. More WCAG 2.2 criteria: 1.2.2, 1.3.3, 1.3.4, 1.4.2, 1.4.4, 2.2.1, 2.4.11,
+    //     2.5.2, 3.2.2, 3.3.1 and 3.3.8 (v15.3)
+    const addCriterion = (el, data) => { if (v153Counts.criteria >= 40 || flaggedFor(el, data.wcag)) return; v153Counts.criteria++; addIssue(el, data); };
+
+    const refresh = document.querySelector("meta[http-equiv='refresh' i]");
+    if (refresh) {
+      const secs = parseFloat(refresh.getAttribute("content") || "");
+      if (isFinite(secs) && secs > 0 && secs < 72000) addCriterion(document.documentElement, {
+        ruleId: "meta-refresh", standard: "WCAG 2.2 SC 2.2.1 Timing Adjustable",
+        pour: "Operable", category: "Document & Landmarks",
+        summary: `Page Refreshes or Redirects After ${secs} Seconds`,
+        description: "A meta refresh reloads or redirects the page on a timer the user can't turn off, adjust or extend.",
+        wcag: "2.2.1", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+        rootCause: `<meta http-equiv="refresh" content="${String(refresh.getAttribute("content")).slice(0, 60)}">`,
+        explanation: "Screen reader and slow readers lose their place, or the page changes before they finish.",
+        ariaFix: `<!-- Remove the meta refresh. Redirect on the server (HTTP 301), or let users choose to refresh. -->`
+      });
+    }
+    const vp = document.querySelector("meta[name='viewport' i]");
+    if (vp) {
+      const c = (vp.getAttribute("content") || "").toLowerCase();
+      const maxScale = parseFloat((c.match(/maximum-scale\s*=\s*([\d.]+)/) || [])[1]);
+      if (/user-scalable\s*=\s*(no|0)/.test(c) || (isFinite(maxScale) && maxScale < 2)) addCriterion(document.documentElement, {
+        ruleId: "meta-viewport-zoom", standard: "WCAG 2.2 SC 1.4.4 Resize Text",
+        pour: "Perceivable", category: "Target Size & Motor",
+        summary: "Viewport Blocks Pinch Zoom",
+        description: "The viewport meta tag stops people zooming on phones and tablets.",
+        wcag: "1.4.4", level: "AA", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: false,
+        rootCause: `<meta name="viewport" content="${c.slice(0, 100)}">`,
+        explanation: "People with low vision rely on pinch zoom to read text on small screens.",
+        ariaFix: `<meta name="viewport" content="width=device-width, initial-scale=1">`
+      });
+    }
+
+    for (const m of [...document.querySelectorAll("video, audio")].filter(n => !isOwnUiNode(n)).slice(0, 10)) {
+      const isVideo = m.tagName === "VIDEO";
+      const playing = !m.paused && !m.ended && m.currentTime > 0;
+      if ((m.autoplay || playing) && !m.muted && (m.duration > 3 || !isFinite(m.duration) || isNaN(m.duration))) addCriterion(m, {
+        ruleId: "media-autoplay-audio", standard: "WCAG 2.2 SC 1.4.2 Audio Control",
+        pour: "Perceivable", category: "Images & Media",
+        summary: `${isVideo ? "Video" : "Audio"} Plays Sound Automatically (${describeNode(m)})`,
+        description: "Sound that starts on its own makes it hard for screen reader users to hear their screen reader.",
+        wcag: "1.4.2", level: "A", severity: "serious", verdict: m.controls ? "Needs Review" : "Valid (WCAG Confirmed)", srImpact: true,
+        rootCause: `autoplay=${m.autoplay}, muted=${m.muted}, controls=${m.controls}. If it plays for more than 3 seconds, users need a way to pause it or turn the volume down, near the top of the page.`,
+        explanation: "Screen reader speech and page audio play over each other.",
+        ariaFix: `<${isVideo ? "video" : "audio"} controls muted ...></${isVideo ? "video" : "audio"}>`
+      });
+      if (isVideo && isVisible(m) && !m.querySelector("track[kind='captions'], track[kind='subtitles']")) addCriterion(m, {
+        ruleId: "video-captions", standard: "WCAG 2.2 SC 1.2.2 Captions (Prerecorded)",
+        pour: "Perceivable", category: "Images & Media",
+        summary: `Video Has No Caption Track (${describeNode(m)})`,
+        description: "No <track kind=\"captions\"> was found. Captions may still be burned into the video or provided by the player; check by watching it.",
+        wcag: "1.2.2", level: "A", severity: "serious", verdict: "Needs Review", srImpact: false,
+        rootCause: "The <video> element has no captions or subtitles track.",
+        explanation: "Deaf and hard of hearing users need captions for speech and important sounds.",
+        ariaFix: `<video controls>\n  <source src="intro.mp4">\n  <track kind="captions" src="intro.en.vtt" srclang="en" label="English">\n</video>`
+      });
+    }
+
+    let invalidFlags = 0;
+    for (const f of [...document.querySelectorAll("[aria-invalid='true']")].filter(n => !isOwnUiNode(n) && isVisible(n))) {
+      if (invalidFlags >= 6) break;
+      const msgs = [...idRef(f, "aria-describedby"), ...idRef(f, "aria-errormessage")].filter(Boolean).map(textOf).join(" ").trim();
+      if (msgs) continue;
+      invalidFlags++;
+      addCriterion(f, {
+        ruleId: "error-not-associated", standard: "WCAG 2.2 SC 3.3.1 Error Identification",
+        pour: "Understandable", category: "Forms & Validation",
+        summary: `Invalid Field Has No Linked Error Message (${describeNode(f)})`,
+        description: "The field is marked aria-invalid=\"true\", but no error text is linked with aria-describedby or aria-errormessage.",
+        wcag: "3.3.1", level: "A", severity: "serious", verdict: "Needs Review", srImpact: true,
+        rootCause: "Screen readers announce 'invalid entry' but not what is wrong. If an error message is visible nearby, link it to the field.",
+        explanation: "Users need to know which field has an error and how to fix it.",
+        ariaFix: `<input id="email" aria-invalid="true" aria-describedby="email-err">\n<p id="email-err">Enter an email address like name@example.com</p>`
+      });
+    }
+    const styledInvalid = [...document.querySelectorAll(".is-invalid, .has-error input, .has-error select, .field-error input, .input-error, .error input")].filter(n => !isOwnUiNode(n) && isVisible(n) && /INPUT|SELECT|TEXTAREA/.test(n.tagName) && n.getAttribute("aria-invalid") !== "true");
+    if (styledInvalid.length) addCriterion(styledInvalid[0], {
+      ruleId: "error-state-not-exposed", standard: "WCAG 2.2 SC 3.3.1 / 4.1.2",
+      pour: "Understandable", category: "Forms & Validation",
+      summary: `${styledInvalid.length} Field${styledInvalid.length > 1 ? "s" : ""} Styled as Invalid Without aria-invalid`,
+      description: "These fields look like they have an error (by class name), but don't tell assistive technology.",
+      wcag: "3.3.1", level: "A", severity: "moderate", verdict: "Needs Review", srImpact: true,
+      rootCause: `First: ${getCssSelector(styledInvalid[0])}. Error classes found, but aria-invalid isn't "true".`,
+      explanation: "A red border alone isn't announced; set aria-invalid and link the message.",
+      ariaFix: `<input class="is-invalid" aria-invalid="true" aria-describedby="err1">`
+    });
+
+    let onInputFlags = 0;
+    for (const c of [...document.querySelectorAll("select[onchange], input[onchange], input[type='radio'][onclick], select[data-onchange]")].filter(n => !isOwnUiNode(n) && isVisible(n))) {
+      const code = c.getAttribute("onchange") || c.getAttribute("onclick") || c.getAttribute("data-onchange") || "";
+      if (onInputFlags >= 3 || !/location|href|submit\(|window\.open|navigate|\.go\(/i.test(code)) continue;
+      onInputFlags++;
+      addCriterion(c, {
+        ruleId: "change-of-context-on-input", standard: "WCAG 2.2 SC 3.2.2 On Input",
+        pour: "Understandable", category: "Forms & Validation",
+        summary: `Changing This Control Navigates or Submits (${describeNode(c)})`,
+        description: "Choosing an option runs code that changes the page or submits the form straight away.",
+        wcag: "3.2.2", level: "A", severity: "serious", verdict: "Needs Review", srImpact: true,
+        rootCause: `Inline handler: ${code.slice(0, 100)}. Keyboard users browsing options with the arrow keys can be sent away on the first option. It passes if users are told beforehand.`,
+        explanation: "Changing a setting shouldn't change the context unless people know it will.",
+        ariaFix: `<label for="unit">Unit</label>\n<select id="unit">…</select>\n<button type="submit">Go</button>`
+      });
+    }
+
+    for (const pw of [...document.querySelectorAll("input[type='password'], input[autocomplete='one-time-code'], input[autocomplete='current-password'], input[autocomplete='username']")].filter(n => !isOwnUiNode(n) && isVisible(n)).slice(0, 4)) {
+      const paste = (pw.getAttribute("onpaste") || "") + (pw.getAttribute("oncopy") || "") + (pw.getAttribute("ondrop") || "");
+      const blocksPaste = /return\s+false|preventDefault/i.test(paste);
+      const blocksManager = pw.type === "password" && (pw.getAttribute("autocomplete") || "").toLowerCase() === "off";
+      if (!blocksPaste && !blocksManager) continue;
+      addCriterion(pw, {
+        ruleId: "auth-paste-blocked", standard: "WCAG 2.2 SC 3.3.8 Accessible Authentication (Minimum)",
+        pour: "Understandable", category: "Forms & Validation",
+        summary: blocksPaste ? `Sign-in Field Blocks Pasting (${describeNode(pw)})` : `Password Field Turns Off Autocomplete (${describeNode(pw)})`,
+        description: blocksPaste ? "Blocking paste stops people using a password manager or copying a code, so they must remember and type it." : "autocomplete=\"off\" on a password field can stop password managers filling it in.",
+        wcag: "3.3.8", level: "AA", severity: blocksPaste ? "serious" : "minor", verdict: blocksPaste ? "Valid (WCAG Confirmed)" : "Needs Review", srImpact: false,
+        rootCause: blocksPaste ? `Inline handler: ${paste.slice(0, 80)}` : `<input type="password" autocomplete="off">. Most browsers ignore this for passwords, but some managers respect it.`,
+        explanation: "Remembering or transcribing passwords and codes is a cognitive function test; people with memory or dyslexia-related difficulties are blocked.",
+        ariaFix: `<input type="password" autocomplete="current-password">\n<!-- Don't block paste -->`
+      });
+    }
+
+    const fixedTop = [...document.querySelectorAll("header, nav, div, [role='banner']")].slice(0, 4000).find(n => {
+      if (isOwnUiNode(n) || !isVisible(n)) return false;
+      const cs = getComputedStyle(n);
+      if (cs.position !== "fixed" && cs.position !== "sticky") return false;
+      const r = n.getBoundingClientRect();
+      return r.top <= 2 && r.height >= 40 && r.height < innerHeight * 0.5 && r.width >= innerWidth * 0.6;
+    });
+    if (fixedTop) {
+      const sp = getComputedStyle(document.documentElement).scrollPaddingTop;
+      const spPx = parseFloat(sp) || 0;
+      const h = Math.round(fixedTop.getBoundingClientRect().height);
+      if (spPx < h - 4) addCriterion(fixedTop, {
+        ruleId: "focus-obscured-sticky", standard: "WCAG 2.2 SC 2.4.11 Focus Not Obscured (Minimum)",
+        pour: "Operable", category: "Keyboard & Focus",
+        summary: `Sticky Header (${h}px) May Cover Focused Elements`,
+        description: "When keyboard users tab backwards or jump to an anchor, the focused element can scroll under this fixed or sticky header.",
+        wcag: "2.4.11", level: "AA", severity: "moderate", verdict: "Needs Review", srImpact: false,
+        rootCause: `${getCssSelector(fixedTop)} is ${getComputedStyle(fixedTop).position} at the top and ${h}px tall; html scroll-padding-top is ${sp}. Check with Shift+Tab and with the focus path recording (Covered flag).`,
+        explanation: "If the focused element is completely hidden, keyboard users can't see where they are.",
+        ariaFix: `html { scroll-padding-top: ${h + 8}px; }`
+      });
+    }
+
+    let sensoryFlags = 0;
+    const sensoryRe = /\b(click|tap|press|select|use|see)\s+(the\s+)?(red|green|blue|orange|yellow|round|circular|square|left|right|top|bottom)\s+(button|icon|link|box|one|side|corner|arrow)\b|\b(in|on)\s+the\s+(left|right)(-hand)?\s+(column|side|sidebar|panel)\b/i;
+    for (const n of [...document.querySelectorAll("p, li, label, .help, .hint, small, span")].filter(x => !isOwnUiNode(x)).slice(0, 3000)) {
+      if (sensoryFlags >= 3) break;
+      const own = [...n.childNodes].filter(c => c.nodeType === 3).map(c => c.textContent).join(" ");
+      const m = own.match(sensoryRe);
+      if (!m || !isVisible(n)) continue;
+      sensoryFlags++;
+      addCriterion(n, {
+        ruleId: "sensory-instructions", standard: "WCAG 2.2 SC 1.3.3 Sensory Characteristics",
+        pour: "Perceivable", category: "Document & Landmarks",
+        summary: `Instruction Relies on Colour, Shape or Position ("${m[0].slice(0, 40)}")`,
+        description: "Instructions that only say where something is, or what it looks like, don't work for screen reader users or people who can't see colour.",
+        wcag: "1.3.3", level: "A", severity: "minor", verdict: "Needs Review", srImpact: true,
+        rootCause: `Text: "${own.trim().slice(0, 120)}". Fine if the control's name is also given.`,
+        explanation: "Name the control too: 'Select Submit (the green button)'.",
+        ariaFix: `<p>Select <strong>Continue</strong> to go to the next step.</p>`
+      });
+    }
+
+    let downFlags = 0;
+    for (const d of [...document.querySelectorAll("[onmousedown], [ontouchstart], [onpointerdown]")].filter(n => !isOwnUiNode(n) && isVisible(n))) {
+      const code = (d.getAttribute("onmousedown") || "") + (d.getAttribute("ontouchstart") || "") + (d.getAttribute("onpointerdown") || "");
+      if (downFlags >= 3 || !/location|href|submit|delete|remove|open|navigate|\.click\(/i.test(code)) continue;
+      downFlags++;
+      addCriterion(d, {
+        ruleId: "pointer-down-action", standard: "WCAG 2.2 SC 2.5.2 Pointer Cancellation",
+        pour: "Operable", category: "Target Size & Motor",
+        summary: `Action Runs on Pointer Down (${describeNode(d)})`,
+        description: "The action starts as soon as the pointer goes down, so users can't slide off to cancel a mistaken press.",
+        wcag: "2.5.2", level: "A", severity: "moderate", verdict: "Needs Review", srImpact: false,
+        rootCause: `Inline handler: ${code.slice(0, 100)}`,
+        explanation: "People with tremors often press the wrong target; acting on release lets them move away to cancel.",
+        ariaFix: `<!-- Use click (fires on release) instead of mousedown/touchstart -->\n<button type="button" onclick="…">Delete</button>`
+      });
+    }
+
+    const orientationLock = [];
+    const walkOrientation = list => {
+      for (const rule of list) {
+        if (rule.media && /orientation\s*:\s*(portrait|landscape)/i.test(rule.media.mediaText || "")) {
+          for (const inner of rule.cssRules || []) {
+            const st = inner.style || {};
+            if (/^(html|body|main|#app|#root|\.app|\.wrapper)\b/i.test(inner.selectorText || "") && (/rotate/.test(st.transform || "") || st.display === "none")) orientationLock.push(`${rule.media.mediaText} { ${inner.selectorText} }`);
+          }
+        } else if (rule.cssRules && !rule.selectorText) { try { walkOrientation(rule.cssRules); } catch (e) {} }
+      }
+    };
+    for (const sheet of document.styleSheets) { try { walkOrientation(sheet.cssRules); } catch (e) {} }
+    if (orientationLock.length) addCriterion(document.documentElement, {
+      ruleId: "orientation-lock", standard: "WCAG 2.2 SC 1.3.4 Orientation",
+      pour: "Perceivable", category: "Document & Landmarks",
+      summary: "Stylesheet May Lock the Page to One Orientation",
+      description: "A media query hides or rotates the whole page in portrait or landscape.",
+      wcag: "1.3.4", level: "AA", severity: "serious", verdict: "Needs Review", srImpact: false,
+      rootCause: `Rule: ${orientationLock[0].slice(0, 140)}. Check by rotating a phone or tablet.`,
+      explanation: "People with devices mounted on wheelchairs can't rotate them.",
+      ariaFix: `/* Remove orientation-only rotation or hiding; let the layout reflow instead */`
+    });
+
     const extraChecks = {
+      widgetPatternIssues: v153Counts.widget,
+      moreCriteriaIssues: v153Counts.criteria,
+      carouselsSeenMoving: [...autoMotion.values()].filter(n => n >= 2).length,
       componentIssues: v152Counts.component,
       tooltipIssues: v152Counts.tooltip,
       labelInNameIssues: v152Counts.labelInName,
@@ -2585,7 +3023,8 @@
     return {
       url: pageHref(),
       routePath: pageRoute(),
-      title: redactText(document.title),
+      title: redactLevel === "strict" ? "[text]" : redactText(document.title),
+      redactLevel,
       timestamp: new Date().toISOString(),
       analytics: {
         domNodesScanned: allNodes.length,
@@ -3334,7 +3773,7 @@
     if (srBar) srBar.style.visibility = "hidden";
     if (overlayContainer) overlayContainer.style.visibility = "hidden";
 
-    if (redactMode) { ensureHelperStyles(); document.documentElement.classList.add("__a11ylens_redact_shot__"); }
+    applyShotRedaction(targetEl);
     // Wait one paint cycle so overlays disappear cleanly before captureVisibleTab
     await new Promise(r => requestAnimationFrame(() => setTimeout(r, 45)));
 
@@ -3349,7 +3788,7 @@
       rawDataUrl = res;
     } catch (e) {}
 
-    document.documentElement.classList.remove("__a11ylens_redact_shot__");
+    removeShotRedaction();
     if (inspectHost) inspectHost.style.visibility = prevInspectVis || "visible";
     if (dockHost) dockHost.style.visibility = prevDockVis || "visible";
     if (srBar) srBar.style.visibility = prevSrVis || "visible";
@@ -4139,11 +4578,113 @@
 
   startOverlayWatch();
 
+  // --- v15.3 motion watcher --------------------------------------------------
+  // Counts slide changes in carousels that happen with no keyboard, pointer or
+  // wheel input in the previous 2 seconds (WCAG 2.2.2, used by rule 25).
+  const autoMotion = new Map();
+  let lastUserInputAt = 0;
+  ["keydown", "pointerdown", "wheel", "touchstart"].forEach(t => document.addEventListener(t, () => { lastUserInputAt = Date.now(); }, { capture: true, passive: true }));
+  try {
+    const SLIDE_SEL = ".carousel-item, .swiper-slide, .slick-slide, .splide__slide, .glide__slide, .owl-item, [aria-roledescription='slide']";
+    const BOX_SEL = ".carousel, .swiper, .slick-slider, .splide, .glide, .owl-carousel, [aria-roledescription='carousel']";
+    new MutationObserver(muts => {
+      if (Date.now() - lastUserInputAt < 2000) return;
+      const seen = new Set();
+      for (const m of muts) {
+        const t = m.target;
+        if (!t || t.nodeType !== 1 || !t.matches || !/active|current|is-visible/.test(t.className && t.className.baseVal === undefined ? t.className : "")) continue;
+        if (!t.matches(SLIDE_SEL)) continue;
+        const box = t.closest(BOX_SEL);
+        if (!box || seen.has(box)) continue;
+        seen.add(box);
+        autoMotion.set(box, (autoMotion.get(box) || 0) + 1);
+      }
+    }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["class"] });
+  } catch (e) {}
+
+  // --- v15.3 passive scanning (per-site opt-in) -----------------------------
+  // Only runs on sites the analyst allowed in the panel. Scans after load and
+  // after the page changes (debounced, at most once every 5 s, paused while the
+  // tab is hidden) and sends the counts to the background for the toolbar badge.
+  let autoObs = null, autoTimer = null, autoDue = 0, lastAutoAt = 0, autoQuietUntil = 0;
+  function maybeStartAutoScan() {
+    if (autoScanAllowed && !autoObs && document.documentElement) {
+      autoObs = new MutationObserver(muts => {
+        if (Date.now() < autoQuietUntil) return;
+        if (muts.every(m => isOwnUiNode(m.target) || [...m.addedNodes].some(n => n.nodeType === 1 && isOwnUiNode(n)))) return;
+        scheduleAutoScan(2000);
+      });
+      // Class changes are left out: carousels and animations change classes
+      // constantly. Added or removed content and state attributes are enough.
+      autoObs.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "aria-expanded", "aria-hidden", "open", "aria-modal"] });
+      document.addEventListener("visibilitychange", onAutoVisibility);
+      scheduleAutoScan(1200);
+    } else if (!autoScanAllowed && autoObs) {
+      autoObs.disconnect(); autoObs = null; clearTimeout(autoTimer); autoTimer = null;
+      document.removeEventListener("visibilitychange", onAutoVisibility);
+      try { chrome.runtime.sendMessage({ type: "AUTO_SCAN_RESULT", off: true }, () => void chrome.runtime.lastError); } catch (e) {}
+    }
+  }
+  function onAutoVisibility() { if (!document.hidden && autoScanAllowed) scheduleAutoScan(800); }
+  // A scan that is already due isn't pushed back by further changes, so pages
+  // that keep changing are still scanned, at most once every 5 seconds.
+  function scheduleAutoScan(delay) {
+    const due = Date.now() + Math.max(delay, 5000 - (Date.now() - lastAutoAt));
+    if (autoTimer && autoDue <= due) return;
+    clearTimeout(autoTimer);
+    autoDue = due;
+    autoTimer = setTimeout(() => { autoTimer = null; runAutoScan(); }, due - Date.now());
+  }
+  function runAutoScan() {
+    if (!autoScanAllowed || document.hidden) return;
+    lastAutoAt = Date.now();
+    let res;
+    try { res = runAudit(true); } catch (e) { return; }
+    autoQuietUntil = Date.now() + 600;
+    const sev = { critical: 0, serious: 0, moderate: 0, minor: 0 };
+    res.issues.forEach(i => { if (sev[i.severity] !== undefined) sev[i.severity]++; });
+    try { chrome.runtime.sendMessage({ type: "AUTO_SCAN_RESULT", count: res.issues.length, sev, url: res.url, at: res.timestamp }, () => void chrome.runtime.lastError); } catch (e) {}
+  }
+
+  // --- v15.3 accessibility tree verification: tag elements to compare ------
+  // Tags the elements of the last audit's findings, then interactive controls,
+  // headings, landmarks and images, up to `limit`. The panel looks them up in
+  // Chrome's accessibility tree through the debugger, then calls AX_CLEANUP.
+  function axPrepare(limit) {
+    limit = Math.min(Number(limit) || 300, 600);
+    document.querySelectorAll("[data-a11ylens-v]").forEach(n => n.removeAttribute("data-a11ylens-v"));
+    const items = [], seen = new Set();
+    const add = (el, issueIdx) => {
+      if (!el || el.nodeType !== 1 || items.length >= limit || isOwnUiNode(el)) return;
+      if (el.getRootNode && el.getRootNode() !== document) return; // shadow DOM not covered
+      if (seen.has(el)) { if (issueIdx !== undefined) { const it = items.find(i => i.el === el); if (it) it.issueIdxs.push(issueIdx); } return; }
+      seen.add(el);
+      const key = String(items.length + 1);
+      el.setAttribute("data-a11ylens-v", key);
+      items.push({ el, key, issueIdxs: issueIdx !== undefined ? [issueIdx] : [] });
+    };
+    (window.__a11yLensElements || []).forEach((el, i) => { if (el && el !== document.documentElement && el !== document.body) add(el, i); });
+    const SEL = "a[href], button, input:not([type=hidden]), select, textarea, [role], [tabindex]:not([tabindex='-1']), h1, h2, h3, h4, h5, h6, img, svg[aria-label], nav, main, header, footer, aside, form[aria-label], section[aria-label], dialog, iframe";
+    for (const el of document.querySelectorAll(SEL)) {
+      if (items.length >= limit) break;
+      if (isVisible(el)) add(el);
+    }
+    return {
+      ok: true, url: pageHref(), redactLevel,
+      items: items.map(it => ({
+        key: it.key, issueIdxs: it.issueIdxs,
+        selector: redactText(getCssSelector(it.el)),
+        tag: it.el.tagName.toLowerCase(),
+        est: { role: getEffectiveRole(it.el), name: getAccessibleName(it.el) || "" }
+      }))
+    };
+  }
+
   // --- v15.2 observed focus trace ------------------------------------------
   // Records where focus actually goes while the auditor presses Tab, and flags
   // focus that lands on hidden, off-screen or covered elements, jumps backwards
   // in reading order, or drops to the page body.
-  const focusTrace = { on: false, events: [], els: [], prev: null, lastKey: null, lastKeyAt: 0 };
+  const focusTrace = { on: false, events: [], els: [], raw: [], prev: null, lastKey: null, lastKeyAt: 0 };
   function traceKey(e) { if (e.key === "Tab") { focusTrace.lastKey = e.shiftKey ? "Shift+Tab" : "Tab"; focusTrace.lastKeyAt = Date.now(); } }
   function traceFocus(e) {
     const el = (e.composedPath && e.composedPath()[0]) || e.target;
@@ -4163,9 +4704,12 @@
     if (via === "Tab" && prev && prev.isConnected && !prev.contains(el) && !el.contains(prev) && (prev.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING)) flags.push("backwards");
     focusTrace.prev = el;
     focusTrace.els.push(el);
+    let est = "";
+    try { est = generateSrScript(el, srStyle) || ""; } catch (err) {}
+    focusTrace.raw.push(est);
     focusTrace.events.push({
-      step: focusTrace.events.length + 1, at: new Date().toISOString(), via,
-      role: getEffectiveRole(el), name: redactText(getAccessibleName(el) || ""), selector: redactText(getCssSelector(el)),
+      step: focusTrace.events.length + 1, at: new Date().toISOString(), t: Date.now(), via, sr: redactPageText(est),
+      role: getEffectiveRole(el), name: redactLevel === "strict" ? (getAccessibleName(el) ? "[text]" : "") : redactText(getAccessibleName(el) || ""), selector: redactText(getCssSelector(el)),
       flags
     });
   }
@@ -4178,8 +4722,9 @@
         const last = focusTrace.events[focusTrace.events.length - 1];
         if (last && last.flags.includes("lost")) return;
         focusTrace.els.push(document.body);
+        focusTrace.raw.push("");
         focusTrace.prev = null;
-        focusTrace.events.push({ step: focusTrace.events.length + 1, at: new Date().toISOString(), via: Date.now() - focusTrace.lastKeyAt < 600 ? focusTrace.lastKey : "mouse or script", role: "document", name: "(page body)", selector: "body", flags: ["lost"] });
+        focusTrace.events.push({ step: focusTrace.events.length + 1, at: new Date().toISOString(), t: Date.now(), sr: "", via: Date.now() - focusTrace.lastKeyAt < 600 ? focusTrace.lastKey : "mouse or script", role: "document", name: "(page body)", selector: "body", flags: ["lost"] });
       }
     }, 80);
   }
@@ -4195,7 +4740,7 @@
       document.removeEventListener("focusin", traceFocus, true);
       document.removeEventListener("focusout", traceBlur, true);
     } else if (cmd === "clear") {
-      focusTrace.events = []; focusTrace.els = []; focusTrace.prev = null;
+      focusTrace.events = []; focusTrace.els = []; focusTrace.raw = []; focusTrace.prev = null;
     } else if (cmd === "highlight") {
       const el = focusTrace.els[idx];
       clearOverlays();
@@ -4207,8 +4752,44 @@
     return { on: focusTrace.on, events: focusTrace.events };
   }
 
+  // --- v15.3 NVDA speech pairing --------------------------------------------
+  // Pairs what NVDA actually spoke (captured by the A11yLens NVDA add-on and
+  // relayed by the native bridge) with each recorded focus step, by time, and
+  // scores how close the A11yLens estimate was. Both texts follow redaction.
+  function srTokens(s) { return String(s || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean); }
+  function srScore(a, b) {
+    const A = srTokens(a), B = srTokens(b);
+    if (!A.length && !B.length) return 1;
+    if (!A.length || !B.length) return 0;
+    const bag = new Map(); B.forEach(w => bag.set(w, (bag.get(w) || 0) + 1));
+    let hit = 0; A.forEach(w => { const n = bag.get(w); if (n) { hit++; bag.set(w, n - 1); } });
+    return (2 * hit) / (A.length + B.length);
+  }
+  function nvdaCompare(utterances) {
+    const ev = focusTrace.events, out = [];
+    const utt = (utterances || []).filter(u => u && typeof u.text === "string" && isFinite(u.t)).sort((a, b) => a.t - b.t);
+    for (let i = 0; i < ev.length; i++) {
+      const start = (ev[i].t || 0) - 300;
+      const end = i + 1 < ev.length ? (ev[i + 1].t || 0) - 300 : (ev[i].t || 0) + 3000;
+      const spokenRaw = utt.filter(u => u.t >= start && u.t < end).map(u => u.text.trim()).filter(Boolean).join(" | ");
+      const est = focusTrace.raw[i] || "";
+      const score = spokenRaw ? srScore(est, spokenRaw) : 0;
+      out.push({
+        step: ev[i].step, role: ev[i].role, selector: ev[i].selector,
+        estimate: ev[i].sr || "", spoken: redactPageText(spokenRaw),
+        score: Math.round(score * 100),
+        status: !spokenRaw ? "Nothing spoken" : score >= 0.6 ? "Match" : score >= 0.3 ? "Partial" : "Differs"
+      });
+    }
+    return { ok: true, pairs: out, utterances: utt.length };
+  }
+
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     ensureHelperStyles();
+    if (msg.type === "NVDA_COMPARE") { sendResponse(nvdaCompare(msg.utterances)); return true; }
+    if (msg.type === "GET_PRIVACY_STATE") { sendResponse({ redactLevel, autoScan: autoScanAllowed, origin: location.origin, lastAutoAt }); return true; }
+    if (msg.type === "AX_PREPARE") { sendResponse(axPrepare(msg.limit)); return true; }
+    if (msg.type === "AX_CLEANUP") { document.querySelectorAll("[data-a11ylens-v]").forEach(n => n.removeAttribute("data-a11ylens-v")); sendResponse({ ok: true }); return true; }
     if (msg.type === "FOCUS_TRACE") { sendResponse(focusTraceCommand(msg.cmd, msg.idx)); return true; }
     if (msg.type === "RUN_AUDIT") sendResponse(runAudit());
     else if (msg.type === "HIGHLIGHT") {
@@ -4219,12 +4800,14 @@
         drawFocusBox(el, "#dc2626", "rgba(220,38,38,0.14)", `Issue #${msg.idx + 1}`);
       }
       if (msg.hideUiForShot) {
+        applyShotRedaction(el);
         if (dockHost) dockHost.style.visibility = "hidden";
         if (srBar) srBar.style.visibility = "hidden";
         if (inspectHost) inspectHost.style.visibility = "hidden";
       }
       sendResponse({ ok: true });
     } else if (msg.type === "RESTORE_UI_AFTER_SHOT") {
+      removeShotRedaction();
       if (dockHost) dockHost.style.visibility = "visible";
       if (srBar) srBar.style.visibility = "visible";
       if (inspectHost) inspectHost.style.visibility = "visible";

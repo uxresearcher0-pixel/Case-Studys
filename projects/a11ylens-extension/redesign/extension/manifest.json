@@ -1,8 +1,12 @@
 {
   "manifest_version": 3,
   "name": "A11yLens",
-  "version": "15.2.0",
+  "version": "15.3.0",
   "description": "Live Click-to-Inspect WCAG 2.2 AA & WAI-ARIA 1.2 Side Panel with one-click Copy for Documentation, Annotated Visual Indicator Screenshots, Screenshot File Paths, Element Locators, and Categorized Exports.",
+  "optional_permissions": [
+    "debugger",
+    "nativeMessaging"
+  ],
   "permissions": [
     "activeTab",
     "scripting",
@@ -64,6 +68,9 @@
         "sidepanel-a11y.js",
         "sidepanel-extras.js",
         "sidepanel-tools.js",
+        "sidepanel-verify.js",
+        "tickets.js",
+        "ax-verify.js",
         "fonts/*",
         "icons/*"
       ],

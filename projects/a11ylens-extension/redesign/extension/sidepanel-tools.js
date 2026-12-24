@@ -35,46 +35,102 @@
   // ---------------------------------------------------------------------------
   // 1. Privacy redaction
   // ---------------------------------------------------------------------------
-  let settings = { redact: false };
-
-  function renderRedact() {
-    const chk = $("redactChk");
-    chk.checked = Boolean(settings.redact);
-    $("redactBadge").hidden = !settings.redact;
-    $("redactNote").textContent = settings.redact
-      ? "On. Query strings, long numbers, email addresses and field values are masked, and screenshots blur form fields. Other on-screen text in screenshots stays visible."
-      : "Off. Findings keep full URLs, element snippets and field values.";
+  let settings = { redactLevel: "standard", sites: {} };
+  let currentOrigin = "";
+  const LEVEL_TEXT = {
+    standard: "Standard. Query strings, long numbers, phone numbers, email addresses and field values are masked, and screenshots blur form fields.",
+    strict: "Strict. Standard masking, plus page text quoted in findings, the screen reader log and the focus path. Screenshots blur all page text except the element being reported.",
+    off: "Off. Findings keep full URLs, element snippets, field values and page text."
+  };
+  function normaliseSettings(v) {
+    const out = Object.assign({ redactLevel: "standard", sites: {} }, v || {});
+    if (!v || !v.redactLevel) out.redactLevel = v && v.redact === false ? "off" : "standard";
+    delete out.redact;
+    out.sites = out.sites || {};
+    return out;
   }
-  $("redactChk").addEventListener("change", async e => {
-    settings.redact = e.target.checked;
+  function effectiveLevel() {
+    const site = settings.sites[currentOrigin] || {};
+    return site.redact || settings.redactLevel;
+  }
+  function renderRedact() {
+    const lvl = effectiveLevel();
+    const site = settings.sites[currentOrigin] || {};
+    $("redactLevelSel").value = settings.redactLevel;
+    $("siteRedactSel").value = site.redact || "";
+    $("siteOriginLabel").textContent = currentOrigin ? currentOrigin.replace(/^https?:\/\//, "") : "this site";
+    $("siteRedactSel").disabled = !currentOrigin;
+    $("autoScanChk").disabled = !currentOrigin;
+    $("autoScanChk").checked = Boolean(site.autoScan);
+    $("autoScanNote").textContent = site.autoScan
+      ? "On for this site. Pages are scanned after they load and after they change, and the count shows on the toolbar button. Other sites are not scanned."
+      : "Off. Pages are scanned only when you press Run deep audit.";
+    $("redactBadge").hidden = lvl === "off";
+    $("redactBadge").textContent = lvl === "strict" ? "Strict redaction" : "Redacted";
+    $("redactNote").textContent = (site.redact ? "This site: " : "") + LEVEL_TEXT[lvl];
+  }
+  async function saveSettings() {
     await storageSet(SETTINGS_KEY, settings);
     renderRedact();
-    if (lastAudit && Boolean(lastAudit.issues && lastAudit.issues[0] && lastAudit.issues[0].redacted) !== settings.redact) {
+    const lvl = effectiveLevel();
+    if (lastAudit && (lastAudit.redactLevel || (lastAudit.issues && lastAudit.issues[0] && lastAudit.issues[0].redacted ? "standard" : "off")) !== lvl) {
       const bar = $("summaryBar");
-      if (bar) bar.textContent = settings.redact
-        ? "Redaction is on. Run the audit again so the findings and exports are masked."
-        : "Redaction is off. Run the audit again to see full URLs and snippets.";
+      if (bar) bar.textContent = `Redaction is now ${lvl}. Run the audit again so the findings and exports match.`;
     }
+  }
+  function siteEntry() { return (settings.sites[currentOrigin] = settings.sites[currentOrigin] || {}); }
+  function pruneSite() { const e = settings.sites[currentOrigin]; if (e && !e.redact && !e.autoScan) delete settings.sites[currentOrigin]; }
+  $("redactLevelSel").addEventListener("change", e => { settings.redactLevel = e.target.value; saveSettings(); });
+  $("siteRedactSel").addEventListener("change", e => {
+    if (!currentOrigin) return;
+    const v = e.target.value;
+    if (v) siteEntry().redact = v; else if (settings.sites[currentOrigin]) delete settings.sites[currentOrigin].redact;
+    pruneSite(); saveSettings();
+  });
+  $("autoScanChk").addEventListener("change", e => {
+    if (!currentOrigin) return;
+    if (e.target.checked) siteEntry().autoScan = true; else if (settings.sites[currentOrigin]) delete settings.sites[currentOrigin].autoScan;
+    pruneSite(); saveSettings();
+  });
+  async function refreshOrigin() {
+    try {
+      const tab = await getActiveTab();
+      const u = tab && tab.url ? new URL(tab.url) : null;
+      currentOrigin = u && /^https?:$/.test(u.protocol) ? u.origin : "";
+    } catch (e) { currentOrigin = ""; }
+    renderRedact();
+  }
+  chrome.tabs.onActivated && chrome.tabs.onActivated.addListener(() => setTimeout(refreshOrigin, 100));
+  chrome.tabs.onUpdated && chrome.tabs.onUpdated.addListener((id, info) => { if (info.url || info.status === "complete") refreshOrigin(); });
+  $("wipeDataBtn").addEventListener("click", async () => {
+    if (!confirm("Delete every saved scan, baseline, journey, guided test result, note and screen reader log from this browser? Privacy and site settings are kept.")) return;
+    const all = await new Promise(res => chrome.storage.local.get(null, res));
+    const keep = new Set([SETTINGS_KEY, "a11ylens_show_pill_on_close"]);
+    await new Promise(res => chrome.storage.local.remove(Object.keys(all).filter(k => !keep.has(k)), res));
+    try { chrome.storage.session && await chrome.storage.session.clear(); } catch (e) {}
+    try { Object.keys(localStorage).filter(k => /^a11ylens/i.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    location.reload();
   });
   // Mask a value on the panel side too (axe-core targets, journey data).
   function maskText(v) {
-    if (!settings.redact || typeof v !== "string") return v;
+    if (effectiveLevel() === "off" || typeof v !== "string") return v;
     return v.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]").replace(/\d{5,}/g, "NNN");
+  }
+  function privacyLine() {
+    const lvl = (lastAudit && lastAudit.redactLevel) || effectiveLevel();
+    return `Privacy: redaction ${lvl} at scan time. ${LEVEL_TEXT[lvl] || ""} A11yLens keeps everything in this browser and sends nothing to a server.`;
   }
 
   // ---------------------------------------------------------------------------
   // 2. Toolbar badge
   // ---------------------------------------------------------------------------
   async function setBadge(audit) {
-    if (!chrome.action || !chrome.action.setBadgeText) return;
     try {
       const tab = await getActiveTab();
-      if (!tab || !tab.id) return;
-      const n = (audit && audit.issues ? audit.issues.length : 0);
-      await chrome.action.setBadgeBackgroundColor({ tabId: tab.id, color: "#4F6476" });
-      if (chrome.action.setBadgeTextColor) await chrome.action.setBadgeTextColor({ tabId: tab.id, color: "#FFFFFF" });
-      await chrome.action.setBadgeText({ tabId: tab.id, text: n > 999 ? "999+" : String(n) });
-      await chrome.action.setTitle({ tabId: tab.id, title: `A11yLens: ${n} findings on this page (last scan)` });
+      if (!tab || !tab.id || !audit) return;
+      const sev = { critical: 0, serious: 0, moderate: 0, minor: 0 };
+      (audit.issues || []).forEach(i => { if (sev[i.severity] !== undefined) sev[i.severity]++; });
+      await chrome.runtime.sendMessage({ type: "SET_FINDING_BADGE", tabId: tab.id, count: (audit.issues || []).length, sev });
     } catch (e) {}
   }
 
@@ -126,6 +182,7 @@
       scannedAt: lastAudit.timestamp, addedAt: new Date().toISOString(),
       health: (lastAudit.analytics || {}).healthScore,
       redacted: Boolean(lastAudit.issues && lastAudit.issues[0] && lastAudit.issues[0].redacted),
+      redactLevel: lastAudit.redactLevel || "",
       issues: (lastAudit.issues || []).map(slim)
     };
     const at = journey.pages.findIndex(p => p.key === key);
@@ -183,20 +240,24 @@
       <h2>Issues across the journey</h2>
       <table border="1" cellspacing="0" cellpadding="4"><thead><tr><th${th}>Pages</th><th${th}>Found on</th><th${th}>Severity</th><th${th}>WCAG</th><th${th}>Category</th><th${th}>Rule</th><th${th}>Summary</th><th${th}>Verdict</th><th${th}>Selector</th></tr></thead><tbody>${issueRows}</tbody></table>`;
   }
-  const JOURNEY_NOTE = "Automated findings need manual review. They do not establish WCAG conformance on their own.";
+  const JOURNEY_NOTE_BASE = "Automated findings need manual review. They do not establish WCAG conformance on their own.";
+  function journeyNote() {
+    const lv = [...new Set(journey.pages.map(p => p.redactLevel || (p.redacted ? "standard" : "off")))];
+    return `${JOURNEY_NOTE_BASE} Privacy: redaction ${lv.join(" / ") || "unknown"} at scan time; A11yLens keeps everything in this browser and sends nothing to a server.`;
+  }
   function exportJourneyHtml() {
     const host = journey.pages[0] ? hostOf(journey.pages[0].url) : "site";
     const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>A11yLens journey report — ${escapeHtml(host)}</title>
       <style>body{font-family:system-ui,sans-serif;color:#222;margin:24px;line-height:1.45}table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0 24px}th,td{border:1px solid #ccd;padding:6px 8px;text-align:left;vertical-align:top}th{background:#2f4a63;color:#fff}code{font-size:12px;overflow-wrap:anywhere}h1{margin-bottom:4px}</style></head>
       <body><h1>A11yLens — Journey report</h1>
       <p>Started ${escapeHtml(fmtDate(journey.startedAt))} · exported ${escapeHtml(fmtDate(new Date().toISOString()))}${journey.pages.some(p => p.redacted) ? " · private data redacted" : ""}</p>
-      <p>${JOURNEY_NOTE}</p>${journeyTablesHtml(false)}</body></html>`;
+      <p>${escapeHtml(journeyNote())}</p>${journeyTablesHtml(false)}</body></html>`;
     download(`a11ylens_${host}_journey.html`, html, "text/html;charset=utf-8");
   }
   function exportJourneyXls() {
     const host = journey.pages[0] ? hostOf(journey.pages[0].url) : "site";
     const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body>
-      <h1>A11yLens — Journey report (${escapeHtml(host)})</h1><p>${JOURNEY_NOTE}</p>${journeyTablesHtml(true)}</body></html>`;
+      <h1>A11yLens — Journey report (${escapeHtml(host)})</h1><p>${escapeHtml(journeyNote())}</p>${journeyTablesHtml(true)}</body></html>`;
     download(`a11ylens_${host}_journey.xls`, "\uFEFF" + html, "application/vnd.ms-excel;charset=utf-8;");
   }
   function exportJourneyCsv() {
@@ -204,7 +265,7 @@
     const st = journeyStats();
     const out = [];
     out.push(csvCell("A11YLENS — JOURNEY REPORT"));
-    out.push(csvCell(JOURNEY_NOTE));
+    out.push(csvCell(journeyNote()));
     out.push([csvCell("Pages"), journey.pages.length, csvCell("Findings"), st.total, csvCell("Unique issues"), st.unique, csvCell("Repeated on 2+ pages"), st.repeated].join(","));
     out.push("");
     out.push(["#", "Title", "Route", "Findings", "Critical", "Serious", "Moderate", "Minor", "Health", "Scanned"].map(csvCell).join(","));
@@ -477,7 +538,7 @@
   // ---------------------------------------------------------------------------
   function htmlSection(forExcel) {
     const th = forExcel ? ' style="background:#1E3A8A;color:#fff;"' : "";
-    let out = "";
+    let out = `<h2>Privacy</h2><p>${escapeHtml(privacyLine())}</p>`;
     if (axeResult && lastAudit && axeResult.url === lastAudit.url) {
       const rows = axeResult.axeOnly.map(x => `<tr><td>${escapeHtml(x.impact || "")}</td><td>${escapeHtml(x.id)}</td><td>${escapeHtml(x.help)}</td><td>${escapeHtml(x.wcag)}</td><td><code>${escapeHtml(x.target)}</code></td></tr>`).join("");
       out += `<h2>Cross-check with axe-core ${escapeHtml(axeResult.axeVersion)}</h2>
@@ -492,7 +553,7 @@
     return out;
   }
   function csvSection() {
-    const out = [];
+    const out = [csvCell(privacyLine()), ""];
     if (axeResult && lastAudit && axeResult.url === lastAudit.url) {
       out.push(csvCell(`CROSS-CHECK WITH AXE-CORE ${axeResult.axeVersion}`));
       out.push([csvCell("Both tools"), axeResult.bothTools, csvCell("A11yLens only"), axeResult.a11ylensOnly, csvCell("axe-core only"), axeResult.axeOnly.length].join(","));
@@ -512,6 +573,7 @@
   function jsonExtras() {
     return {
       redacted: Boolean(lastAudit && lastAudit.issues && lastAudit.issues[0] && lastAudit.issues[0].redacted),
+      privacy: { redactLevel: (lastAudit && lastAudit.redactLevel) || effectiveLevel(), note: privacyLine() },
       crossCheck: axeResult && lastAudit && axeResult.url === lastAudit.url ? axeResult : null,
       focusTrace: traceForExport()
     };
@@ -532,7 +594,7 @@
     ex.csvSection = () => [...baseCsv(), ...csvSection()];
     ex.htmlSection = forExcel => baseHtml(forExcel) + htmlSection(forExcel);
   }
-  window.A11yTools = { jsonExtras, maskText };
+  window.A11yTools = { jsonExtras, maskText, privacyLine, effectiveLevel, getSettings: () => settings, saveSettings: async patch => { Object.assign(settings, patch); await storageSet(SETTINGS_KEY, settings); } };
 
   $("journeyAddBtn").addEventListener("click", addToJourney);
   $("journeyClearBtn").addEventListener("click", clearJourney);
@@ -541,10 +603,10 @@
   $("journeyHtmlBtn").addEventListener("click", exportJourneyHtml);
   $("axeRunBtn").addEventListener("click", runAxe);
 
-  Promise.all([storageGet(SETTINGS_KEY, { redact: false }), storageGet(JOURNEY_KEY, { startedAt: null, pages: [] })]).then(([s, j]) => {
-    settings = Object.assign({ redact: false }, s);
+  Promise.all([storageGet(SETTINGS_KEY, null), storageGet(JOURNEY_KEY, { startedAt: null, pages: [] })]).then(([s, j]) => {
+    settings = normaliseSettings(s);
     journey = Object.assign({ startedAt: null, pages: [] }, j);
-    renderRedact();
+    refreshOrigin();
     renderJourney();
     if (lastAudit) onAudit(lastAudit);
     sendToTab({ type: "FOCUS_TRACE", cmd: "get" }).then(st => {

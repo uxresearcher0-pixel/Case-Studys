@@ -1,0 +1,105 @@
+{
+  "instructions": "A11yLens accessibility audits. Use audit_url for a page you can reach by URL (dev server, staging), then list_findings, get_finding and markdown_tickets. After fixing code, run audit_url again to confirm. Use live_* tools only when the user says their browser is sharing A11yLens. Automated findings need manual review and don't establish WCAG conformance on their own.",
+  "audit": {
+    "ms": 1487,
+    "auditId": "a1",
+    "count": 29,
+    "bySeverity": {
+      "critical": 1,
+      "serious": 16,
+      "moderate": 9,
+      "minor": 3
+    },
+    "redactLevel": "standard",
+    "leaks": false
+  },
+  "criticals": [
+    "3 aria-required-attr: role=\"slider\" Missing Required State (aria-valuenow)"
+  ],
+  "finding0Keys": [
+    "idx",
+    "ruleId",
+    "standard",
+    "pour",
+    "category",
+    "summary",
+    "description",
+    "wcag",
+    "level",
+    "severity",
+    "confidence",
+    "verdict",
+    "vpatImpact",
+    "explanation"
+  ],
+  "ticketsHead": "# Accessibility findings: Ward intake – Jane Doe NNN\n\n- **URL:** http://127.0.0.1:8766/index.html\n- **Scanned:** 2026-12-24T05:12:02.646Z\n- **Findings:** 29 (first 2 listed)\n- **Privacy:** redaction standard at scan time.\n\n> Automated findings from A11yLens. They need manual review and do not establish WCAG conformance on their own.\n\n### 1. [CRITICAL] role=\"slider\" Missing Required State (aria-valuenow)\n\n- **WCAG:** 4.1.2 (Level A) · WAI-ARIA 1.2 / axe-core / Carbon",
+  "crossCheck": {
+    "axeVersion": "4.10.2",
+    "both": 9,
+    "axeOnly": 5,
+    "lensOnly": 22,
+    "axeOnlyRules": [
+      "listitem",
+      "meta-viewport"
+    ],
+    "note": "4 A11yLens findings have page-level or redacted selectors and can't be matched by element."
+  },
+  "axTree": {
+    "checked": 41,
+    "counts": {
+      "Match": 38,
+      "Role and name differ": 1,
+      "Close match": 1,
+      "Name differs": 1
+    },
+    "confirmations": [
+      "4: Confirmed by accessibility tree",
+      "12: Confirmed by accessibility tree"
+    ],
+    "sampleDiff": [
+      {
+        "selector": "div",
+        "status": "Role and name differ",
+        "estimate": {
+          "role": "option",
+          "name": "Orphan option"
+        },
+        "chrome": {
+          "role": "generic",
+          "name": "",
+          "ignored": false
+        },
+        "issueIdxs": [
+          13
+        ]
+      },
+      {
+        "selector": "video",
+        "status": "Name differs",
+        "estimate": {
+          "role": "video",
+          "name": ""
+        },
+        "chrome": {
+          "role": "Video",
+          "name": "Unable to play media.",
+          "ignored": false
+        },
+        "issueIdxs": [
+          21
+        ]
+      }
+    ]
+  },
+  "strict": {
+    "redactLevel": "strict",
+    "janeDoe": false,
+    "title": "[text]"
+  },
+  "rejectsFileUrl": true,
+  "liveWithoutBridge": {
+    "isError": true,
+    "text": "The analyst's browser isn't sharing A11yLens. Ask them to turn on \"Allow AI agents\" in the A11yLens panel (needs the A11yLens bridge install"
+  },
+  "pass": true
+}

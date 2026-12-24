@@ -621,3 +621,21 @@ select { cursor: pointer; }
 .trace-via { flex-shrink: 0; color: var(--muted); }
 .trace-flags { display: flex; gap: 4px; flex-wrap: wrap; padding: 0 8px 6px 36px; }
 .trace-flag { background: var(--ser-bg); color: var(--ser-ink); border: 1px solid var(--ser); }
+
+/* ---- v15.3: privacy group ---- */
+.privacy-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: var(--text-2); }
+.privacy-row label { min-width: 0; overflow-wrap: anywhere; }
+.privacy-row select { min-height: 28px; font-size: 12px; padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text); max-width: 60%; }
+.privacy-row select:disabled { opacity: 0.6; }
+
+/* ---- v15.3: verification, NVDA, agents ---- */
+.ax-pill.ax-ok { background: var(--pass-bg); color: var(--pass-ink); }
+.ax-pill.ax-warn { background: var(--ser-bg); color: var(--ser-ink); }
+.ax-chip { display: inline-block; margin: 2px 4px 2px 0; font-size: 12px; }
+.table-scroll { overflow-x: auto; max-width: 100%; }
+.ax-table { border-collapse: collapse; width: 100%; font-size: 12px; margin: 8px 0; }
+.ax-table caption { text-align: left; font-weight: 700; padding: 4px 0; color: var(--text-2); }
+.ax-table th, .ax-table td { border: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.ax-table th { background: var(--surface-2); }
+.retest-badge.is-live { background: var(--pass-bg); color: var(--pass-ink); }
+.copy-ticket-btn { min-height: 24px; }

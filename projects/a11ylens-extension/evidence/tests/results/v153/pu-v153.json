@@ -1,0 +1,101 @@
+{
+  "errors": [],
+  "home": {
+    "total": 172,
+    "redactLevel": "standard",
+    "url": "https://pu.edu.bd/",
+    "v153": [
+      "auto-moving-content | 2.2.2 | serious | Needs Review | Carousel Moves on Its Own With No Pause Control (<div#clubsSwiper4> \"PU CLUB\nBusiness Club – Bizbox\n",
+      "auto-moving-content | 2.2.2 | serious | Needs Review | Carousel Moves on Its Own With No Pause Control (<div> \"Professor Dr. Mir Mohammad Azad\n\nDean, S\")",
+      "auto-moving-content | 2.2.2 | serious | Needs Review | Carousel Moves on Its Own With No Pause Control (<div#alumniSwiperW> \"Sabira Benzir\n\nMSc Student, Sa",
+      "auto-moving-content | 2.2.2 | serious | Needs Review | Carousel Moves on Its Own With No Pause Control (<div>)",
+      "auto-moving-content | 2.2.2 | serious | Needs Review | Carousel Moves on Its Own With No Pause Control (<div#chairmanCarousel> \"LEADERSHIP MESSAGE\nMessage ",
+      "video-captions | 1.2.2 | serious | Needs Review | Video Has No Caption Track (<video>)",
+      "focus-obscured-sticky | 2.4.11 | moderate | Needs Review | Sticky Header (61px) May Cover Focused Elements"
+    ],
+    "targetSize": [
+      "span.swiper-pagination-bullet.swiper-pagination-bullet-active | Undersized Target Fails 24px Spacing (8×8px; clearance 4.0px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (8×8px; clearance 4.0px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (8×8px; clearance 4.0px of 12px)",
+      "button | Undersized Target Fails 24px Spacing (10×10px; clearance 8.0px of 12px)",
+      "button | Undersized Target Fails 24px Spacing (10×10px; clearance 8.0px of 12px)",
+      "button.active | Undersized Target Fails 24px Spacing (12×12px; clearance 8.0px of 12px)",
+      "span.swiper-pagination-bullet.swiper-pagination-bullet-active | Undersized Target Fails 24px Spacing (22×7px; clearance 10.5px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (7×7px; clearance 3.0px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (7×7px; clearance 3.0px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (7×7px; clearance 3.0px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (7×7px; clearance 3.0px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (7×7px; clearance 3.0px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (7×7px; clearance 3.0px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (7×7px; clearance 3.0px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (7×7px; clearance 3.0px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (7×7px; clearance 3.0px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (7×7px; clearance 3.0px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (7×7px; clearance 3.0px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (7×7px; clearance 3.0px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (7×7px; clearance 3.0px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (7×7px; clearance 3.0px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (7×7px; clearance 3.0px of 12px)",
+      "span.swiper-pagination-bullet.swiper-pagination-bullet-active | Undersized Target Fails 24px Spacing (22×7px; clearance 10.5px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (7×7px; clearance 3.0px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (7×7px; clearance 3.0px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (7×7px; clearance 3.0px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (7×7px; clearance 3.0px of 12px)",
+      "span.swiper-pagination-bullet | Undersized Target Fails 24px Spacing (7×7px; clearance 3.0px of 12px)"
+    ],
+    "extra": {
+      "widgetPatternIssues": 5,
+      "moreCriteriaIssues": 2,
+      "carouselsSeenMoving": 5
+    },
+    "wcagSet": [
+      "1.2.2",
+      "1.3.1",
+      "1.3.5",
+      "1.4.11",
+      "1.4.13",
+      "1.4.3",
+      "2.2.2",
+      "2.4.1",
+      "2.4.11",
+      "2.4.4",
+      "2.5.8",
+      "3.3.2",
+      "4.1.2"
+    ]
+  },
+  "crossCheck": "65 agree · 0 axe only | axe-core 4.10.2 found 64 problems across 4 rules.\n\nBoth tools\n65\nA11yLens only\n107\naxe only\n0\n\n\"Both tools\" counts A11yLens findings on the same element as an axe-core result. A11yLens-only findings are often checks axe doesn't run (screen reader cues, focus watching, component patterns); axe-only items are worth checking by hand. Each finding's cross-check status is included in the exports.",
+  "ax": {
+    "checked": 300,
+    "counts": {
+      "Match": 282,
+      "Close match": 8,
+      "Name differs": 10
+    },
+    "confirmed": 6,
+    "contradicted": 0,
+    "ms": 827,
+    "contradictions": [],
+    "diffs": [
+      "a.facility-card | Close match | link \" Modern Library A well-stocked library with thousands of books, journals and digital resources available 24/7. Le",
+      "a.facility-card | Close match | link \" Computer Lab State-of-the-art computer laboratories equipped with latest hardware and software technologies. Lea",
+      "a.facility-card | Close match | link \" Sports Complex Indoor and outdoor sports facilities for cricket, football, basketball and other sports activitie",
+      "a.facility-card | Close match | link \" Medical Center On-campus medical facilities with qualified doctors providing healthcare for students and staff. ",
+      "a.facility-card | Close match | link \" Transport Service University bus service covering major routes of Dhaka city for safe and convenient travel. Lea",
+      "a.facility-card | Close match | link \" Student Clubs Explore and engage in various student clubs to enhance your skills, hobbies and leadership abiliti",
+      "a.facility-card | Close match | link \" Annual Festivals Colorful festivals, cultural programs and celebrations that bring students, faculty and alumni ",
+      "a.facility-card | Close match | link \" Laboratories State-of-the-art laboratories across CSE, EEE and Civil Engineering departments. Learn More \"",
+      "#mainNavbar | Name differs | A11yLens estimated \"About\nAdmissions\nAdministration\nAcademics\nCampus\nResearch\nInternational\nFacilities\nArchive Presidenc",
+      "a.club-card-w | Name differs | A11yLens estimated \"PU CLUB\nBusiness Club – Bizbox Business Club – Bizbox\"; Chrome exposes \"Business Club – Bizbox PU CL",
+      "a.club-card-w | Name differs | A11yLens estimated \"PU CLUB\nPU Cultural Club (PUCC) PU Cultural Club (PUCC)\"; Chrome exposes \"PU Cultural Club (PUCC) PU",
+      "a.club-card-w | Name differs | A11yLens estimated \"PU CLUB\nPU Programming Club PU Programming Club\"; Chrome exposes \"PU Programming Club PU CLUB PU Pro",
+      "a.club-card-w | Name differs | A11yLens estimated \"PU CLUB\nPU AI Club PU AI Club\"; Chrome exposes \"PU AI Club PU CLUB PU AI Club\".",
+      "a.club-card-w | Name differs | A11yLens estimated \"PU CLUB\nPU English Language Club PU English Language Club\"; Chrome exposes \"PU English Language Club",
+      "a.club-card-w | Name differs | A11yLens estimated \"PU CLUB\nPU Games and Sports Club PU Games and Sports Club\"; Chrome exposes \"PU Games and Sports Club",
+      "a.club-card-w | Name differs | A11yLens estimated \"PU CLUB\nPU Photographic Society PU Photographic Society\"; Chrome exposes \"PU Photographic Society PU",
+      "a.club-card-w | Name differs | A11yLens estimated \"PU CLUB\nPU Social Services Club PU Social Services Club\"; Chrome exposes \"PU Social Services Club PU",
+      "a.club-card-w | Name differs | A11yLens estimated \"PU CLUB\nPublic Speaking Forum Public Speaking Forum\"; Chrome exposes \"Public Speaking Forum PU CLUB "
+    ]
+  },
+  "cleanup": 0
+}

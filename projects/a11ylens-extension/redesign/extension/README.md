@@ -9,6 +9,37 @@ This build keeps every v15 feature and changes only the interface:
 
 Load it from `chrome://extensions`: turn on Developer mode, choose Load unpacked, and select this folder.
 
+## Added in v15.3 (2026-12-24)
+v15.3 adds screen reader verification, stronger privacy, more component checks, passive scanning and AI agent automation. Everything is written from scratch for A11yLens.
+
+**Privacy on by default** (Privacy group under Click to inspect):
+- Redaction is now **Standard** unless you change it. Standard masks query strings, runs of 5 or more digits, phone numbers, email addresses and field values, keeps only opening tags in snippets, and blurs form fields in screenshots.
+- **Strict** also replaces page text quoted in findings, the screen reader log and the focus path with `[text]`, sets the page title to `[text]`, and blurs all page text and images in screenshots except the element being reported.
+- **Per site:** choose a different level for the current site (for example Off on a public site, Strict on a records system). Settings are stored as `a11ylens_settings_v1.sites[origin]`.
+- Every export (Excel, CSV, HTML, JSON, Markdown, journey and NVDA reports) states the redaction level used at scan time and that nothing leaves the browser.
+- **Delete saved data** removes stored scans, baselines, journeys, guided-test notes and the screen reader log; privacy and site settings are kept.
+
+**Screen reader verification**, two tiers (SR log tab):
+- **Accessibility tree check.** Compares the A11yLens estimate (role and name) for up to 300 elements, starting with every finding, against Chrome's own accessibility tree through `chrome.debugger`. Results: Match, Close match, Name differs, Role differs, Hidden from AT, Not exposed as a control. Missing-name findings are marked *Confirmed* or *Contradicted by accessibility tree* on the issue card and in exports. Icon-font characters (private-use glyphs) count as no name. Needs the optional `debugger` permission, asked for on first use. Chrome shows its "is debugging this browser" bar while the check runs, and A11yLens detaches straight after. Shadow DOM isn't covered.
+- **NVDA speech** (Windows). With the A11yLens NVDA add-on and the A11yLens bridge installed (see `../bridge/README.md`), press Start capture, Tab through the page, then Stop and compare. Each focus step shows the A11yLens estimate next to what NVDA actually said, with a match score. Speech is only recorded while capture is on, the speech file is deleted when capture stops, and the raw speech isn't kept once compared. Needs the optional `nativeMessaging` permission.
+- The screen reader bar and log remain an estimate; these two tiers are how to check it.
+
+**New automated checks** (`content.js`, rules 25–26; 74 rules across 32 WCAG criteria, up from 53 rules and 20 criteria):
+- **Widget patterns (WAI-ARIA APG):** comboboxes without a name, `aria-expanded` or a popup reference; listboxes without a name or options; options and menu items outside their parent role; menus with no menu items; accordion and disclosure toggles without `aria-expanded`, keyboard focus or a button role, or with a broken `aria-controls`; sliders and spinbuttons without a value, name or focus; tree items with children but no `aria-expanded`.
+- **More WCAG 2.2 criteria:** carousels seen changing slides with no user input and no pause control (2.2.2, Needs Review); message boxes that aren't live regions (4.1.3); meta refresh (2.2.1); viewports that block zoom (1.4.4); autoplaying sound (1.4.2); videos without a caption track (1.2.2); invalid fields without a linked error, or styled as invalid without `aria-invalid` (3.3.1); selects that navigate on change (3.2.2); sign-in fields that block paste (3.3.8); sticky headers that may cover focus (2.4.11); instructions that rely on colour, shape or position (1.3.3); actions on pointer down (2.5.2); stylesheets that lock orientation (1.3.4).
+- A new finding is skipped only when the same element already has a finding for the same criterion.
+- **Target size fix (2.5.8):** the spacing test now also checks the 24 px circles of neighbouring small targets, so rows of carousel dots are reported. On pu.edu.bd this closed the 8 axe-core-only findings from v15.2.
+
+**Passive scanning** (Privacy group, "Scan this site automatically"):
+- Off by default and set per site. On an allowed site A11yLens scans after the page loads and after content or state changes (at most once every 5 seconds, only while the tab is visible) and shows the finding count on the toolbar button. The badge colour shows the most severe finding, and its tooltip gives the breakdown.
+
+**AI agents** (Issues tab, "AI agents"):
+- **Markdown tickets:** "Copy ticket" on every issue card, and a Markdown export of all findings, for GitHub, GitLab, Jira or a coding agent.
+- **MCP server** (`../mcp-server/`): lets Claude Code, Cursor or any MCP client run A11yLens headlessly on a URL (`audit_url`, `list_findings`, `get_finding`, `markdown_tickets`, `cross_check_axe`, `verify_accessibility_tree`).
+- **Live bridge:** turn on "Allow AI agents" and the same MCP server can use the analyst's open tab (`live_*` tools), including signed-in pages. The bridge listens on 127.0.0.1 only, needs a per-session token stored for the current user, accepts eight read-only commands and logs each one in the panel. Turning the switch off closes the port.
+
+**Untested here:** the NVDA add-on was tested with stub NVDA modules on Linux, not in NVDA on Windows. The Windows registry step of the bridge installer hasn't been run.
+
 ## Added in v15.2 (2026-12-24)
 These close gaps found when comparing A11yLens with another accessibility extension. Everything is written from scratch for A11yLens.
 
