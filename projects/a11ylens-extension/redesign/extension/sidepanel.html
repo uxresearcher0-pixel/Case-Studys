@@ -25,7 +25,7 @@
     </div>
     <div class="target-strip" id="targetStrip">
       <span class="target-route" id="targetRoute" title="Page being audited">🌐 Ready to inspect active tab</span>
-      <span class="badge-version">v15.1</span>
+      <span id="redactBadge" class="badge-redact" hidden>Redacted</span>
     </div>
   </header>
 
@@ -58,7 +58,7 @@
           </label>
         </div>
         <div class="sr-bar">
-          <label class="sr-toggle switch"><input type="checkbox" id="srEnableChk" /> <span>Live screen reader bar</span></label>
+          <label class="sr-toggle switch"><input type="checkbox" id="srEnableChk" /> <span>Screen reader preview (estimated)</span></label>
           <div class="sr-bar-opts">
             <select id="srStyleSel" aria-label="Screen reader style">
               <option value="NVDA">NVDA style</option>
@@ -66,6 +66,12 @@
             </select>
             <label class="sr-toggle switch"><input type="checkbox" id="srSpeakChk" /> <span>Speak</span></label>
           </div>
+        </div>
+        <div class="privacy-bar">
+          <label class="sr-toggle switch" title="Mask private data in findings, exports and screenshots">
+            <input type="checkbox" id="redactChk" aria-describedby="redactNote" /> <span>Redact private data</span>
+          </label>
+          <p id="redactNote" class="privacy-note">Off. Findings keep full URLs, element snippets and field values.</p>
         </div>
       </section>
 
@@ -88,6 +94,7 @@
       <button class="tab" role="tab" id="tab-srlog" aria-controls="view-srlog" aria-selected="false" tabindex="-1" data-tab="srlog">SR log</button>
       <button class="tab" role="tab" id="tab-traverse" aria-controls="view-traverse" aria-selected="false" tabindex="-1" data-tab="traverse">Keyboard</button>
       <button class="tab" role="tab" id="tab-headings" aria-controls="view-headings" aria-selected="false" tabindex="-1" data-tab="headings">Headings</button>
+      <button class="tab" role="tab" id="tab-contrast" aria-controls="view-contrast" aria-selected="false" tabindex="-1" data-tab="contrast">Contrast</button>
       <button class="tab" role="tab" id="tab-assessment" aria-controls="view-assessment" aria-selected="false" tabindex="-1" data-tab="assessment">Checklist</button>
     </div>
 
@@ -139,6 +146,26 @@
           </div>
           <div id="retestResult"></div>
         </details>
+        <details id="journeyPanel" class="retest-panel">
+          <summary class="retest-title">Journey <span id="journeyBadge" class="retest-badge">0 pages</span></summary>
+          <p class="retest-note">Add each page's scan to build one report for a whole user journey. An issue that repeats on several pages is listed once, with the pages it appears on.</p>
+          <div class="btn-row">
+            <button id="journeyAddBtn" class="btn btn-secondary" type="button" disabled>Add this scan</button>
+            <button id="journeyClearBtn" class="btn btn-secondary" type="button" disabled>Clear journey</button>
+          </div>
+          <div class="btn-row" role="group" aria-label="Export journey report">
+            <button id="journeyXlsBtn" class="btn btn-secondary" type="button" disabled>Excel</button>
+            <button id="journeyCsvBtn" class="btn btn-secondary" type="button" disabled>CSV</button>
+            <button id="journeyHtmlBtn" class="btn btn-secondary" type="button" disabled>HTML</button>
+          </div>
+          <ul id="journeyList" class="journey-list" aria-label="Pages in this journey"></ul>
+        </details>
+        <details id="axePanel" class="retest-panel">
+          <summary class="retest-title">Cross-check <span id="axeBadge" class="retest-badge">not run</span></summary>
+          <p class="retest-note">Run axe-core on the same page and compare. Findings both tools report are more likely to be real; the rest need a closer look.</p>
+          <div class="btn-row"><button id="axeRunBtn" class="btn btn-secondary" type="button" disabled>Run axe-core</button></div>
+          <div id="axeResult" aria-live="polite"></div>
+        </details>
         <div id="categoryChipsBar" class="chips-bar" hidden role="group" aria-label="Filter by category"></div>
       </div>
       <div id="liveInspectPanel" class="live-inspect-panel" hidden aria-live="polite"></div>
@@ -178,6 +205,18 @@
 
     <!-- Keyboard -->
     <section id="view-traverse" class="tab-view" role="tabpanel" aria-labelledby="tab-traverse" hidden>
+      <section class="trace-box" aria-labelledby="traceHeading">
+        <h2 id="traceHeading" class="deck-title">Record the real focus path</h2>
+        <p class="retest-note">Start recording, click into the page and press Tab through it. A11yLens lists where focus actually goes and flags steps that land on hidden, off-screen or covered elements, jump backwards, or drop to the page body.</p>
+        <div class="btn-row">
+          <button id="traceStartBtn" class="btn btn-primary" type="button">Start recording</button>
+          <button id="traceStopBtn" class="btn btn-secondary" type="button" disabled>Stop</button>
+          <button id="traceClearBtn" class="btn btn-secondary" type="button">Clear</button>
+        </div>
+        <p id="traceSummary" class="retest-note" role="status">Not recording.</p>
+        <ol id="traceList" class="trace-list" aria-label="Recorded focus steps"></ol>
+      </section>
+      <h2 class="deck-title trace-sub">Estimated tab order</h2>
       <div class="traverse-controls">
         <button id="prevStopBtn" class="btn btn-secondary" type="button"><span aria-hidden="true">←</span> Previous</button>
         <span id="stopStatus" class="stop-status" aria-live="polite">Step 0 / 0</span>
@@ -191,6 +230,38 @@
       <ul id="headingList" class="list" aria-label="Page heading outline"></ul>
     </section>
 
+    <!-- Contrast -->
+    <section id="view-contrast" class="tab-view" role="tabpanel" aria-labelledby="tab-contrast" hidden>
+      <p class="exp">Check any two colours against WCAG 2.2. Type a hex value, use the colour well, or pick a colour from the screen.</p>
+      <div class="cc-grid">
+        <div class="cc-field">
+          <label for="ccFg" class="cc-lbl">Text or foreground</label>
+          <div class="cc-row">
+            <input type="color" id="ccFgWell" class="cc-well" value="#6f8aa0" aria-label="Foreground colour well" />
+            <input type="text" id="ccFg" class="cc-hex" value="#6F8AA0" spellcheck="false" autocomplete="off" inputmode="text" />
+            <button id="ccFgPick" class="btn btn-secondary cc-pick" type="button" aria-label="Pick foreground colour from the screen">Pick</button>
+          </div>
+        </div>
+        <div class="cc-field">
+          <label for="ccBg" class="cc-lbl">Background</label>
+          <div class="cc-row">
+            <input type="color" id="ccBgWell" class="cc-well" value="#fbfbfc" aria-label="Background colour well" />
+            <input type="text" id="ccBg" class="cc-hex" value="#FBFBFC" spellcheck="false" autocomplete="off" inputmode="text" />
+            <button id="ccBgPick" class="btn btn-secondary cc-pick" type="button" aria-label="Pick background colour from the screen">Pick</button>
+          </div>
+        </div>
+        <div class="btn-row"><button id="ccSwapBtn" class="btn btn-secondary" type="button">Swap colours</button></div>
+      </div>
+      <div id="ccPreview" class="cc-preview" aria-hidden="true">
+        <p class="cc-sample">Regular text, 16 px</p>
+        <p class="cc-sample cc-large">Large text, 24 px</p>
+        <span class="cc-chip">Field or icon edge</span>
+      </div>
+      <p id="ccRatio" class="cc-ratio" role="status"></p>
+      <ul id="ccResults" class="cc-results" aria-label="WCAG results"></ul>
+      <p id="ccFix" class="cc-fix"></p>
+    </section>
+
     <!-- Checklist -->
     <section id="view-assessment" class="tab-view" role="tabpanel" aria-labelledby="tab-assessment" hidden>
       <p class="exp">Guided manual tests for what automated checks can't confirm. Open the steps, record Pass, Fail or N/A, and add notes. Results are saved for <code id="guidedPage">this page</code> and included in every export.</p>
@@ -201,6 +272,7 @@
 
   <script src="sidepanel.js"></script>
   <script src="sidepanel-extras.js"></script>
+  <script src="sidepanel-tools.js"></script>
   <script src="sidepanel-a11y.js"></script>
 </body>
 </html>

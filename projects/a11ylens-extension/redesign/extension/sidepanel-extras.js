@@ -432,6 +432,7 @@
       guidedTests: guidedRows(),
       retest: diffForExport()
     };
+    if (window.A11yTools) Object.assign(payload, window.A11yTools.jsonExtras());
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

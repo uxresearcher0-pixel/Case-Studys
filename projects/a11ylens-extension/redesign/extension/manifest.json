@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "A11yLens \u2014 Live Inspect, Doc Copy & Categorized Side Panel",
-  "version": "15.1.0",
+  "name": "A11yLens",
+  "version": "15.2.0",
   "description": "Live Click-to-Inspect WCAG 2.2 AA & WAI-ARIA 1.2 Side Panel with one-click Copy for Documentation, Annotated Visual Indicator Screenshots, Screenshot File Paths, Element Locators, and Categorized Exports.",
   "permissions": [
     "activeTab",
@@ -63,6 +63,7 @@
         "sidepanel.js",
         "sidepanel-a11y.js",
         "sidepanel-extras.js",
+        "sidepanel-tools.js",
         "fonts/*",
         "icons/*"
       ],

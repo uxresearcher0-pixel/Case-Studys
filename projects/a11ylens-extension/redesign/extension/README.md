@@ -1,4 +1,4 @@
-# A11yLens v15.1 — UI refresh (redesign build)
+# A11yLens — UI refresh (redesign build)
 
 This build keeps every v15 feature and changes only the interface:
 - A soft neutral palette with a dusty-blue accent, plus light and dark themes.
@@ -8,6 +8,35 @@ This build keeps every v15 feature and changes only the interface:
 - Fonts: Atkinson Hyperlegible Next and JetBrains Mono (SIL OFL, see `fonts/`).
 
 Load it from `chrome://extensions`: turn on Developer mode, choose Load unpacked, and select this folder.
+
+## Added in v15.2 (2026-12-24)
+These close gaps found when comparing A11yLens with another accessibility extension. Everything is written from scratch for A11yLens.
+
+**Privacy redaction** (switch under Click to inspect, off by default):
+- Findings and exports drop query strings from URLs (hash routes such as `#/records` stay). Runs of 5 or more digits become `NNN` and email addresses become `[email]`. This applies to summaries, selectors, root causes, fix examples, page titles and screen reader scripts.
+- Element snippets keep only the opening tag, without `value`, `title`, `placeholder` or `aria-valuetext`. Field values in screen reader scripts read `[redacted]`.
+- Screenshots blur text fields, selects, text areas, `contenteditable` regions and anything marked `data-private` or `data-phi`.
+- **Limits:** other text on screen (names in tables, headings) still shows in screenshots. Short numbers and names inside summaries are not masked. Run the scan again after switching it on.
+
+**New automated checks** (`content.js`, rules 22–24):
+- **Data tables:** sortable headers without `aria-sort` (1.3.1, Needs Review); sort headers that only work with a mouse (2.1.1); rows that open on click with no link or button inside (2.1.1); row checkboxes that all share one name (2.4.6).
+- **Date pickers:** calendar icons that can't be reached with the keyboard (2.1.1, Needs Review: typing a date may be a full alternative); calendar buttons without `aria-haspopup` or `aria-expanded` (4.1.2); date fields that don't state the format (3.3.2).
+- **Custom dropdowns and tabs:** Bootstrap, Select2, Chosen, Tom Select and Choices toggles missing `aria-expanded`, focus or a role (4.1.2, 2.1.1); tablists with no selected tab or more than one, broken `aria-controls`, or every tab as a Tab stop; Bootstrap tab toggles without tab roles.
+- **Content on hover or focus (1.4.13):** tooltip triggers that can't take focus; `:hover` rules that reveal content with no matching `:focus` or `:focus-within` rule (Needs Review); visible tooltips not linked with `aria-describedby`.
+- **Label in Name (2.5.3):** controls whose `aria-label` or `aria-labelledby` name doesn't contain the visible label.
+- To avoid duplicates, an element already reported by an earlier rule (for example rule 10, clickable elements without a role) isn't reported again here.
+
+**New panel tools** (`sidepanel-tools.js`):
+- **Journey:** add each page's scan to build one report for a whole flow. It exports as Excel, CSV or HTML, and an issue found on several pages is listed once with the pages it appears on. It's saved in `chrome.storage.local`, up to 30 pages.
+- **Cross-check with axe-core:** runs the bundled axe-core 4.10.2 (`vendor/axe.min.js`, MPL-2.0, see `vendor/LICENSE-axe-core.txt`) on the same page. It shows findings both tools report, A11yLens only, and axe only. Each finding's status is added to the exports.
+- **Contrast tab:** checks any two colours against 1.4.3, 1.4.6 and 1.4.11, and suggests the nearest passing foreground. The Pick buttons use the browser's EyeDropper where it's available. Contrast findings have an "Open in contrast checker" button.
+- **Focus path recording** (Keyboard tab): press Tab through the page while recording. Each step shows the role, name and key, and is flagged when focus lands on a hidden, off-screen or covered element, jumps backwards, or drops to the page body. Click a step to highlight it. The recording is included in the exports.
+- **Toolbar badge:** shows the number of findings from the last scan on that tab.
+- The screen reader bar is now labelled "Screen reader preview (estimated)". It is A11yLens's estimate of what a screen reader might say, not output from NVDA, JAWS or VoiceOver.
+
+**Name:** the extension is now called just "A11yLens". Version numbers are gone from the panel header, report headings and export file names (for example `a11ylens_categorized_audit.csv`). The version is kept in `manifest.json` only.
+
+**Not included:** a bridge to a real screen reader, an MCP server, and Markdown ticket export.
 
 ## Added in v15.1 (2026-12-22)
 These came out of a side-by-side review against a colleague's extension. They are written from scratch for A11yLens.

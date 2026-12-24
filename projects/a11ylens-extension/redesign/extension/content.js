@@ -29,6 +29,52 @@
     });
   } catch (e) {}
 
+  // --- v15.2 privacy redaction ---------------------------------------------
+  // When on, URLs lose their query string, long numbers and email addresses are
+  // masked, element snippets keep only the opening tag without values, and
+  // screenshots blur form fields. Set from the side panel (a11ylens_settings_v1).
+  let redactMode = false;
+  try {
+    chrome.storage.local.get(["a11ylens_settings_v1"], (res) => {
+      redactMode = Boolean(res.a11ylens_settings_v1 && res.a11ylens_settings_v1.redact);
+    });
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === "local" && changes.a11ylens_settings_v1) {
+        const v = changes.a11ylens_settings_v1.newValue;
+        redactMode = Boolean(v && v.redact);
+      }
+    });
+  } catch (e) {}
+  function redactText(v) {
+    if (!redactMode || typeof v !== "string") return v;
+    return v
+      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]")
+      .replace(/\d{5,}/g, "NNN");
+  }
+  function redactUrl(u) {
+    if (!redactMode) return u;
+    try {
+      const x = new URL(u);
+      const hashRoute = x.hash && x.hash.startsWith("#/") ? x.hash.split("?")[0] : "";
+      return redactText(x.origin + x.pathname + hashRoute);
+    } catch (e) { return redactText(String(u || "")); }
+  }
+  function pageHref() { return redactUrl(location.href); }
+  function pageRoute() {
+    const full = (location.pathname || "/") + (location.search || "") + (location.hash || "");
+    if (!redactMode) return full;
+    const hashRoute = location.hash && location.hash.startsWith("#/") ? location.hash.split("?")[0] : "";
+    return redactText((location.pathname || "/") + hashRoute);
+  }
+  function redactSnippet(el) {
+    const html = (el && el.outerHTML) || "";
+    if (!redactMode) return html.slice(0, 240);
+    const open = (html.match(/^<[^>]*>/) || [""])[0]
+      .replace(/\s(value|data-value|title|placeholder|aria-valuetext)="[^"]*"/gi, "")
+      .replace(/\shref="([^"?#]*)[^"]*"/gi, ' href="$1"');
+    return redactText(open).slice(0, 240);
+  }
+
   function saveSrHistory() {
     try {
       chrome.storage.local.set({ a11ylens_sr_history: srHistory.slice(0, 250) });
@@ -62,6 +108,12 @@
         word-spacing: 0.16em !important;
       }
       html.__a11ylens_spacing__ p { margin-bottom: 2em !important; }
+      html.__a11ylens_redact_shot__ input:not([type=button]):not([type=submit]):not([type=reset]):not([type=checkbox]):not([type=radio]),
+      html.__a11ylens_redact_shot__ textarea,
+      html.__a11ylens_redact_shot__ select,
+      html.__a11ylens_redact_shot__ [contenteditable="true"],
+      html.__a11ylens_redact_shot__ [data-private],
+      html.__a11ylens_redact_shot__ [data-phi] { filter: blur(6px) !important; }
     `;
     document.head.appendChild(st);
   }
@@ -556,7 +608,7 @@
     if (el.getAttribute("aria-current")) states.push(`current (${el.getAttribute("aria-current")})`);
 
     if ((el.tagName === "INPUT" && !["checkbox", "radio", "button", "submit", "reset"].includes((el.type || "").toLowerCase())) || el.tagName === "TEXTAREA") {
-      if (el.value) states.push(`value "${el.value.slice(0, 40)}"`);
+      if (el.value) states.push(redactMode ? `value "[redacted]"` : `value "${el.value.slice(0, 40)}"`);
       else states.push("blank");
     }
     if (el.tagName === "SELECT" && el.selectedOptions && el.selectedOptions[0]) {
@@ -585,7 +637,7 @@
 
     out.push({
       time: new Date().toLocaleTimeString(),
-      url: location.href,
+      url: pageHref(),
       style: useStyle,
       selector: "document <title>",
       srCategory: "Document & Landmarks",
@@ -610,7 +662,7 @@
         const prefix = (lmName.source !== "textContent" && lmName.name) ? `${lmName.name} ` : "";
         out.push({
           time: new Date().toLocaleTimeString(),
-          url: location.href,
+          url: pageHref(),
           style: useStyle,
           selector: getCssSelector(node),
           srCategory: "Document & Landmarks",
@@ -622,7 +674,7 @@
         const items = [...node.children].filter(c => c.tagName === "LI" || c.getAttribute("role") === "listitem");
         out.push({
           time: new Date().toLocaleTimeString(),
-          url: location.href,
+          url: pageHref(),
           style: useStyle,
           selector: getCssSelector(node),
           srCategory: "Lists & Tables",
@@ -631,7 +683,7 @@
         items.forEach(walk);
         out.push({
           time: new Date().toLocaleTimeString(),
-          url: location.href,
+          url: pageHref(),
           style: useStyle,
           selector: getCssSelector(node),
           srCategory: "Lists & Tables",
@@ -646,7 +698,7 @@
         if (line) {
           out.push({
             time: new Date().toLocaleTimeString(),
-            url: location.href,
+            url: pageHref(),
             style: useStyle,
             selector: getCssSelector(node),
             srCategory: classifySrCategory(line, role),
@@ -662,7 +714,7 @@
         if (txt) {
           out.push({
             time: new Date().toLocaleTimeString(),
-            url: location.href,
+            url: pageHref(),
             style: useStyle,
             selector: getCssSelector(node),
             srCategory: "Warnings (Clickable / Unlabeled)",
@@ -739,12 +791,12 @@
     const badge = document.getElementById("__a11ylens_sr_badge__");
     const txt = document.getElementById("__a11ylens_sr_text__");
     const cnt = document.getElementById("__a11ylens_sr_count__");
-    if (badge) badge.textContent = `${srStyle} SCRIPT`;
+    if (badge) badge.textContent = `${srStyle} STYLE · ESTIMATED`;
     if (txt) txt.textContent = text;
 
     srHistory.unshift({
       time: new Date().toLocaleTimeString(),
-      url: location.href,
+      url: pageHref(),
       style: srStyle,
       selector: getCssSelector(el),
       srCategory: classifySrCategory(text, getEffectiveRole(el)),
@@ -783,11 +835,11 @@
         : "";
       const badge = document.getElementById("__a11ylens_sr_badge__");
       const txt = document.getElementById("__a11ylens_sr_text__");
-      if (badge) badge.textContent = `${srStyle} PAGE TITLE`;
+      if (badge) badge.textContent = `${srStyle} STYLE · ESTIMATED · PAGE TITLE`;
       if (txt) txt.textContent = docTitleText + h1Text;
       srHistory.unshift({
         time: new Date().toLocaleTimeString(),
-        url: location.href,
+        url: pageHref(),
         style: srStyle,
         selector: "document <title>",
         srCategory: "Document & Landmarks",
@@ -912,30 +964,31 @@
         standard: data.standard || "WCAG 2.2 / axe-core",
         pour: data.pour || "Robust",
         category: data.category || "ARIA & Semantics",
-        summary: data.summary,
-        description: data.description,
+        summary: redactText(data.summary),
+        description: redactText(data.description),
         wcag: data.wcag,
         level: data.level,
         severity: data.severity,
         confidence: data.confidence || "High",
         verdict: data.verdict,
         vpatImpact: data.vpatImpact || (data.verdict.includes("Valid") ? `Downgrades WCAG ${data.wcag} to Partially Supports` : `Advisory — Does not downgrade VPAT`),
-        explanation: data.explanation,
-        rootCause: data.rootCause || data.description,
-        ariaFix: data.ariaFix,
+        explanation: redactText(data.explanation),
+        rootCause: redactText(data.rootCause || data.description),
+        ariaFix: redactText(data.ariaFix),
         colorMeta: data.colorMeta || null,
-        srScript: generateSrScript(targetEl, srStyle),
+        srScript: redactText(generateSrScript(targetEl, srStyle)),
         srImpact: Boolean(data.srImpact),
-        pageUrl: location.href,
-        routePath: (location.pathname || "/") + (location.search || "") + (location.hash || ""),
-        pageTitle: document.title || "Untitled Page",
+        pageUrl: pageHref(),
+        routePath: pageRoute(),
+        pageTitle: redactText(document.title || "Untitled Page"),
         uiRegion: getUiRegion(targetEl),
         uiLocation: getUiLocation(targetEl),
-        selector: getCssSelector(targetEl),
-        uniqueSelector: getUniqueSelector(targetEl),
-        xpath: getXPath(targetEl),
-        domPath: getDomPath(targetEl),
-        snippet: (targetEl.outerHTML || "").slice(0, 240),
+        selector: redactText(getCssSelector(targetEl)),
+        uniqueSelector: redactText(getUniqueSelector(targetEl)),
+        xpath: redactText(getXPath(targetEl)),
+        domPath: redactText(getDomPath(targetEl)),
+        snippet: redactSnippet(targetEl),
+        redacted: redactMode,
         shadowHost: data.shadowHost || null
       });
     }
@@ -2159,7 +2212,329 @@
         ariaFix: fill(`// ${t.f}\nconst trigger = document.activeElement;\ndialog.showModal();\n// …on close:\ndialog.close();\ntrigger.focus();`)
       });
     }
+    // 22. Complex widgets: data tables, date pickers, custom dropdowns and tabs (v15.2)
+    const v152Counts = { component: 0, tooltip: 0, labelInName: 0 };
+    const KB_FOCUSABLE = "a[href], button, input:not([type='hidden']), select, textarea, summary, [tabindex]:not([tabindex='-1']), [contenteditable='true']";
+    const isKbFocusable = el => !!el && el.matches(KB_FOCUSABLE) && !el.disabled;
+    const hasKbInside = el => !!el.querySelector(KB_FOCUSABLE);
+    const alreadyFlagged = el => elementsMap.includes(el);
+    const textOf = el => (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim();
+    const addComponent = (el, data) => { if (v152Counts.component >= 60) return; v152Counts.component++; addIssue(el, data); };
+
+    for (const table of document.querySelectorAll("table, [role='grid'], [role='table']")) {
+      if (isOwnUiNode(table) || !isVisible(table)) continue;
+      const headers = [...table.querySelectorAll("th, [role='columnheader']")].filter(isVisible);
+      const sortable = headers.filter(th => th.hasAttribute("aria-sort") || /\bsort/i.test(th.className + " " + [...th.querySelectorAll("*")].map(n => typeof n.className === "string" ? n.className : "").join(" ")) || th.hasAttribute("data-sort") || th.hasAttribute("data-sortable") || hasOwnClickableCue(th).clickable);
+      if (sortable.length) {
+        if (!headers.some(th => th.hasAttribute("aria-sort"))) {
+          addComponent(sortable[0], {
+            ruleId: "table-sort-state",
+            standard: "WCAG 2.2 SC 1.3.1 / WAI-ARIA APG Sortable Table",
+            pour: "Perceivable", category: "Tables & Grids",
+            summary: `Sortable Table Doesn't Expose Its Sort Order (${sortable.length} sortable column${sortable.length > 1 ? "s" : ""})`,
+            description: "These column headers look sortable, but no header has aria-sort, so screen reader users can't tell which column is sorted or in which direction.",
+            wcag: "1.3.1", level: "A", severity: "moderate", verdict: "Needs Review", srImpact: true,
+            rootCause: `Found sort cues (class names, data-sort or click handlers) on: ${sortable.slice(0, 4).map(th => `"${textOf(th).slice(0, 24)}"`).join(", ")}. None of the ${headers.length} headers sets aria-sort. If the table really sorts, the current state must be exposed.`,
+            explanation: "Sighted users see an arrow on the sorted column; screen reader users only hear it when aria-sort is set.",
+            ariaFix: `<th aria-sort="ascending">\n  <button type="button">Name</button>\n</th>\n<!-- Set aria-sort only on the column that is currently sorted -->`
+          });
+        }
+        for (const th of sortable) {
+          if (isKbFocusable(th) || hasKbInside(th) || !hasOwnClickableCue(th).clickable) continue;
+          addComponent(th, {
+            ruleId: "table-sort-keyboard",
+            standard: "WCAG 2.2 SC 2.1.1",
+            pour: "Operable", category: "Tables & Grids",
+            summary: `Sort Control Works With a Mouse Only ("${textOf(th).slice(0, 30)}")`,
+            description: "This column header sorts the table when clicked, but it isn't a button and can't be reached with the keyboard.",
+            wcag: "2.1.1", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+            rootCause: `The header has ${hasOwnClickableCue(th).reason} and no focusable control inside it.`,
+            explanation: "Keyboard users can't sort the table if the sort trigger isn't focusable.",
+            ariaFix: `<th aria-sort="none">\n  <button type="button">${textOf(th).slice(0, 30) || "Column"}</button>\n</th>`
+          });
+        }
+      }
+      let rowFlags = 0;
+      for (const tr of table.querySelectorAll("tbody tr, [role='row']")) {
+        if (rowFlags >= 3) break;
+        if (!isVisible(tr) || alreadyFlagged(tr)) continue;
+        const cue = hasOwnClickableCue(tr);
+        if (!cue.clickable || isKbFocusable(tr) || tr.querySelector("a[href], button, [role='button'], [role='link']")) continue;
+        rowFlags++;
+        addComponent(tr, {
+          ruleId: "table-row-clickable",
+          standard: "WCAG 2.2 SC 2.1.1 / 4.1.2",
+          pour: "Operable", category: "Tables & Grids",
+          summary: `Table Row Opens on Click Only ("${textOf(tr).slice(0, 34)}")`,
+          description: "The whole row reacts to a mouse click, but there's no link or button in it that keyboard and screen reader users can use.",
+          wcag: "2.1.1", level: "A", severity: "serious", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+          rootCause: `Row has ${cue.reason}, no tabindex and no link or button inside.`,
+          explanation: "Keyboard users can't open the record, and screen readers announce the row as plain text.",
+          ariaFix: `<!-- Put a real link on the row's main cell -->\n<td><a href="/records/123">${textOf(tr.cells && tr.cells[0] ? tr.cells[0] : tr).slice(0, 24) || "Open record"}</a></td>`
+        });
+      }
+      const rowControls = [...table.querySelectorAll("tbody input[type='checkbox'], tbody input[type='radio'], tbody [role='checkbox'], tbody [role='radio']")].filter(isVisible);
+      if (rowControls.length >= 2) {
+        const names = rowControls.map(c => getAccessibleName(c).toLowerCase());
+        const counts = names.reduce((m, n) => (n ? m.set(n, (m.get(n) || 0) + 1) : m), new Map());
+        const [dupName, dupCount] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0] || ["", 0];
+        if (dupCount >= 2) {
+          const first = rowControls[names.indexOf(dupName)];
+          addComponent(first, {
+            ruleId: "table-row-control-context",
+            standard: "WCAG 2.2 SC 2.4.6 / 1.3.1",
+            pour: "Understandable", category: "Tables & Grids",
+            summary: `${dupCount} Row Selectors Share the Name "${dupName.slice(0, 30)}"`,
+            description: "Each row's checkbox or radio has the same name, so screen reader users can't tell which row they're selecting.",
+            wcag: "2.4.6", level: "AA", severity: "moderate", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+            rootCause: `${dupCount} of ${rowControls.length} row controls in this table are named "${dupName.slice(0, 40)}". Names should include the row's identifying cell.`,
+            explanation: "Hearing 'Select, checkbox' ten times gives no clue which record each one belongs to.",
+            ariaFix: `<input type="checkbox" id="sel-1" aria-labelledby="sel-1-lbl name-1">\n<span id="sel-1-lbl" hidden>Select</span>\n<td id="name-1">Jane Doe</td>`
+          });
+        }
+      }
+    }
+
+    const DATE_TOKENS = new Set(["date", "dob", "birth", "birthday", "birthdate", "datepicker", "calendar", "dtpicker"]);
+    const looksLikeDate = v => String(v).replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().split(/[^a-z0-9]+/).some(t => DATE_TOKENS.has(t));
+    let dateFlags = 0;
+    for (const inp of document.querySelectorAll("input")) {
+      if (dateFlags >= 8 || !isVisible(inp) || isOwnUiNode(inp)) continue;
+      const type = (inp.getAttribute("type") || "text").toLowerCase();
+      const hint = [inp.id, inp.name, typeof inp.className === "string" ? inp.className : "", inp.getAttribute("placeholder") || "", inp.getAttribute("data-provide") || ""].join(" ");
+      const isDate = type === "date" || (type === "text" && looksLikeDate(hint));
+      if (!isDate) continue;
+      const wrap = (inp.parentElement && inp.parentElement.closest(".input-group, .date, .datepicker, .form-group, .field, td, li")) || inp.parentElement;
+      const trigger = wrap && [...wrap.querySelectorAll("button, a, span, i, svg, img, [role='button']")].find(n => n !== inp && isVisible(n) && /calendar|date|picker|cal\b|cal-|input-group-text|input-group-addon/i.test((typeof n.className === "string" ? n.className : (n.getAttribute && n.getAttribute("class")) || "") + " " + (n.getAttribute("aria-label") || "") + " " + (n.getAttribute("title") || "")));
+      if (trigger) {
+        const btn = trigger.closest("button, a[href], [role='button'], [tabindex]") || trigger;
+        if (!isKbFocusable(btn)) {
+          if (!alreadyFlagged(btn)) {
+            dateFlags++;
+            addComponent(btn, {
+              ruleId: "datepicker-trigger",
+              standard: "WCAG 2.2 SC 2.1.1 / 4.1.2 / WAI-ARIA APG Date Picker Dialog",
+              pour: "Operable", category: "Forms & Validation",
+              summary: `Calendar Button Can't Be Reached With the Keyboard (next to ${describeNode(inp)})`,
+              description: "The calendar icon beside this date field opens the picker with a mouse, but it isn't a focusable button.",
+              wcag: "2.1.1", level: "A", severity: "serious", verdict: "Needs Review", srImpact: true,
+              rootCause: `Trigger <${btn.tagName.toLowerCase()}> has no button role and no tabindex. Confirm whether typing a date in the field is a full alternative; if not, this fails 2.1.1.`,
+              explanation: "Keyboard users can't open the calendar, and screen readers don't announce that a picker exists.",
+              ariaFix: `<button type="button" aria-label="Choose date" aria-haspopup="dialog">\n  <svg aria-hidden="true">…</svg>\n</button>`
+            });
+          }
+        } else if (isKbFocusable(btn) && !btn.hasAttribute("aria-haspopup") && !btn.hasAttribute("aria-expanded")) {
+          dateFlags++;
+          addComponent(btn, {
+            ruleId: "datepicker-trigger",
+            standard: "WCAG 2.2 SC 4.1.2 / WAI-ARIA APG Date Picker Dialog",
+            pour: "Robust", category: "Forms & Validation",
+            summary: `Calendar Button Doesn't Say It Opens a Picker (${describeNode(btn)})`,
+            description: "This calendar button has no aria-haspopup or aria-expanded, so screen readers don't announce that it opens a date picker.",
+            wcag: "4.1.2", level: "A", severity: "minor", verdict: "Needs Review", srImpact: true,
+            rootCause: "The trigger is focusable but exposes no popup state.",
+            explanation: "Users expect to hear 'opens dialog' or 'collapsed' before a picker appears.",
+            ariaFix: `<button type="button" aria-label="Choose date" aria-haspopup="dialog" aria-expanded="false">…</button>`
+          });
+        }
+      }
+      if (type === "text") {
+        const nm = (getAccessibleName(inp) + " " + [...(inp.getAttribute("aria-describedby") || "").split(/\s+/)].map(id => { const d = id && document.getElementById(id); return d ? textOf(d) : ""; }).join(" ")).toLowerCase();
+        if (!/(dd|mm|yy|yyyy|day|month|year|\d{1,2}\s*[\/.-]\s*\d{1,2})/.test(nm)) {
+          dateFlags++;
+          addComponent(inp, {
+            ruleId: "datepicker-format-hint",
+            standard: "WCAG 2.2 SC 3.3.2",
+            pour: "Understandable", category: "Forms & Validation",
+            summary: `Date Field Doesn't State the Expected Format (${describeNode(inp)})`,
+            description: "The label and description don't say how to type the date (for example DD/MM/YYYY). A placeholder alone disappears once typing starts.",
+            wcag: "3.3.2", level: "A", severity: "minor", verdict: "Needs Review", srImpact: true,
+            rootCause: `Accessible name and description: "${nm.trim().slice(0, 80) || "(none)"}".`,
+            explanation: "People who type dates, including screen reader and voice users, need the format before they start.",
+            ariaFix: `<label for="dob">Date of birth</label>\n<p id="dob-hint">Use DD/MM/YYYY</p>\n<input id="dob" aria-describedby="dob-hint">`
+          });
+        }
+      }
+    }
+
+    let ddFlags = 0;
+    for (const t of document.querySelectorAll("[data-bs-toggle='dropdown'], [data-toggle='dropdown'], .dropdown-toggle, .select2-selection, .chosen-single, .ts-control, .choices__inner, [aria-haspopup='listbox']")) {
+      if (ddFlags >= 8 || !isVisible(t) || isOwnUiNode(t) || alreadyFlagged(t)) continue;
+      const role = getEffectiveRole(t);
+      const missing = [];
+      if (!t.hasAttribute("aria-expanded")) missing.push("aria-expanded");
+      if (!isKbFocusable(t)) missing.push("keyboard focus");
+      if (!/button|combobox|link|menuitem/.test(role)) missing.push("a button or combobox role");
+      if (!missing.length) continue;
+      ddFlags++;
+      addComponent(t, {
+        ruleId: "custom-dropdown-state",
+        standard: "WCAG 2.2 SC 4.1.2 / 2.1.1 / WAI-ARIA APG Combobox",
+        pour: "Robust", category: "ARIA & Screen Reader",
+        summary: `Custom Dropdown Is Missing ${missing.join(", ")} (${describeNode(t)})`,
+        description: "This custom dropdown or select replacement doesn't expose everything assistive technology needs to operate it.",
+        wcag: missing.includes("keyboard focus") ? "2.1.1" : "4.1.2", level: "A",
+        severity: missing.includes("keyboard focus") ? "serious" : "moderate",
+        verdict: missing.includes("aria-expanded") && missing.length === 1 ? "Needs Review" : "Valid (WCAG Confirmed)", srImpact: true,
+        rootCause: `Effective role: ${role || "none"}. Missing: ${missing.join(", ")}. Some libraries add aria-expanded only after the first open, so recheck after opening it once.`,
+        explanation: "Screen reader users need to hear that this opens a list, and whether it's open; keyboard users need to reach it.",
+        ariaFix: `<button type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="opts">Choose…</button>\n<ul id="opts" role="listbox" hidden>…</ul>`
+      });
+    }
+
+    for (const list of document.querySelectorAll("[role='tablist']")) {
+      if (isOwnUiNode(list) || !isVisible(list)) continue;
+      const tabs = [...list.querySelectorAll("[role='tab']")].filter(isVisible);
+      if (!tabs.length) continue;
+      const selected = tabs.filter(t => t.getAttribute("aria-selected") === "true");
+      const problems = [];
+      if (selected.length !== 1) problems.push(`${selected.length} tabs have aria-selected="true" (expected 1)`);
+      const badControls = tabs.filter(t => { const id = t.getAttribute("aria-controls"); const panel = id && document.getElementById(id); return !panel || panel.getAttribute("role") !== "tabpanel"; });
+      if (badControls.length) problems.push(`${badControls.length} tab(s) don't point to a role="tabpanel" with aria-controls`);
+      const tabStops = tabs.filter(t => t.tabIndex >= 0).length;
+      if (tabs.length > 2 && tabStops === tabs.length) problems.push("every tab is a Tab stop (expected one, with arrow keys between tabs)");
+      if (!problems.length) continue;
+      addComponent(list, {
+        ruleId: "tabs-pattern",
+        standard: "WCAG 2.2 SC 4.1.2 / WAI-ARIA APG Tabs",
+        pour: "Robust", category: "ARIA & Screen Reader",
+        summary: `Tab Widget Is Incomplete (${tabs.length} tabs)`,
+        description: "This tablist doesn't follow the tabs pattern fully, so screen reader and keyboard users may not know which tab is active or where its content is.",
+        wcag: "4.1.2", level: "A", severity: selected.length !== 1 ? "serious" : "moderate",
+        verdict: selected.length !== 1 ? "Valid (WCAG Confirmed)" : "Needs Review", srImpact: true,
+        rootCause: problems.join("; ") + ".",
+        explanation: "Screen readers announce 'tab, selected, 2 of 4' only when the roles and states are complete.",
+        ariaFix: `<div role="tablist" aria-label="Sections">\n  <button role="tab" id="t1" aria-selected="true" aria-controls="p1">Overview</button>\n  <button role="tab" id="t2" aria-selected="false" aria-controls="p2" tabindex="-1">Details</button>\n</div>\n<div role="tabpanel" id="p1" aria-labelledby="t1">…</div>`
+      });
+    }
+    let navTabFlags = 0;
+    for (const t of document.querySelectorAll("[data-bs-toggle='tab'], [data-toggle='tab'], [data-bs-toggle='pill'], [data-toggle='pill']")) {
+      if (navTabFlags >= 1 || !isVisible(t) || t.closest("[role='tablist']") || t.getAttribute("role") === "tab") continue;
+      navTabFlags++;
+      const group = t.closest(".nav, ul, ol") || t;
+      addComponent(group, {
+        ruleId: "tabs-pattern",
+        standard: "WCAG 2.2 SC 4.1.2 / WAI-ARIA APG Tabs",
+        pour: "Robust", category: "ARIA & Screen Reader",
+        summary: `Tabs Are Not Exposed as Tabs (${describeNode(group)})`,
+        description: "These controls switch panels like tabs, but have no tab roles, so screen readers announce them as plain links.",
+        wcag: "4.1.2", level: "A", severity: "moderate", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+        rootCause: `Found ${group.querySelectorAll("[data-bs-toggle='tab'], [data-toggle='tab'], [data-bs-toggle='pill'], [data-toggle='pill']").length} toggles with data-*-toggle="tab" and no role="tablist" around them.`,
+        explanation: "Users don't hear which panel is selected or how many tabs there are.",
+        ariaFix: `<ul class="nav nav-tabs" role="tablist">\n  <li role="presentation"><button class="nav-link active" role="tab" aria-selected="true" aria-controls="home" data-bs-toggle="tab">Home</button></li>\n</ul>`
+      });
+    }
+
+    // 23. Content on hover or focus (1.4.13 AA) and mouse-only tooltips (2.1.1 A) (v15.2)
+    const addTooltip = (el, data) => { if (v152Counts.tooltip >= 20) return; v152Counts.tooltip++; addIssue(el, data); };
+    for (const t of document.querySelectorAll("[data-bs-toggle='tooltip'], [data-toggle='tooltip'], [data-tooltip], [data-tippy-content], [data-tip], [data-balloon], [aria-describedby]")) {
+      if (!isVisible(t) || isOwnUiNode(t) || isKbFocusable(t) || hasKbInside(t) || alreadyFlagged(t)) continue;
+      const desc = (t.getAttribute("aria-describedby") || "").split(/\s+/).map(id => id && document.getElementById(id)).find(d => d && d.getAttribute("role") === "tooltip");
+      const isTip = t.matches("[data-bs-toggle='tooltip'], [data-toggle='tooltip'], [data-tooltip], [data-tippy-content], [data-tip], [data-balloon]") || desc;
+      if (!isTip) continue;
+      const tipText = t.getAttribute("data-tooltip") || t.getAttribute("data-tippy-content") || t.getAttribute("data-tip") || t.getAttribute("data-bs-original-title") || t.getAttribute("title") || (desc ? textOf(desc) : "");
+      addTooltip(t, {
+        ruleId: "tooltip-hover-only",
+        standard: "WCAG 2.2 SC 2.1.1 / 1.4.13",
+        pour: "Operable", category: "Keyboard & Focus",
+        summary: `Tooltip Opens on Mouse Hover Only (${describeNode(t)})`,
+        description: "This element shows a tooltip on hover, but it can't receive keyboard focus, so keyboard users never see the tooltip text.",
+        wcag: "2.1.1", level: "A", severity: "moderate", verdict: "Valid (WCAG Confirmed)", srImpact: true,
+        rootCause: `Tooltip text: "${String(tipText).slice(0, 60) || "(set by script)"}". The trigger <${t.tagName.toLowerCase()}> has no tabindex and isn't a control.`,
+        explanation: "Information in a tooltip must also be available to people who don't use a mouse.",
+        ariaFix: `<button type="button" aria-describedby="tip1">i</button>\n<div role="tooltip" id="tip1">${String(tipText).slice(0, 40) || "Help text"}</div>\n/* Show on :hover and :focus-visible; hide on Esc */`
+      });
+    }
+    const focusSelectors = new Set();
+    const hoverRules = [];
+    const walkHover = list => {
+      for (const rule of list) {
+        if (rule.cssRules && !rule.selectorText) { try { walkHover(rule.cssRules); } catch (e) {} continue; }
+        const sel = rule.selectorText || "";
+        if (/:focus/.test(sel)) sel.split(",").forEach(x => focusSelectors.add(x.trim().replace(/:focus(-within|-visible)?/g, ":hover")));
+        if (!/:hover/.test(sel) || hoverRules.length >= 200) continue;
+        const st = rule.style;
+        const reveals = (st.display && st.display !== "none") || st.visibility === "visible" || (st.opacity && parseFloat(st.opacity) > 0.5) || st.maxHeight && st.maxHeight !== "0px" && st.maxHeight !== "0";
+        if (reveals) hoverRules.push(sel);
+      }
+    };
+    for (const sheet of document.styleSheets) { try { walkHover(sheet.cssRules); } catch (e) {} }
+    const hoverSeen = new Set();
+    for (const selText of hoverRules) {
+      for (const part of selText.split(",").map(x => x.trim())) {
+        if (!/:hover\s+\S|:hover\s*>|:hover\s*[+~]/.test(part) || focusSelectors.has(part) || hoverSeen.has(part)) continue;
+        const target = (() => { try { return [...document.querySelectorAll(part.replace(/:hover/g, ""))].find(n => !isOwnUiNode(n)); } catch (e) { return null; } })();
+        const host = (() => { try { return document.querySelector(part.split(":hover")[0].trim() || "body"); } catch (e) { return null; } })();
+        if (!target || !host || isOwnUiNode(host)) continue;
+        hoverSeen.add(part);
+        if (hoverSeen.size > 6) break;
+        addTooltip(host, {
+          ruleId: "hover-content-no-focus",
+          standard: "WCAG 2.2 SC 1.4.13 / 2.1.1",
+          pour: "Perceivable", category: "Keyboard & Focus",
+          summary: `Content Shows on Hover but Not on Keyboard Focus (${part.slice(0, 50)})`,
+          description: "A stylesheet reveals extra content when the pointer is over this element, with no matching :focus or :focus-within rule.",
+          wcag: "1.4.13", level: "AA", severity: "moderate", verdict: "Needs Review", srImpact: false,
+          rootCause: `Rule "${part.slice(0, 110)}" reveals content on hover. No :focus or :focus-within version was found in readable stylesheets; a script may still handle focus, so check by tabbing to it. Also check the content stays open while hovered and closes with Esc.`,
+          explanation: "Keyboard users miss menus and hints that open on hover only, and pointer users lose them if they can't move onto them.",
+          ariaFix: `${part.replace(/:hover/, ":hover")},\n${part.replace(/:hover/, ":focus-within")} {\n  /* same reveal styles */\n}`
+        });
+      }
+      if (hoverSeen.size > 6) break;
+    }
+    const describedIds = new Set([...document.querySelectorAll("[aria-describedby], [aria-labelledby]")].flatMap(n => ((n.getAttribute("aria-describedby") || "") + " " + (n.getAttribute("aria-labelledby") || "")).split(/\s+/)).filter(Boolean));
+    for (const tip of document.querySelectorAll("[role='tooltip']")) {
+      if (!isVisible(tip) || isOwnUiNode(tip) || (tip.id && describedIds.has(tip.id))) continue;
+      addTooltip(tip, {
+        ruleId: "tooltip-not-linked",
+        standard: "WCAG 2.2 SC 1.3.1 / WAI-ARIA APG Tooltip",
+        pour: "Perceivable", category: "ARIA & Screen Reader",
+        summary: `Visible Tooltip Isn't Linked to Its Control ("${textOf(tip).slice(0, 36)}")`,
+        description: "This tooltip is on screen, but no control points to it with aria-describedby, so screen readers don't read it with the control.",
+        wcag: "1.3.1", level: "A", severity: "minor", verdict: "Needs Review", srImpact: true,
+        rootCause: `role="tooltip" ${tip.id ? `id="${tip.id}" ` : "with no id "}is not referenced by any aria-describedby or aria-labelledby.`,
+        explanation: "Screen reader users hear the control without the hint that sighted users see.",
+        ariaFix: `<button aria-describedby="${tip.id || "tip1"}">…</button>\n<div role="tooltip" id="${tip.id || "tip1"}">…</div>`
+      });
+    }
+
+    // 24. Label in Name (2.5.3 A): the accessible name contains the visible label (v15.2)
+    const normName = v => String(v || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+    for (const el of document.querySelectorAll("button, a[href], [role='button'], [role='link'], [role='tab'], [role='menuitem'], input:not([type='hidden']), select, textarea")) {
+      if (v152Counts.labelInName >= 20) break;
+      if (!isVisible(el) || isOwnUiNode(el)) continue;
+      const info = getAccessibleNameInfo(el);
+      if (info.source !== "aria-label" && info.source !== "aria-labelledby") continue;
+      let visible = "";
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) {
+        const lbl = (el.id && document.querySelector(`label[for="${CSS.escape(el.id)}"]`)) || el.closest("label");
+        if (lbl) { const c = lbl.cloneNode(true); c.querySelectorAll("input, select, textarea").forEach(n => n.remove()); visible = (c.textContent || "").trim(); }
+        if (!visible && ["button", "submit", "reset"].includes((el.type || "").toLowerCase())) visible = el.value || "";
+      } else {
+        visible = el.innerText || "";
+      }
+      const v = normName(visible), n = normName(info.name);
+      if (v.length < 2 || v.length > 60 || !/\p{L}/u.test(v) || n.includes(v)) continue;
+      const vWords = v.split(" "), overlap = vWords.filter(w => n.split(" ").includes(w)).length;
+      v152Counts.labelInName++;
+      addIssue(el, {
+        ruleId: "label-in-name",
+        standard: "WCAG 2.2 SC 2.5.3",
+        pour: "Operable", category: "Links & Controls",
+        summary: `Visible Label "${visible.trim().slice(0, 28)}" Isn't in the Accessible Name`,
+        description: `The control shows "${visible.trim().slice(0, 40)}" but its ${info.source} gives the name "${info.name.slice(0, 40)}". Speech-input users who say what they see can't activate it.`,
+        wcag: "2.5.3", level: "A", severity: "moderate",
+        verdict: overlap === 0 ? "Valid (WCAG Confirmed)" : "Needs Review", srImpact: true,
+        rootCause: `Visible text: "${visible.trim().slice(0, 60)}". Accessible name from ${info.source}: "${info.name.slice(0, 60)}". ${overlap === 0 ? "No words in common." : `${overlap} of ${vWords.length} visible words appear in the name; the name should contain the visible label, ideally at the start.`}`,
+        explanation: "Voice control users say the label they can see. If the name differs, the command doesn't work, and screen reader users hear something different from what is shown.",
+        ariaFix: `<!-- Start the name with the visible text, or remove the aria-label -->\n<${el.tagName.toLowerCase()} aria-label="${visible.trim().slice(0, 30)}${info.name ? " – " + info.name.slice(0, 20) : ""}">${visible.trim().slice(0, 30)}</${el.tagName.toLowerCase()}>`
+      });
+    }
+
     const extraChecks = {
+      componentIssues: v152Counts.component,
+      tooltipIssues: v152Counts.tooltip,
+      labelInNameIssues: v152Counts.labelInName,
       shadowRootsScanned: shadowRoots.length,
       cssSheetsSkipped,
       focusRulesChecked,
@@ -2208,9 +2583,9 @@
     lastKnownCount = issues.length;
     updateDockBadge(lastKnownCount);
     return {
-      url: location.href,
-      routePath: (location.pathname || '/') + (location.search || '') + (location.hash || ''),
-      title: document.title,
+      url: pageHref(),
+      routePath: pageRoute(),
+      title: redactText(document.title),
       timestamp: new Date().toISOString(),
       analytics: {
         domNodesScanned: allNodes.length,
@@ -2762,7 +3137,7 @@
       .replace(/^\/+|\/+$/g, "")
       .replace(/[^a-zA-Z0-9]+/g, "-")
       .slice(0, 28) || "home";
-    const selSlug = String(metrics.uniqueSelector || metrics.tagName || "element")
+    const selSlug = String(redactText(metrics.uniqueSelector || metrics.tagName || "element"))
       .replace(/[^a-zA-Z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "")
       .slice(0, 30) || "el";
@@ -2959,6 +3334,7 @@
     if (srBar) srBar.style.visibility = "hidden";
     if (overlayContainer) overlayContainer.style.visibility = "hidden";
 
+    if (redactMode) { ensureHelperStyles(); document.documentElement.classList.add("__a11ylens_redact_shot__"); }
     // Wait one paint cycle so overlays disappear cleanly before captureVisibleTab
     await new Promise(r => requestAnimationFrame(() => setTimeout(r, 45)));
 
@@ -2973,6 +3349,7 @@
       rawDataUrl = res;
     } catch (e) {}
 
+    document.documentElement.classList.remove("__a11ylens_redact_shot__");
     if (inspectHost) inspectHost.style.visibility = prevInspectVis || "visible";
     if (dockHost) dockHost.style.visibility = prevDockVis || "visible";
     if (srBar) srBar.style.visibility = prevSrVis || "visible";
@@ -3401,8 +3778,8 @@
       width: Math.round(r.width),
       height: Math.round(r.height),
       focusable,
-      pageUrl: location.href,
-      routePath: (location.pathname || "/") + (location.search || "") + (location.hash || ""),
+      pageUrl: pageHref(),
+      routePath: pageRoute(),
       uiRegion: getUiRegion(el),
       uiLocation: getUiLocation(el),
       uniqueSelector: getUniqueSelector(el),
@@ -3762,8 +4139,77 @@
 
   startOverlayWatch();
 
+  // --- v15.2 observed focus trace ------------------------------------------
+  // Records where focus actually goes while the auditor presses Tab, and flags
+  // focus that lands on hidden, off-screen or covered elements, jumps backwards
+  // in reading order, or drops to the page body.
+  const focusTrace = { on: false, events: [], els: [], prev: null, lastKey: null, lastKeyAt: 0 };
+  function traceKey(e) { if (e.key === "Tab") { focusTrace.lastKey = e.shiftKey ? "Shift+Tab" : "Tab"; focusTrace.lastKeyAt = Date.now(); } }
+  function traceFocus(e) {
+    const el = (e.composedPath && e.composedPath()[0]) || e.target;
+    if (!el || el.nodeType !== 1 || isOwnUiNode(el) || focusTrace.events.length >= 300) return;
+    const via = Date.now() - focusTrace.lastKeyAt < 600 ? focusTrace.lastKey : "mouse or script";
+    const r = el.getBoundingClientRect();
+    const flags = [];
+    if (!isVisible(el) || r.width < 1 || r.height < 1) flags.push("hidden");
+    else if (r.bottom <= 0 || r.right <= 0 || r.top >= innerHeight || r.left >= innerWidth) flags.push("offscreen");
+    else {
+      const cx = Math.min(innerWidth - 1, Math.max(0, r.left + Math.min(r.width / 2, 12)));
+      const cy = Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2));
+      const top = document.elementFromPoint(cx, cy);
+      if (top && top !== el && !el.contains(top) && !top.contains(el) && !isOwnUiNode(top) && !(top.closest && top.closest("label") && top.closest("label").contains(el))) flags.push("covered");
+    }
+    const prev = focusTrace.prev;
+    if (via === "Tab" && prev && prev.isConnected && !prev.contains(el) && !el.contains(prev) && (prev.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING)) flags.push("backwards");
+    focusTrace.prev = el;
+    focusTrace.els.push(el);
+    focusTrace.events.push({
+      step: focusTrace.events.length + 1, at: new Date().toISOString(), via,
+      role: getEffectiveRole(el), name: redactText(getAccessibleName(el) || ""), selector: redactText(getCssSelector(el)),
+      flags
+    });
+  }
+  function traceBlur() {
+    if (!focusTrace.on) return;
+    setTimeout(() => {
+      if (!focusTrace.on || focusTrace.events.length >= 300) return;
+      const a = document.activeElement;
+      if ((!a || a === document.body || a === document.documentElement) && document.hasFocus()) {
+        const last = focusTrace.events[focusTrace.events.length - 1];
+        if (last && last.flags.includes("lost")) return;
+        focusTrace.els.push(document.body);
+        focusTrace.prev = null;
+        focusTrace.events.push({ step: focusTrace.events.length + 1, at: new Date().toISOString(), via: Date.now() - focusTrace.lastKeyAt < 600 ? focusTrace.lastKey : "mouse or script", role: "document", name: "(page body)", selector: "body", flags: ["lost"] });
+      }
+    }, 80);
+  }
+  function focusTraceCommand(cmd, idx) {
+    if (cmd === "start" && !focusTrace.on) {
+      focusTrace.on = true;
+      document.addEventListener("keydown", traceKey, true);
+      document.addEventListener("focusin", traceFocus, true);
+      document.addEventListener("focusout", traceBlur, true);
+    } else if (cmd === "stop" && focusTrace.on) {
+      focusTrace.on = false;
+      document.removeEventListener("keydown", traceKey, true);
+      document.removeEventListener("focusin", traceFocus, true);
+      document.removeEventListener("focusout", traceBlur, true);
+    } else if (cmd === "clear") {
+      focusTrace.events = []; focusTrace.els = []; focusTrace.prev = null;
+    } else if (cmd === "highlight") {
+      const el = focusTrace.els[idx];
+      clearOverlays();
+      if (el && el.isConnected && el !== document.body) {
+        el.scrollIntoView({ behavior: "instant", block: "center" });
+        drawFocusBox(el, "#1b365d", "rgba(27,54,93,0.12)", `Focus step ${idx + 1}`);
+      }
+    }
+    return { on: focusTrace.on, events: focusTrace.events };
+  }
+
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     ensureHelperStyles();
+    if (msg.type === "FOCUS_TRACE") { sendResponse(focusTraceCommand(msg.cmd, msg.idx)); return true; }
     if (msg.type === "RUN_AUDIT") sendResponse(runAudit());
     else if (msg.type === "HIGHLIGHT") {
       clearOverlays();

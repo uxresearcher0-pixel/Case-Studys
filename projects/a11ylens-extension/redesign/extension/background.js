@@ -1,4 +1,4 @@
-// A11yLens v15.0 — Background Service Worker (Side Panel, Screenshot Capture & File Path Saver)
+// A11yLens v15.2 — Background Service Worker (Side Panel, Screenshot Capture & File Path Saver)
 
 function configureSidePanelBehavior() {
   if (chrome.sidePanel && chrome.sidePanel.setPanelBehavior) {

@@ -170,3 +170,37 @@ The owner asked to add the ideas listed under "For a11y-extension, from TAC" in 
 - **Portfolio package:** rebuilt `dist/a11ylens-portfolio-upload.zip`. The thumbnail now reads 41 audit rules. Served at `/case-studies/a11ylens/`: no failed requests, fonts loaded, all images rendered, and axe-core reported 0 violations. Not published. (Observed)
 - **Owner decision (2026-12-23):** keep the mention of the comparison with a colleague's extension. Neither the colleague nor the tool is named. (Observed)
 
+
+## 11. v15.2: closing the comparison gaps (2026-12-24)
+The owner asked to close the gaps found in a comparison report against another accessibility extension. All code is written from scratch; nothing was copied from the other extension. The bundled axe-core 4.10.2 is used unchanged under MPL-2.0 (`vendor/`).
+- **What was built:**
+  - privacy redaction;
+  - journey reports across pages;
+  - rules 22–24 (data tables, date pickers, custom dropdowns, tabs, 1.4.13 content on hover or focus, 2.5.3 Label in Name);
+  - an axe-core cross-check;
+  - a contrast checker tab with EyeDropper;
+  - focus path recording;
+  - a toolbar badge;
+  - the screen reader bar relabelled "estimated".
+
+  Details and limits are in the extension README. (Observed)
+- **Not built:** a bridge to a real screen reader, an MCP server, Markdown ticket export, and automatic scanning. (Observed)
+- **Planted-issue page** (`tests/v152-fixture/`, script `tests/v152-test.js`, results `results/v152/v152-results.json`):
+  - 14 v15.2 findings on page 1: 2 sort headers that are mouse-only, a missing `aria-sort`, 3 click-only rows, 3 row checkboxes all named "Select", an unfocusable calendar icon, a date field with no format, a tablist with two selected tabs, a hover-only submenu, an orphan tooltip, and 2 Label in Name mismatches.
+  - The correct versions are not flagged: the sortable table with `aria-sort` and buttons, the linked rows, the named row checkboxes, the appointment field with a format and a proper calendar button, the good tabs, the `:focus-within` menu, and the linked tooltip.
+  - A div dropdown and a hover-only tooltip icon are not reported again by the new rules, because rule 10 already reports them as clickable elements without a role. (Observed)
+- **Redaction:** with it on, the exported audit JSON contained no planted name, email or long number. The URL read `index.html#/records/NNN`, with the query string removed. Every finding carried `redacted: true`. The blur rule for screenshots was present in the page. The screenshot blur itself was not captured in this run. (Observed)
+- **Journey:** two pages added; CSV, Excel and HTML downloaded. The CSV reported 29 findings, 27 unique, and 2 found on both pages (skip link and Label in Name). (Observed)
+- **axe-core cross-check** on page 2: 3 findings from both tools, 3 from A11yLens only, 0 from axe only. Every finding was tagged, and the JSON export included `redacted`, `crossCheck` and `focusTrace`. (Observed)
+- **Contrast tab:** #999999 on white gave 2.84:1 and all five checks failed. The suggested #767676 rechecked at 4.54:1. An invalid hex is marked `aria-invalid`. (Observed)
+- **Focus path:** Tab onto an off-screen link was flagged Off screen. Removing the focused element was flagged Lost. Leaving the page is not flagged, because the page no longer has focus. The Covered flag was not exercised by this test. (Observed / Unknown)
+- **Badge:** the toolbar badge read "22" after the first scan. (Observed)
+- **Name without version (owner request, 2026-12-24):** the extension is now called "A11yLens" in Chrome, the panel header has no version badge, and report headings and export file names no longer carry a version (for example `a11ylens_categorized_audit.csv`). The version number is kept only in the manifest's required `version` field (15.2.0), the JSON export's tool metadata and the README changelog. The zip folder is `A11yLens/`. Rerunning `tests/v152-test.js` after the rename gave the same results, with no console errors. (Observed)
+- **Panel accessibility:** axe-core 4.10.2 reported 0 violations on the Keyboard, Contrast and Issues views with the new panels open. No new control is under 24 px and no new text is under 12 px. No console errors. The panel also loads with the new tools in the in-page drawer. (Observed)
+- **Regression:**
+  - Demo page (`tests/lens-harness.js`): the same 22 findings, KPIs, filters and grouping as `results/v15-results.json`. The exports are larger, and the Checklist and Keyboard tabs have new content.
+  - `tests/new-rules-test.js` still reports every v15.1 planted issue, with 0 new v15.2 findings on that page.
+  - `tests/panel-extras-test.js`: retest, guided tests and exports all pass.
+
+  (Observed)
+- **Not checked:** no screen reader pass on the new controls, and no new live-site audit. The EyeDropper isn't available in headless Chromium, so Pick wasn't exercised. (Unknown)
