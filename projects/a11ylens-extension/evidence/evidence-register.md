@@ -204,3 +204,24 @@ The owner asked to close the gaps found in a comparison report against another a
 
   (Observed)
 - **Not checked:** no screen reader pass on the new controls, and no new live-site audit. The EyeDropper isn't available in headless Chromium, so Pick wasn't exercised. (Unknown)
+
+## 12. Case study updated for v15.2 (2026-12-24)
+- **New section "Iterate · v15.2"** (`#v152`, features 10–14). Captures of the pu.edu.bd home page and the Vision and Mission page, at 400 px in light and dark, with redaction on and carousels paused. Script: `tests/pu-v152-shots.js`. Two runs gave identical numbers. (Observed)
+- **Numbers shown on the page, from the capture run:**
+  - Home page: 157 findings, 12 of them from the new rules. 8 are menu toggles without `aria-expanded` and 4 are hover rules without a focus version. All 12 are Needs Review.
+  - axe-core 4.10.2 cross-check: 57 from both tools, 100 from A11yLens only, and 8 from axe-core only. All 8 axe-only items are `target-size` on slider and carousel dots.
+  - Journey (home and Vision and Mission): 191 findings, 174 unique, 15 on both pages. Of those, 9 are in the main menu, 4 are on the WhatsApp and Messenger buttons, 1 is the missing skip link and 1 is the missing main landmark.
+  - Contrast checker opened from the EN language button finding (`a.lang-btn.active`): white on #DD5928, 3.79:1, suggested #1B1B1B.
+  - Focus path: 24 Tab presses, 0 flagged. Redaction masked the phone number and email in recorded names, but not the street address.
+
+  (Observed)
+- **Small product fix found while capturing:** opening the contrast checker from a finding now scrolls the Contrast tab into view in the tab strip (`sidepanel-tools.js`). The extension zip was rebuilt. (Observed)
+- **Page facts updated:** 53 rules (distinct rule IDs in `content.js`, the same count that gave 41 for v15.1), 7 tabs, about 8,600 lines without axe-core, and version 15.2. The thumbnail now reads 53 audit rules. (Observed)
+- **Checks:**
+  - axe-core 4.10.2: 0 violations at 1440 light, 1440 dark, 390 light and 320 dark.
+  - No text under 12 px, no standalone target under 24 px, and no horizontal scroll (`tests/cs-check.js`).
+  - Keyboard checks pass (`tests/cs-keys.js`). Its hidden zoom-button count rose from 7 to 12: one `display:none` button for each of the 5 new image pairs in the inactive theme. These can't take focus.
+
+  (Observed)
+- **Packages:** rebuilt `dist/a11ylens-portfolio-upload.zip` (same transform as before; it reproduces the previous package exactly from the previous page), `dist/a11ylens-extension-case-study.zip` and `dist/a11ylens-extension-redesign.zip`. The portfolio package was served at `/case-studies/a11ylens/`: no failed requests, fonts loaded, all images rendered, and axe-core reported 0 violations. Not published. (Observed)
+

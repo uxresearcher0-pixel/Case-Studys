@@ -23,7 +23,7 @@ To use a different slug, replace `/case-studies/a11ylens/` in `index.html`.
 | Badge | Independent |
 | Tags | Product Design · Accessibility · UX Engineering |
 | Title | A11yLens: From Finding a Barrier to Documenting It |
-| Summary | A Chrome extension I designed and built for accessibility analysts: a 41-rule WCAG 2.2 audit, click-to-inspect cards, screen reader preview, annotated screenshots, retesting and VPAT-ready reports in one side panel. The case study runs from ideation to development, an accessible interface rebuild, an audit of a live university site and the v15.1 release. The rebuild and v15.1 are regression- and axe-tested; not yet released. |
+| Summary | A Chrome extension I designed and built for accessibility analysts: a 53-rule WCAG 2.2 audit, click-to-inspect cards, screen reader preview, annotated screenshots, retesting and VPAT-ready reports in one side panel. The case study runs from ideation to development, an accessible interface rebuild, an audit of a live university site and the v15.1 and v15.2 releases. The rebuild, v15.1 and v15.2 are regression- and axe-tested; not yet released. |
 | Stat 1 | **41** · Audit rules for WCAG 2.2 AA and ARIA |
 | Stat 2 | **7** · Ways to group findings for triage |
 | Stat 3 | **139** · Findings on a live site (pu.edu.bd) |
@@ -49,3 +49,15 @@ The page gained an "Iterate · v15.1" section with three new live captures from 
 - The v15.1 section says A11yLens was compared with "a colleague's accessibility extension", without naming the colleague or the tool. You confirmed on 2026-12-23 that this stays.
 - The retest example uses a trial fix made only in the browser (darker field borders), not a change to the live site. The page says so.
 - Nothing on the page claims WCAG conformance for pu.edu.bd or for A11yLens.
+
+## 5. v15.2 update (2026-12-24)
+The page gained an "Iterate · v15.2" section (features 10–14) with live captures from pu.edu.bd, in light and dark, with redaction on:
+- the new 1.4.13 hover checks;
+- the axe-core cross-check (57 shared, 100 A11yLens only, 8 axe-core only);
+- a two-page journey report (15 issues repeated, 9 in the main menu);
+- the contrast checker (3.79:1);
+- focus path recording (24 steps, 0 flagged).
+
+It also lists what was not built. The facts, nav, evidence and next steps were updated, and the thumbnail now reads 53 audit rules. The open graph description mentions v15.2.
+
+The rebuilt package was served at `/case-studies/a11ylens/` in headless Chromium at 1440 px: no failed requests, all three fonts loaded, all images rendered, and axe-core reported 0 violations. Not published.

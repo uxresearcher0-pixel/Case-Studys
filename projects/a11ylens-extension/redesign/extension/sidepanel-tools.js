@@ -402,6 +402,8 @@
     if (bgHex) $("ccBg").value = bgHex;
     renderContrast();
     switchTab("contrast");
+    const t = $("tab-contrast");
+    if (t && t.scrollIntoView) t.scrollIntoView({ block: "nearest", inline: "center" });
   };
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest(".cc-open");
